@@ -123,7 +123,7 @@ Está **estrictamente prohibido** editar, regenerar o sobrescribir los artefacto
 | `docs/referencias/Guia_Maestra_Arquitectura_de_Software_Semanas_1_a_6.pdf` | Guía oficial del curso (`DSOF_4069`) | Referencia normativa inmutable |
 | `docs/referencias/reglas-vista-logica-y-procesos.md` | Compendio de reglas verificables (Semanas 4, 5 y DAS v3.0) | Reglas maestras de diseño |
 | `prototipo/trazabilidad-web.html` | Línea base visual aprobada de la interfaz | Se consulta y se reproduce; no se edita |
-| `skills-lock.json` | Lockfile de skills instaladas (solo `plantuml`) | Solo lo cambia el Líder mediante un PR `base/*` |
+| `skills-lock.json` | Lockfile de skills instaladas (`plantuml` y las 3 de tecnología) | Solo lo cambia el Líder mediante un PR `base/*` |
 
 ---
 
@@ -139,7 +139,7 @@ Está **estrictamente prohibido** editar, regenerar o sobrescribir los artefacto
    - Si al diseñar la Vista de Procesos surge una nueva operación necesaria, es obligatorio **actualizar primero la Vista Lógica** antes de cerrar la secuencia.
 4. **Prohibición de Contaminación Tecnológica, Física y de UI:** En las Vistas Lógica y de Procesos está **terminantemente prohibido** mencionar frameworks o productos concretos (`NestJS`, `Express`, `React`, `Angular`, `Prisma`, `TypeORM`, `BullMQ`, `Redis`, `Supabase`, `PostgreSQL`, marcas comerciales de chat o protocolos físicos de correo), modelar tablas SQL físicas o claves foráneas (`VARCHAR`, `INT8`, `JSONB`, `id_tarea_fk`), o introducir componentes visuales UI como entidades del dominio; en Vista de Procesos, toda interacción externa se encapsula tras participantes `«boundary»` agnósticos.
 
-*(Las skills opcionales por tecnología están en `docs/handoff/skills-fase-codigo.md`. No se instalan por ahora: solo el Líder puede hacerlo, porque modifican `skills-lock.json`).*
+*(De las skills de `docs/handoff/skills-fase-codigo.md` se instalaron tres: `supabase-postgres-best-practices`, `nestjs-best-practices` y `vercel-react-best-practices`. Son apoyo: la constitución prevalece, con las excepciones de `CLAUDE.md`. Las otras tres se descartaron. Solo el Líder instala o actualiza skills).*
 
 ---
 

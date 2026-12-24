@@ -29,6 +29,14 @@
 - Indica siempre la carpeta reservada, por ejemplo `SPECIFY_FEATURE_DIRECTORY=specs/020-jerarquia-linea-base`.
 - No ejecutes `specify init`: Spec Kit ya está en el repositorio.
 
+## Skills de tecnología: la constitución prevalece
+
+Hay tres skills de apoyo: `supabase-postgres-best-practices`, `nestjs-best-practices` y `vercel-react-best-practices`. Son consejos generales. Si chocan con la constitución, `docs/` o el stack, **no se aplican**:
+
+- **NestJS:** aquí hay un monolito modular con dos arranques, no microservicios (`micro-use-patterns`). Las carpetas siguen `dominios` → `utilitarios` → `plataformas`. Se usa Prisma, no TypeORM. El acceso es por OIDC (`D-02`), sin contraseñas propias. Los eventos entre dominios van por `IBusEventosDominio`, no por `@nestjs/event-emitter`.
+- **PostgreSQL:** es PostgreSQL 16 propio. No uses RLS, `pg_cron` ni funciones exclusivas de Supabase; los permisos van por roles de base de datos y las tareas periódicas por BullMQ.
+- **React:** la apariencia la rige el prototipo. No agregues librerías que sugieran las reglas (`swr`, `better-all`, `lru-cache`) ni scripts de analítica sin aprobación del Líder.
+
 ## Diagramas
 
 Las vistas están cerradas. Solo si el Líder reabre una, sigue `AGENTS.md` §6 para validar PlantUML.
