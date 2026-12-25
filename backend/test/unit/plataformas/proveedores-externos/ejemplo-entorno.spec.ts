@@ -47,6 +47,15 @@ describe('.env.example', () => {
     for (const nombre of pedidas) expect(variables).toHaveProperty(nombre);
   });
 
+  it('la aplicación se conecta con su propio usuario, nunca con el propietario (R-09)', () => {
+    const compose = leer('docker-compose.yml');
+    for (const url of [variables.URL_BASE_DATOS, /URL_BASE_DATOS: (\S+)/.exec(compose)?.[1] ?? '']) {
+      expect(url).toContain('postgresql://trazabilidad_aplicacion:');
+    }
+    expect(compose).toContain('trazabilidad_aplicacion:${CLAVE_BASE_DATOS_APLICACION}@');
+    expect(new URL(variables.URL_BASE_DATOS_MIGRACION).username).not.toBe('trazabilidad_aplicacion');
+  });
+
   it.each(['api', 'worker'] as const)('supera la validación del proceso %s', (proceso) => {
     expect(() => cargarConfiguracion(variables, proceso)).not.toThrow();
   });
@@ -55,7 +64,7 @@ describe('.env.example', () => {
     expect(variables.CLAVE_BASE_DATOS).toContain('ficticia');
     expect(variables.CLAVE_BASE_DATOS_APLICACION).toContain('ficticia');
     expect(variables.CLAVE_BASE_DATOS_APLICACION).not.toBe(variables.CLAVE_BASE_DATOS);
-    expect(new URL(variables.URL_BASE_DATOS).password).toBe(variables.CLAVE_BASE_DATOS);
     expect(new URL(variables.URL_BASE_DATOS_MIGRACION).password).toBe(variables.CLAVE_BASE_DATOS);
+    expect(new URL(variables.URL_BASE_DATOS).password).toBe(variables.CLAVE_BASE_DATOS_APLICACION);
   });
 });

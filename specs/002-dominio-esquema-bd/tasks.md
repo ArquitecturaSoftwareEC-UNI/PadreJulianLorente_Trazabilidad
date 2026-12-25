@@ -55,10 +55,10 @@ Rutas desde la raíz del repositorio. `[P]` = puede hacerse en paralelo. Cada fa
 
 **Goal**: solo inserción y retención. **Independent Test**: modificar y borrar con la aplicación, depuración y propietario.
 
-- [ ] T029 [US3] Pruebas en `backend/test/integration/plataformas/postgres/solo-insercion.spec.ts` con registros fechados en el pasado: rechazo de `UPDATE` en historial y de todo `DELETE` de la aplicación; rechazo de borrar dentro del plazo de `data-model.md` «Retención» con cualquier identidad; y `depurar_retencion()` borra solo lo vencido, sin tocar lo que un reporte o cálculo vigente cita
-- [ ] T030 [US3] Roles, permisos, disparadores de solo inserción y antigüedad mínima, y función `depurar_retencion()` sin parámetros (R-09) en `backend/src/plataformas/postgres/migrations/0002_solo_insercion/migration.sql`
-- [ ] T031 [US3] Migrar y crear el usuario `trazabilidad_aplicacion` sin escribir claves en SQL ni en logs en `backend/src/plataformas/postgres/preparar.ts`, con el script `bd:preparar` en `backend/package.json` y `package.json`
-- [ ] T032 [US3] Actualizar primero `backend/test/unit/plataformas/proveedores-externos/ejemplo-entorno.spec.ts` y después `URL_BASE_DATOS` para usar `trazabilidad_aplicacion` en `.env.example` y `docker-compose.yml`
+- [X] T029 [US3] Pruebas en `backend/test/integration/plataformas/postgres/solo-insercion.spec.ts` con registros fechados en el pasado: rechazo de `UPDATE` en historial y de todo `DELETE` de la aplicación; rechazo de borrar dentro del plazo de `data-model.md` «Retención» con cualquier identidad; y `depurar_retencion()` borra solo lo vencido, sin tocar lo que un reporte o cálculo vigente cita
+- [X] T030 [US3] Roles, permisos, disparadores de solo inserción y antigüedad mínima, y función `depurar_retencion()` sin parámetros (R-09) en `backend/src/plataformas/postgres/migrations/0002_solo_insercion/migration.sql`
+- [X] T031 [US3] Migrar y crear el usuario `trazabilidad_aplicacion` sin escribir claves en SQL ni en logs en `backend/src/plataformas/postgres/preparar.ts`, con el script `bd:preparar` en `backend/package.json` y `package.json`
+- [X] T032 [US3] Actualizar primero `backend/test/unit/plataformas/proveedores-externos/ejemplo-entorno.spec.ts` y después `URL_BASE_DATOS` para usar `trazabilidad_aplicacion` en `.env.example` y `docker-compose.yml`
 
 ## Phase 6: User Story 4 - Puertos de persistencia (P2)
 
