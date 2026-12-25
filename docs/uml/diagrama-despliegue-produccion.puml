@@ -5,9 +5,9 @@ skinparam dpi 150
 skinparam roundcorner 8
 skinparam shadowing false
 skinparam defaultFontName SansSerif
-skinparam defaultFontSize 11
-skinparam nodesep 38
-skinparam ranksep 68
+skinparam defaultFontSize 10
+skinparam nodesep 26
+skinparam ranksep 52
 
 <style>
 document {
@@ -15,7 +15,7 @@ document {
 }
 title {
   FontName SansSerif
-  FontSize 15
+  FontSize 14
   FontStyle bold
   FontColor #1F4E78
 }
@@ -28,34 +28,34 @@ rectangle {
   RoundCorner 10
   LineThickness 1.8
   FontStyle bold
-  FontSize 12
+  FontSize 11
 }
 node {
   RoundCorner 6
-  LineThickness 1.4
+  LineThickness 1.3
   FontColor #0F172A
-  FontSize 11
+  FontSize 10
 }
 artifact {
   BackgroundColor #FFFFFF
   BorderColor #1E40AF
   FontColor #0F172A
-  FontSize 10
+  FontSize 9
 }
 arrow {
   LineColor #334155
-  LineThickness 1.4
+  LineThickness 1.3
   FontColor #0F172A
-  FontSize 10
+  FontSize 9
 }
 </style>
 
-title Vista Física — Diagrama de Despliegue en Producción (UML 2.5.1)\nSistema de Trazabilidad TI — COAC Padre Julián Lorente (Acceso Web Público sin VPN · DMZ + Subred Privada · Mitigación SPOF)
+title Vista Física — Diagrama de Despliegue en Producción con Seguridad Reforzada (UML 2.5.1)\nSistema de Trazabilidad TI — COAC Padre Julián Lorente (Sin VPN: ZTNA + MFA · mTLS Interno · 3 Subredes + Vault + SIEM)
 
 ' ============================================================================
-' ZONA 1 — INTERNET PÚBLICO / ACCESO DIRECTIVO SIN VPN
+' ZONA 1 — INTERNET PÚBLICO / ACCESO REMOTO SIN VPN (ZERO TRUST + MFA)
 ' ============================================================================
-rectangle "ZONA 1 — INTERNET PÚBLICO / ACCESO DIRECTIVO SIN VPN (Casa · Móvil · Oficina)" as Z_EXT #EFF6FF {
+rectangle "ZONA 1 — INTERNET PÚBLICO / ACCESO REMOTO SIN VPN (Casa · Móvil · Oficina)" as Z_EXT #EFF6FF {
   node "Estación / Dispositivo Directivo\n(Jefe de Desarrollo / PMO · 1..25 sesiones)" <<device>> as N_Client #DBEAFE {
     node "Navegador Web Estándar\n(1920x1080 · 768x1024 · 360x640)" <<executionEnvironment>> as E_Browser #F8FAFC {
       artifact "trazabilidad-web\n(Bundle React 19 / Next.js 15)" <<artifact>> as A_Web
@@ -64,48 +64,62 @@ rectangle "ZONA 1 — INTERNET PÚBLICO / ACCESO DIRECTIVO SIN VPN (Casa · Móv
 }
 
 ' ============================================================================
-' ZONA 2 — INFRAESTRUCTURA COAC (DMZ PÚBLICA HTTPS + SUBRED PRIVADA DE DATOS)
+' ZONA 2 — INFRAESTRUCTURA COAC (DEFENSA EN PROFUNDIDAD · 3 SUBREDES + FIREWALLS)
 ' ============================================================================
-rectangle "ZONA 2 — INFRAESTRUCTURA COAC (DMZ PÚBLICA SIN VPN + SUBRED PRIVADA DE SERVIDORES Y DATOS)" as Z_INT #F0FDF4 {
+rectangle "ZONA 2 — INFRAESTRUCTURA COAC (FIREWALL PERIMETRAL + FIREWALL INTERNO ACL · DEFENSA EN PROFUNDIDAD)" as Z_INT #F0FDF4 {
 
-  rectangle "Borde DMZ Público (Único Punto Expuesto a Internet · WAF + HTTPS :443)" as Z_DMZ #ECFDF5 {
+  rectangle "Subred 2A — Borde DMZ Público (Firewall Perimetral · Anti-DDoS · IDS/IPS · Geo-IP · Solo :443)" as Z_DMZ #ECFDF5 {
     node "Servidor Web / Proxy Inverso\n(Par HA Activo-Pasivo · VIP Pública)" <<device>> as N_Proxy #DCFCE7 {
-      node "Nginx 1.26 LTS + WAF\n(Terminación HTTPS TLS 1.3)" <<executionEnvironment>> as E_Nginx #F8FAFC {
-        artifact "config-proxy-tls13\n(Certificados TLS 1.3, Rate Limit y Ruteo)" <<deployment spec>> as S_Proxy
+      node "Nginx 1.26 LTS + WAF + Gateway ZTNA\n(TLS 1.3 Externo · Re-cifrado mTLS)" <<executionEnvironment>> as E_Nginx #F8FAFC {
+        artifact "config-proxy-tls13\n(Certs TLS 1.3, mTLS, Rate Limit, Geo-IP)" <<deployment spec>> as S_Proxy
       }
     }
   }
 
-  rectangle "Subred Interna Privada de Servidores y BD (0 Exposición Directa a Internet · LOPDP 2021)" as Z_PRIV #F8FAFC {
+  rectangle "Subred 2B — Aplicación, ETL y Secretos (Firewall Interno ACL · Contenedores Non-Root · Egress Restringido)" as Z_APP #F8FAFC {
     node "Servidor de Aplicaciones Web\n(2 instancias activas · Stateless)" <<device>> as N_App #E0F2FE {
-      node "Docker Engine 27 / Node.js 22 LTS\n(Contenedor OCI Consultivo)" <<executionEnvironment>> as E_App #F8FAFC {
+      node "Docker Engine 27 / Node.js 22 LTS\n(Non-Root · FS Solo Lectura · OCI Firmado)" <<executionEnvironment>> as E_App #F8FAFC {
         artifact "trazabilidad-api\n(Imagen OCI NestJS 11 · CU-03..08)" <<artifact>> as A_Api
-        artifact "config-produccion\n(Pool BD, OIDC, TLS, Límites)" <<deployment spec>> as S_ProdApi
+        artifact "config-produccion\n(Parámetros no sensibles)" <<deployment spec>> as S_ProdApi
+      }
+    }
+
+    node "Gestor de Secretos / Vault\n(KMS Interno · Rotación Automática)" <<device>> as N_Vault #FCE7F3 {
+      node "Vault / KMS Institucional\n(Inyección en Memoria · 0 Secretos en Disco)" <<executionEnvironment>> as E_Vault #F8FAFC {
+        artifact "secretos-cifrados\n(Tokens Solo Lectura, BD, OIDC, mTLS)" <<deployment spec>> as S_Vault
       }
     }
 
     node "Servidor Worker ETL y Alertas\n(Instancia Activa + Standby)" <<device>> as N_Worker #FEF3C7 {
-      node "Docker Engine 27 / Node.js 22 LTS\n(Contenedor OCI ETL y Alertas)" <<executionEnvironment>> as E_Worker #F8FAFC {
+      node "Docker Engine 27 / Node.js 22 LTS\n(Non-Root · Único con Egress a Zona 3)" <<executionEnvironment>> as E_Worker #F8FAFC {
         artifact "trazabilidad-etl-worker\n(Imagen OCI NestJS 11 + BullMQ · CU-01/02)" <<artifact>> as A_Worker
-        artifact "config-produccion\n(CRON 5 min, Timeout 10 s, Tokens Solo Lectura)" <<deployment spec>> as S_ProdWkr
+        artifact "config-produccion\n(CRON 5 min · Timeout 10 s)" <<deployment spec>> as S_ProdWkr
+      }
+    }
+  }
+
+  rectangle "Subred 2C — Datos y Auditoría (Firewall Interno Estricto · 0 Acceso desde DMZ · LOPDP 2021)" as Z_DATA #FEF2F2 {
+    node "Servidor SIEM y Logs Inmutables\n(Observabilidad de Seguridad COAC)" <<device>> as N_SIEM #E2E8F0 {
+      node "Colector SIEM / Syslog TLS\n(Logs WAF, CU-03, BD y Contenedores)" <<executionEnvironment>> as E_SIEM #F8FAFC {
+        artifact "bitacora-seguridad-inmutable\n(Auditoría SOC / LOPDP 2021)" <<artifact>> as A_SIEM
+      }
+    }
+
+    node "Servidor de Base de Datos Primario\n(SPOF Mitigado · Roles Mínimos)" <<device>> as N_DB1 #FEE2E2 {
+      node "RDBMS PostgreSQL 16\n(Cifrado AES-256 · Append-Only)" <<executionEnvironment>> as E_PG1 #F8FAFC {
+        artifact "esquema-trazabilidad\n(DDL Consolidado · 12–24 m)" <<artifact>> as A_DB1
+      }
+    }
+
+    node "Servidor de Base de Datos Réplica\n(Hot Standby · Failover + PITR WORM)" <<device>> as N_DB2 #FFEDD5 {
+      node "RDBMS PostgreSQL 16\n(Backups Cifrados Inmutables)" <<executionEnvironment>> as E_PG2 #F8FAFC {
+        artifact "esquema-trazabilidad-replica\n(Respaldo Anti-Ransomware 24 m)" <<artifact>> as A_DB2
       }
     }
 
     node "Servidor de Colas y Caché\n(In-Memory + Persistencia AOF)" <<device>> as N_Cache #EDE9FE {
-      node "Docker Engine 27 / Valkey 8.0\n(Broker BullMQ y Caché Lectura)" <<executionEnvironment>> as E_Valkey #F8FAFC {
-        artifact "colas-bullmq-snapshot\n(Colas CU-02, Push <1s y Snapshots)" <<artifact>> as A_Cache
-      }
-    }
-
-    node "Servidor de Base de Datos Primario\n(SPOF Mitigado con Réplica)" <<device>> as N_DB1 #FEE2E2 {
-      node "RDBMS PostgreSQL 16\n(Cifrado en Reposo LOPDP)" <<executionEnvironment>> as E_PG1 #F8FAFC {
-        artifact "esquema-trazabilidad\n(DDL Consolidado + Bitácora 12–24 m)" <<artifact>> as A_DB1
-      }
-    }
-
-    node "Servidor de Base de Datos Réplica\n(Hot Standby · Failover + PITR)" <<device>> as N_DB2 #FFEDD5 {
-      node "RDBMS PostgreSQL 16\n(Réplica Síncrona / Semisíncrona)" <<executionEnvironment>> as E_PG2 #F8FAFC {
-        artifact "esquema-trazabilidad-replica\n(Respaldo Continuo 24 meses)" <<artifact>> as A_DB2
+      node "Docker Engine 27 / Valkey 8.0\n(ACL por Servicio + Auth TLS)" <<executionEnvironment>> as E_Valkey #F8FAFC {
+        artifact "colas-bullmq-snapshot\n(Colas CU-02, Push <1s, Snapshots)" <<artifact>> as A_Cache
       }
     }
   }
@@ -115,12 +129,12 @@ rectangle "ZONA 2 — INFRAESTRUCTURA COAC (DMZ PÚBLICA SIN VPN + SUBRED PRIVAD
 ' ZONA 3 — PLATAFORMAS EXTERNAS Y SERVICIOS INSTITUCIONALES
 ' ============================================================================
 rectangle "ZONA 3 — SERVICIOS INSTITUCIONALES Y PLATAFORMAS EXTERNAS" as Z_TERC #FFF7ED {
-  node "Plataformas Origen TI\n(Redmine · GLPI · GitLab · SonarQube)" <<device>> as N_ExtTI #FFEDD5 {
-    node "APIs REST de Origen\n(Cuentas Estrictas Solo Lectura)" <<executionEnvironment>> as E_ExtTI #F8FAFC
+  node "Directorio de Identidad COAC\n(IdP Institucional + MFA)" <<device>> as N_IdP #FFEDD5 {
+    node "Servicio OIDC / LDAPS\n(MFA Obligatorio CU-03)" <<executionEnvironment>> as E_IdP #F8FAFC
   }
 
-  node "Directorio de Identidad COAC\n(IdP Institucional)" <<device>> as N_IdP #FFEDD5 {
-    node "Servicio LDAP / OIDC" <<executionEnvironment>> as E_IdP #F8FAFC
+  node "Plataformas Origen TI\n(Redmine · GLPI · GitLab · SonarQube)" <<device>> as N_ExtTI #FFEDD5 {
+    node "APIs REST de Origen\n(Cuentas Estrictas Solo Lectura)" <<executionEnvironment>> as E_ExtTI #F8FAFC
   }
 
   node "Canal de Mensajería\nCorporativo" <<device>> as N_Chat #FFEDD5 {
@@ -133,24 +147,35 @@ rectangle "ZONA 3 — SERVICIOS INSTITUCIONALES Y PLATAFORMAS EXTERNAS" as Z_TER
 }
 
 ' ============================================================================
-' RUTAS DE COMUNICACIÓN (PROTOCOLO Y PUERTO OBLIGATORIOS EN CADA LÍNEA)
+' RUTAS DE COMUNICACIÓN (PROTOCOLO, PUERTO Y CONTROL DE SEGURIDAD)
 ' ============================================================================
-N_Client -- N_Proxy : HTTPS TLS 1.3 (:443)\n[Acceso Público sin VPN · RNF-013]
+N_Client -down- N_Proxy : HTTPS TLS 1.3 (:443)\n[Sin VPN · ZTNA + WAF + Anti-DDoS]
 
-N_Proxy -- N_App : HTTP/2 Interno (:3000)\n[Balanceo + Push < 1 s]
+N_Proxy -down- N_App : HTTPS TLS 1.3 / mTLS (:8443)\n[Cifrado Interno DMZ→App · Push < 1 s]
+N_Proxy -down- N_SIEM : Syslog TLS (:6514)\n[Logs WAF / IDS-IPS]
 
-N_App -- N_DB1 : TCP/IP TLS (:5432)\n[Lectura ≤ 2 s / ≤ 400 ms p95]
-N_App -- N_Cache : RESP/TLS (:6379)\n[Índices Caché y Suscripción Push]
-N_App -- N_IdP : LDAPS / HTTPS TLS 1.3 (:636/:443)\n[Autenticación CU-03]
+N_App -right- N_Vault : HTTPS mTLS (:8200)\n[Secretos en Memoria]
+N_Worker -left- N_Vault : HTTPS mTLS (:8200)\n[Tokens Solo Lectura]
 
-N_Worker -- N_DB1 : TCP/IP TLS (:5432)\n[Carga Atómica Idempotente RNF-009]
-N_Worker -- N_Cache : RESP/TLS (:6379)\n[CRON 5 min · Colas CU-02 · Snapshots]
+N_App -down- N_SIEM : Syslog TLS (:6514)\n[Auditoría CU-03]
+N_App -down- N_DB1 : TCP/IP TLS (:5432)\n[Rol Lectura + CU-07]
+N_App -down- N_Cache : RESP/TLS (:6379)\n[ACL Valkey · Push]
 
-N_DB1 -- N_DB2 : Streaming Replication TCP/TLS (:5432)\n[Mitigación SPOF + Backups PITR]
+N_Worker -down- N_DB1 : TCP/IP TLS (:5432)\n[Rol ETL Append-Only]
+N_Worker -down- N_Cache : RESP/TLS (:6379)\n[CRON 5 min · Colas]
 
-N_Worker -- N_ExtTI : HTTPS Solo Lectura (:443)\n[Timeout ≤ 10 s · 3 Reintentos · RNF-003/008]
-N_Worker -- N_Chat : HTTPS TLS ≥ 1.2 (:443)\n[Despacho Asíncrono Primario · RF-024]
-N_Worker -- N_Mail : SMTP / TLS ≥ 1.2 (:587)\n[Escalamiento y Conmutación 4a · RF-025]
+N_DB1 -right- N_DB2 : Streaming TLS (:5432)\n[SPOF + PITR WORM]
+N_DB1 -left- N_SIEM : Syslog TLS (:6514)\n[Auditoría BD]
 
-footer Topología de Producción UML 2.5.1 · Acceso Web Público sin VPN vía DMZ HTTPS TLS 1.3 · Subred Interna Privada para Datos (LOPDP 2021)
+' Anclaje vertical limpio para que Zona 3 quede abajo sin desbordarse a la derecha
+N_SIEM -[hidden]down- N_IdP
+N_DB2 -[hidden]down- N_ExtTI
+N_Cache -[hidden]down- N_Chat
+
+N_App -down- N_IdP : OIDC / LDAPS TLS 1.3 (:443/:636)\n[CU-03 + MFA Obligatorio]
+N_Worker -down- N_ExtTI : HTTPS Solo Lectura (:443)\n[Egress Exclusivo · ≤ 10 s]
+N_Worker -down- N_Chat : HTTPS TLS ≥ 1.2 (:443)\n[Primario · RF-024]
+N_Worker -down- N_Mail : SMTP / TLS ≥ 1.2 (:587)\n[Escalamiento · RF-025]
+
+footer Topología de Producción UML 2.5.1 · Sin VPN (ZTNA + WAF + MFA) · mTLS Interno · 3 Subredes Segmentadas · Vault/KMS · SIEM Inmutable (LOPDP 2021)
 @enduml

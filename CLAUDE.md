@@ -2,19 +2,41 @@
 
 # CLAUDE.md — Guía Operativa para Claude Code
 
-Este repositorio sigue todas las instrucciones normativas, línea base, invariantes de dominio y restricciones de no-regresión definidos en `@AGENTS.md`.
+**Fase actual: código.** Las reglas completas están en `@AGENTS.md`; el flujo, los lotes y las fronteras, en su Sección 7. Aquí solo está lo que debes tener presente en cada sesión.
 
-## Resumen Operativo Rápido
+## Antes de escribir código
 
-1. **Fuente de verdad cerrada de Vista +1:** Consulta [especificaciones-casos-de-uso.md](docs/especificaciones-casos-de-uso.md), [casos-de-uso.puml](docs/uml/casos-de-uso.puml) y los libros Excel en `docs/` (`CU-01`..`CU-08`, `40 RF`, `40 HU / 225 pts`, `18 RNF` ISO/IEC 25010:2023).
-2. **Reglas metodológicas (`DSOF_4069`):** Lee primero [reglas-vista-logica-y-procesos.md](docs/referencias/reglas-vista-logica-y-procesos.md) (destilado de [Guia_Maestra_Arquitectura_de_Software_Semanas_1_a_6.pdf](docs/referencias/Guia_Maestra_Arquitectura_de_Software_Semanas_1_a_6.pdf)).
-3. **Handoff por vista:**
-   - Para construir la **Vista Lógica (Semana 4)**: ejecuta la guía y prompt en [prompt-vista-logica.md](docs/handoff/prompt-vista-logica.md).
-   - Para construir la **Vista de Procesos (Semana 5)** *(solo tras cerrar Vista Lógica)*: ejecuta la guía y prompt en [prompt-vista-procesos.md](docs/handoff/prompt-vista-procesos.md).
-   - Para la futura **Fase de Implementación / Código**: consulta [skills-fase-codigo.md](docs/handoff/skills-fase-codigo.md) *(PROHIBIDO instalar esas skills durante las Semanas 4 y 5)*.
-4. **Protección estricta de entregables cerrados:** Nunca edites ni sobrescribas los archivos Excel en `docs/`, `docs/uml/casos-de-uso.puml`, `docs/especificaciones-casos-de-uso.md`, `docs/uml/cadena-de-valor-togaf-adm.puml`, `docs/cadena-de-valor-togaf-adm.png` ni los PNG históricos de referencia.
-5. **Validación PlantUML obligatoria:**
-   - Verificar entorno: `python .agents/skills/plantuml/scripts/check_setup.py`
-   - Validar sintaxis y exportar PNG: `python .agents/skills/plantuml/scripts/convert_puml.py <ruta.puml> --format png --output-dir docs/uml/`
-   - Inspeccionar visualmente cada `.png` generado antes de reportar éxito.
-6. **No instalar paquetes Node durante diseño:** No ejecutes `npx` ni `npm` mientras trabajes en Vista Lógica o Vista de Procesos; conserva intacto `skills-lock.json` y `.agents/skills/plantuml/`.
+1. Lee la [constitución](.specify/memory/constitution.md). Sus principios y las decisiones `D-01` a `D-04` son obligatorios.
+2. Confirma qué spec se trabaja y quién es su dueño (`AGENTS.md` §7.3). Toca solo las carpetas de ese lote (`AGENTS.md` §7.4).
+3. Lee solo las secciones de `docs/` de ese caso de uso (`AGENTS.md` §7.6), nunca los documentos completos.
+4. Trabaja un solo spec por sesión. Al terminarlo, sugiere hacer `/clear`.
+
+## Reglas que no se negocian
+
+- `docs/` y `prototipo/` son de solo lectura.
+- No inventes requisitos, umbrales, entidades ni operaciones. Si dos fuentes se contradicen, detente y pregunta.
+- Ningún dato personal de socios se persiste ni se registra en logs. Usa solo datos ficticios en pruebas y semillas.
+- Ninguna escritura hacia `Redmine`, `GLPI`, `GitLab` o `SonarQube`.
+- La interfaz habla en español claro: sin enumeraciones, códigos `CU/RF/RNF` ni errores técnicos.
+- Eficiencia: usa la fórmula `D-01`; avance completo con 1 retorno da **97**. No copies el cálculo del prototipo.
+- Acceso por OIDC: la aplicación no tiene campos de contraseña ni de MFA.
+- Escribe primero la prueba en toda fórmula, umbral o regla.
+- No edites la zona congelada, no agregues dependencias y no instales skills sin aprobación del Líder.
+
+## Spec Kit
+
+- Orden: `/speckit-specify` → `/speckit-clarify` → `/speckit-plan` → `/speckit-tasks` → `/speckit-analyze` → `/speckit-implement` → `/speckit-converge`.
+- Indica siempre la carpeta reservada, por ejemplo `SPECIFY_FEATURE_DIRECTORY=specs/020-jerarquia-linea-base`.
+- No ejecutes `specify init`: Spec Kit ya está en el repositorio.
+
+## Skills de tecnología: la constitución prevalece
+
+Hay tres skills de apoyo: `supabase-postgres-best-practices`, `nestjs-best-practices` y `vercel-react-best-practices`. Son consejos generales. Si chocan con la constitución, `docs/` o el stack, **no se aplican**:
+
+- **NestJS:** aquí hay un monolito modular con dos arranques, no microservicios (`micro-use-patterns`). Las carpetas siguen `dominios` → `utilitarios` → `plataformas`. Se usa Prisma, no TypeORM. El acceso es por OIDC (`D-02`), sin contraseñas propias. Los eventos entre dominios van por `IBusEventosDominio`, no por `@nestjs/event-emitter`.
+- **PostgreSQL:** es PostgreSQL 16 propio. No uses RLS, `pg_cron` ni funciones exclusivas de Supabase; los permisos van por roles de base de datos y las tareas periódicas por BullMQ.
+- **React:** la apariencia la rige el prototipo. No agregues librerías que sugieran las reglas (`swr`, `better-all`, `lru-cache`) ni scripts de analítica sin aprobación del Líder.
+
+## Diagramas
+
+Las vistas están cerradas. Solo si el Líder reabre una, sigue `AGENTS.md` §6 para validar PlantUML.

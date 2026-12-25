@@ -1,0 +1,2761 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trazabilidad TI — COAC Padre Julián Lorente</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      --canvas: #FAFAFA;
+      --surface: #FFFFFF;
+      --border: rgba(226, 232, 240, 0.85);
+      --ink: #0F172A;
+      --muted: #475569;
+      --navy: #1E3A8A;
+      --navy-hover: #172E6E;
+      --gold: #D97706;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #F1F5F9;
+      color: var(--ink);
+      font-size: 14px;
+      line-height: 1.5;
+      font-family: 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    .font-code {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Simulador responsivo */
+    #viewport-shell {
+      margin: 0 auto;
+      background-color: var(--canvas);
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+      transition: max-width 220ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    #viewport-shell[data-vp="desktop"] { max-width: 100%; }
+    #viewport-shell[data-vp="tablet"] {
+      max-width: 768px;
+      margin-top: 16px;
+      margin-bottom: 32px;
+      min-height: calc(100vh - 48px);
+      border-radius: 14px;
+      border: 1px solid #CBD5E1;
+      box-shadow: 0 24px 48px -20px rgba(15, 23, 42, 0.18);
+    }
+    #viewport-shell[data-vp="mobile"] {
+      max-width: 360px;
+      margin-top: 16px;
+      margin-bottom: 32px;
+      min-height: calc(100vh - 48px);
+      border-radius: 24px;
+      border: 2px solid #94A3B8;
+      box-shadow: 0 28px 56px -18px rgba(15, 23, 42, 0.24);
+    }
+
+    @keyframes subtlePulse {
+      0% { background-color: #ECFDF5; }
+      100% { background-color: transparent; }
+    }
+    .delta-row { animation: subtlePulse 1.3s ease-out; }
+
+    /* Tooltip limpio al pasar cursor en escritorio */
+    .tip-trigger { position: relative; }
+    .tip-trigger .tip-box {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(4px);
+      transition: opacity 140ms ease, transform 140ms ease;
+    }
+    .tip-trigger:hover .tip-box {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+  </style>
+</head>
+<body>
+
+  <div id="viewport-shell" data-vp="desktop">
+
+    <!-- =================================================================== -->
+    <!-- PANTALLA DE ACCESO INSTITUCIONAL + VERIFICACIÓN EN DOS PASOS        -->
+    <!-- =================================================================== -->
+    <section id="screen-login" class="hidden min-h-screen flex flex-col justify-between bg-[#FAFAFA] px-4 py-12">
+      <div class="w-full max-w-[420px] mx-auto my-auto">
+        <div class="flex items-center justify-center gap-3 mb-8">
+          <div class="w-9 h-9 rounded-lg bg-[#1E3A8A] flex items-center justify-center text-white relative">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <path d="M9 12l2 2 4-4"/>
+            </svg>
+            <span class="w-2 h-2 rounded-full bg-[#D97706] ring-2 ring-[#FAFAFA] absolute -top-0.5 -right-0.5"></span>
+          </div>
+          <div class="text-left leading-tight">
+            <div class="text-base font-semibold tracking-tight text-slate-950">COAC Padre Julián Lorente</div>
+            <div class="text-[13px] text-slate-600">Gobierno y Trazabilidad TI</div>
+          </div>
+        </div>
+
+        <div class="bg-white border border-slate-200/80 rounded-2xl p-7 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
+          <!-- Paso 1 -->
+          <div id="login-step-1" class="space-y-5">
+            <div>
+              <h1 class="text-xl font-semibold tracking-tight text-slate-950">Iniciar sesión</h1>
+              <p class="text-[13px] text-slate-600 mt-1">
+                Acceso exclusivo en modo solo lectura para Jefatura de Desarrollo y PMO.
+              </p>
+            </div>
+
+            <div class="space-y-4">
+              <div>
+                <label class="block text-[13px] font-medium text-slate-700 mb-1.5">Perfil institucional</label>
+                <select id="login-profile-select" onchange="prefillLoginProfile(this.value)" class="w-full h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:outline-none focus:border-[#1E3A8A]">
+                  <option value="jefe">Jefe de Desarrollo — marco.cueva@julianlorente.fin.ec</option>
+                  <option value="pmo">Analista PMO — valeria.rojas@julianlorente.fin.ec</option>
+                  <option value="dev">Desarrollador (sin acceso) — andres.mora@julianlorente.fin.ec</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-[13px] font-medium text-slate-700 mb-1.5">Correo corporativo</label>
+                <input id="login-email" type="email" value="marco.cueva@julianlorente.fin.ec" class="w-full h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:outline-none focus:border-[#1E3A8A]" />
+              </div>
+
+              <div>
+                <label class="block text-[13px] font-medium text-slate-700 mb-1.5">Contraseña institucional</label>
+                <input id="login-pass" type="password" value="••••••••••••••" class="w-full h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:outline-none focus:border-[#1E3A8A]" />
+              </div>
+            </div>
+
+            <div id="login-dev-blocked" class="hidden border-l-[3px] border-red-500 pl-3.5 py-1 text-[13px] text-slate-700">
+              <div class="font-semibold text-red-700">Cuenta sin autorización de ingreso</div>
+              <p class="text-slate-600 mt-0.5">
+                Los desarrolladores registran su trabajo directamente en Redmine, GLPI y GitLab y no requieren cuentas en este tablero ejecutivo.
+              </p>
+            </div>
+
+            <button onclick="proceedToMFA()" class="w-full h-10 rounded-lg bg-[#1E3A8A] hover:bg-[#172E6E] text-white text-sm font-medium transition-colors">
+              Continuar
+            </button>
+          </div>
+
+          <!-- Paso 2: MFA -->
+          <div id="login-step-2" class="hidden space-y-5">
+            <div>
+              <h1 class="text-xl font-semibold tracking-tight text-slate-950">Verificación en dos pasos</h1>
+              <p class="text-[13px] text-slate-600 mt-1">
+                Ingrese el código temporal de 6 dígitos de su autenticador corporativo para acceso remoto seguro.
+              </p>
+            </div>
+
+            <div>
+              <label class="block text-[13px] font-medium text-slate-700 mb-1.5">Código de verificación</label>
+              <input id="login-mfa-code" type="text" maxlength="6" value="482915" class="w-full h-12 text-center tracking-[0.4em] font-code text-lg font-semibold rounded-lg border border-slate-200 text-slate-950 focus:outline-none focus:border-[#1E3A8A]" />
+            </div>
+
+            <div class="flex items-center gap-2.5">
+              <button onclick="backToLoginStep1()" class="h-10 px-4 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-medium">
+                Volver
+              </button>
+              <button onclick="completeLogin()" class="flex-1 h-10 rounded-lg bg-[#1E3A8A] hover:bg-[#172E6E] text-white text-sm font-medium transition-colors">
+                Verificar e ingresar
+              </button>
+            </div>
+          </div>
+
+          <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-[13px] text-slate-500">
+            <span>Conexión cifrada TLS 1.3</span>
+            <span>Solo lectura · Datos protegidos</span>
+          </div>
+        </div>
+      </div>
+
+      <footer class="text-center text-[13px] text-slate-500">
+        Cooperativa de Ahorro y Crédito Padre Julián Lorente · Loja, Ecuador
+      </footer>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VISTA ÚNICA PRINCIPAL                                               -->
+    <!-- =================================================================== -->
+    <div id="screen-dashboard" class="min-h-screen flex flex-col">
+
+      <!-- ÚNICA CABECERA LIMPIA DE 56 PX -->
+      <header class="sticky top-0 z-30 h-14 bg-white/95 backdrop-blur border-b border-slate-200/80 px-4 sm:px-6 flex items-center">
+        <div class="max-w-[1280px] w-full mx-auto flex items-center justify-between gap-3">
+
+          <!-- Izquierda: Marca discreta + Estado de sincronización -->
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="flex items-center gap-2.5 shrink-0">
+              <div class="w-7 h-7 rounded-md bg-[#1E3A8A] flex items-center justify-center text-white relative">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                  <path d="M9 12l2 2 4-4"/>
+                </svg>
+                <span class="w-1.5 h-1.5 rounded-full bg-[#D97706] ring-2 ring-white absolute -top-0.5 -right-0.5"></span>
+              </div>
+              <span id="brand-title" class="text-sm font-semibold tracking-tight text-slate-950 truncate">Padre Julián Lorente</span>
+            </div>
+
+            <span id="brand-sep" class="hidden xl:inline-block h-4 w-px bg-slate-200"></span>
+
+            <!-- Indicador sutil de sincronización cada 5 min -->
+            <div id="sync-wrap" class="relative hidden xl:block">
+              <button id="btn-sync-popover" onclick="toggleSyncPopover()" class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md hover:bg-slate-100 text-[13px] text-slate-600 transition-colors">
+                <span id="sync-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                <span id="sync-label" class="tabular-nums">Actualizado <span id="sync-time" class="font-code text-slate-800">14:50</span></span>
+              </button>
+
+              <div id="sync-popover" class="hidden absolute left-0 top-10 w-80 bg-white border border-slate-200 rounded-xl shadow-lg p-4 z-40">
+                <div class="flex items-center justify-between pb-2.5 border-b border-slate-100">
+                  <span class="text-[13px] font-semibold text-slate-950">Sincronización cada 5 min</span>
+                  <span id="sync-countdown" class="font-code text-[13px] text-slate-600">04:12</span>
+                </div>
+                <div id="sync-sources-list" class="divide-y divide-slate-100 mt-1"></div>
+                <div class="pt-2.5 mt-2 border-t border-slate-100 text-[13px] text-slate-500">
+                  Conexión de solo lectura · Datos de socios anonimizados.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Centro: Conmutador segmentado elegante -->
+          <nav id="main-tabs-nav" aria-label="Secciones de la vista" class="hidden sm:inline-flex items-center bg-slate-100/90 p-0.5 rounded-lg border border-slate-200/60 shrink-0">
+            <button id="tab-resumen" onclick="setActiveTab('resumen')" class="px-3 py-1 rounded-md text-[13px] font-medium bg-white text-slate-950 shadow-xs transition-all">
+              Resumen
+            </button>
+            <button id="tab-equipo" onclick="setActiveTab('equipo')" class="px-3 py-1 rounded-md text-[13px] font-medium text-slate-600 hover:text-slate-950 transition-all">
+              Equipo
+            </button>
+            <button id="tab-modulos" onclick="setActiveTab('modulos')" class="px-3 py-1 rounded-md text-[13px] font-medium text-slate-600 hover:text-slate-950 transition-all">
+              Módulos y Proyectos
+            </button>
+          </nav>
+
+          <!-- Derecha: Búsqueda rápida (/), Filtros, Alertas, Exportar, Avatar -->
+          <div class="flex items-center gap-1.5 shrink-0">
+            <!-- Campo discreto de búsqueda rápida con atajo / -->
+            <div id="header-search-wrap" class="relative hidden lg:flex items-center">
+              <span id="ico-search" class="absolute left-2.5 text-slate-400 pointer-events-none"></span>
+              <input
+                id="quick-search-input"
+                type="text"
+                oninput="onQuickSearch(this.value)"
+                placeholder="Buscar #ID, nombre..."
+                class="h-8 w-48 xl:w-56 pl-8 pr-8 rounded-lg border border-slate-200/90 bg-[#FAFAFA] focus:bg-white text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#1E3A8A] transition-all"
+              />
+              <kbd id="search-kbd-hint" class="absolute right-2 px-1.5 py-0.5 text-[11px] font-code text-slate-500 bg-white border border-slate-200 rounded pointer-events-none">/</kbd>
+              <button id="btn-clear-search" onclick="clearQuickSearch()" class="hidden absolute right-2 text-slate-400 hover:text-slate-700 text-xs" title="Limpiar búsqueda">✕</button>
+            </div>
+
+            <!-- Botón compacto Filtros -->
+            <div class="relative">
+              <button id="btn-filter-popover" onclick="toggleFilterPopover()" class="h-8 px-2.5 rounded-lg border border-slate-200/90 bg-white hover:bg-slate-50 text-[13px] font-medium text-slate-700 inline-flex items-center gap-1.5 transition-colors">
+                <span id="ico-filter"></span>
+                <span id="lbl-filter-btn">Filtros</span>
+                <span id="filter-count-dot" class="hidden w-4 h-4 rounded-full bg-[#1E3A8A] text-white text-[11px] font-semibold inline-flex items-center justify-center tabular-nums">0</span>
+              </button>
+
+              <!-- Popover de filtros + búsqueda rápida en pantallas pequeñas -->
+              <div id="filter-popover" class="hidden absolute right-0 top-10 w-80 bg-white border border-slate-200 rounded-xl shadow-xl p-4 z-40 space-y-3.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-semibold text-slate-950">Filtrar vista consolidada</span>
+                  <button onclick="resetAllFilters()" class="text-[13px] font-medium text-slate-600 hover:text-slate-950">Limpiar</button>
+                </div>
+
+                <!-- Búsqueda rápida accesible también dentro del popover en móvil/tableta -->
+                <div id="popover-search-wrap" class="lg:hidden">
+                  <label class="block text-[13px] font-medium text-slate-600 mb-1">Búsqueda rápida</label>
+                  <input id="popover-search-input" type="text" oninput="onQuickSearch(this.value)" placeholder="#4812, GLPI, desarrollador, módulo..." class="w-full h-9 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-900 focus:outline-none focus:border-[#1E3A8A]" />
+                </div>
+
+                <div class="space-y-3">
+                  <div>
+                    <label class="block text-[13px] font-medium text-slate-600 mb-1">Desarrollador</label>
+                    <select id="flt-dev" onchange="applyFilters()" class="w-full h-9 rounded-lg border border-slate-200 bg-white px-2.5 text-sm text-slate-900 focus:outline-none focus:border-[#1E3A8A]">
+                      <option value="ALL">Todos los integrantes</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label class="block text-[13px] font-medium text-slate-600 mb-1">Módulo financiero</label>
+                    <select id="flt-mod" onchange="applyFilters()" class="w-full h-9 rounded-lg border border-slate-200 bg-white px-2.5 text-sm text-slate-900 focus:outline-none focus:border-[#1E3A8A]">
+                      <option value="ALL">Todos los módulos</option>
+                      <option value="FitSwitch">FitSwitch</option>
+                      <option value="SWI">SWI</option>
+                      <option value="Canales Electrónicos">Canales Electrónicos</option>
+                      <option value="Crédito">Crédito</option>
+                      <option value="Antifraude">Antifraude</option>
+                      <option value="Nómina">Nómina</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label class="block text-[13px] font-medium text-slate-600 mb-1">Etapa del flujo</label>
+                    <select id="flt-stage" onchange="applyFilters()" class="w-full h-9 rounded-lg border border-slate-200 bg-white px-2.5 text-sm text-slate-900 focus:outline-none focus:border-[#1E3A8A]">
+                      <option value="ALL">Todas las etapas</option>
+                      <option value="Análisis">Análisis</option>
+                      <option value="Desarrollo">Desarrollo</option>
+                      <option value="Certificación">Certificación</option>
+                      <option value="Despliegue">Despliegue</option>
+                      <option value="Estabilización">Estabilización</option>
+                    </select>
+                  </div>
+
+                  <div class="grid grid-cols-2 gap-2">
+                    <div>
+                      <label class="block text-[13px] font-medium text-slate-600 mb-1">Desde</label>
+                      <input id="flt-from" type="date" value="2026-10-01" onchange="applyFilters()" class="w-full h-9 rounded-lg border border-slate-200 bg-white px-2 text-[13px] text-slate-900 tabular-nums focus:outline-none focus:border-[#1E3A8A]" />
+                    </div>
+                    <div>
+                      <label class="block text-[13px] font-medium text-slate-600 mb-1">Hasta</label>
+                      <input id="flt-to" type="date" value="2026-12-15" onchange="applyFilters()" class="w-full h-9 rounded-lg border border-slate-200 bg-white px-2 text-[13px] text-slate-900 tabular-nums focus:outline-none focus:border-[#1E3A8A]" />
+                    </div>
+                  </div>
+                </div>
+
+                <div id="date-error-inline" class="hidden border-l-[3px] border-red-500 pl-3 py-1 text-[13px] text-red-700">
+                  La fecha inicial no puede ser posterior a la fecha final. Se mantiene la vista anterior.
+                </div>
+
+                <div class="pt-2.5 border-t border-slate-100 flex items-center justify-between text-[13px] text-slate-500">
+                  <span id="filter-speed-note" class="tabular-nums">Actualización inmediata</span>
+                  <button onclick="closeHeaderPopovers()" class="font-medium text-[#1E3A8A] hover:underline">Listo</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Botón Alertas -->
+            <button onclick="openAlertsDrawer()" class="h-8 px-2.5 rounded-lg border border-slate-200/90 bg-white hover:bg-slate-50 text-slate-700 inline-flex items-center gap-1.5 transition-colors" title="Bandeja de alertas operativas">
+              <span id="ico-bell"></span>
+              <span id="hdr-alert-count" class="inline-flex items-center gap-1 text-[13px] font-medium tabular-nums text-slate-900">
+                <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>
+                <span>4</span>
+              </span>
+            </button>
+
+            <!-- Botón Exportar -->
+            <button id="btn-export-hdr" onclick="openReportModal()" class="h-8 px-3 rounded-lg bg-[#1E3A8A] hover:bg-[#172E6E] text-white text-[13px] font-medium inline-flex items-center gap-1.5 transition-colors">
+              <span id="ico-export"></span>
+              <span id="lbl-export-btn">Exportar</span>
+            </button>
+
+            <!-- Avatar / Sesión -->
+            <div class="relative ml-0.5">
+              <button onclick="toggleUserPopover()" id="user-avatar-btn" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200/80 border border-slate-200 text-xs font-semibold text-slate-700 flex items-center justify-center transition-colors" title="Sesión institucional">
+                MC
+              </button>
+
+              <div id="user-popover" class="hidden absolute right-0 top-10 w-64 bg-white border border-slate-200 rounded-xl shadow-xl p-4 z-40 text-[13px]">
+                <div class="pb-3 border-b border-slate-100">
+                  <div id="pop-user-name" class="text-sm font-semibold text-slate-950">Ing. Marco Cueva</div>
+                  <div id="pop-user-role" class="text-[13px] text-slate-600 mt-0.5">Jefe de Desarrollo · Solo lectura</div>
+                </div>
+                <div class="py-2.5 space-y-1.5 text-[13px] text-slate-600 border-b border-slate-100">
+                  <div class="flex items-center justify-between">
+                    <span>Sesión segura</span>
+                    <span class="font-code text-slate-800">TLS 1.3</span>
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <span>Datos de socios</span>
+                    <span class="text-emerald-700 font-medium">Anonimizados</span>
+                  </div>
+                </div>
+                <div class="pt-2.5 space-y-1">
+                  <button onclick="toggleRoleFromMenu()" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-slate-50 text-slate-800 font-medium">
+                    Cambiar a <span id="pop-other-role">Analista PMO</span>
+                  </button>
+                  <button onclick="logoutSession()" class="w-full text-left px-2.5 py-2 rounded-lg hover:bg-red-50 text-red-600 font-medium">
+                    Cerrar sesión
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- CONMUTADOR SECUNDARIO EN MÓVIL (<640px) -->
+      <div id="mobile-tabs-bar" class="sm:hidden bg-white border-b border-slate-200/70 px-4 py-2">
+        <div class="grid grid-cols-3 bg-slate-100 p-0.5 rounded-lg text-center">
+          <button id="mtab-resumen" onclick="setActiveTab('resumen')" class="py-1.5 rounded-md text-[13px] font-medium bg-white text-slate-950 shadow-xs">Resumen</button>
+          <button id="mtab-equipo" onclick="setActiveTab('equipo')" class="py-1.5 rounded-md text-[13px] font-medium text-slate-600">Equipo</button>
+          <button id="mtab-modulos" onclick="setActiveTab('modulos')" class="py-1.5 rounded-md text-[13px] font-medium text-slate-600">Módulos</button>
+        </div>
+      </div>
+
+      <!-- AVISO SUTIL DE SINCRONIZACIÓN PARCIAL -->
+      <div id="partial-sync-notice" class="hidden bg-white border-b border-amber-200/90 px-4 sm:px-6 py-2.5">
+        <div class="max-w-[1280px] mx-auto flex flex-wrap items-center justify-between gap-2 text-[13px]">
+          <div class="flex items-center gap-2 text-slate-700">
+            <span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
+            <span>
+              <strong class="font-semibold text-slate-950">Sincronización parcial:</strong> SonarQube no respondió en el último ciclo. Se conserva su última lectura válida (<span class="font-code text-slate-900">14:45</span>) sin degradar métricas ni reclasificar actividades.
+            </span>
+          </div>
+          <button onclick="togglePartialSync()" class="text-[13px] font-medium text-[#1E3A8A] hover:underline shrink-0">Restaurar</button>
+        </div>
+      </div>
+
+      <!-- FILA DISCRETA DE CHIPS ACTIVOS (INVISIBLE SI NO HAY FILTROS NI BÚSQUEDA) -->
+      <div id="active-filters-bar" class="hidden bg-[#FAFAFA] border-b border-slate-200/70 px-4 sm:px-6 py-2.5">
+        <div class="max-w-[1280px] mx-auto flex flex-wrap items-center justify-between gap-2 text-[13px]">
+          <div id="active-chips-list" class="flex flex-wrap items-center gap-2"></div>
+          <div id="global-ref-inline" class="text-[13px] text-slate-600 tabular-nums"></div>
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- CONTENIDO PRINCIPAL AIREADO (pb-24 PARA DESPEJAR CONTROLES DEMO)  -->
+      <!-- ================================================================= -->
+      <main class="flex-1 max-w-[1280px] w-full mx-auto px-4 sm:px-6 pt-7 sm:pt-9 pb-24">
+
+        <!-- ESTADO CERO COINCIDENCIAS -->
+        <div id="zero-matches-view" class="hidden max-w-md mx-auto text-center py-20">
+          <div class="w-11 h-11 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center mx-auto mb-4">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+            </svg>
+          </div>
+          <h2 class="text-base font-semibold text-slate-950">Sin resultados para estos criterios</h2>
+          <p class="text-sm text-slate-600 mt-1.5 leading-relaxed">
+            Ningún expediente coincide con la búsqueda o filtros aplicados. Puede retirar una etiqueta arriba o volver a la vista general.
+          </p>
+          <button onclick="resetAllFilters()" class="mt-5 h-9 px-4 rounded-lg bg-[#1E3A8A] hover:bg-[#172E6E] text-white text-sm font-medium transition-colors">
+            Restablecer filtros
+          </button>
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- PESTAÑA 1: RESUMEN (3 BLOQUES AMPLIOS Y SERENOS)                -->
+        <!-- =============================================================== -->
+        <div id="view-resumen" class="space-y-9">
+
+          <!-- BLOQUE 1: FRANJA TIPOGRÁFICA DE 4 MÉTRICAS CLAVE -->
+          <section class="bg-white border border-slate-200/70 rounded-xl overflow-hidden">
+            <div id="kpi-strip" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200/70"></div>
+          </section>
+
+          <!-- BLOQUE 2: BARRA HORIZONTAL PROPORCIONAL DEL FLUJO DE 5 ETAPAS -->
+          <section class="bg-white border border-slate-200/70 rounded-xl p-6">
+            <div class="flex flex-wrap items-baseline justify-between gap-2 mb-5">
+              <div>
+                <h2 class="text-base font-semibold text-slate-950">Flujo de entregas por etapa</h2>
+                <p class="text-[13px] text-slate-600 mt-0.5">Seleccione una etapa para auditar su expediente prioritario.</p>
+              </div>
+              <div id="funnel-headline" class="text-[13px]"></div>
+            </div>
+
+            <div id="funnel-prop-bar" class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden flex gap-1.5 mb-6"></div>
+
+            <div id="funnel-columns" class="grid grid-cols-1 sm:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-slate-200/70"></div>
+          </section>
+
+          <!-- BLOQUE 3: LISTA PRIORIZADA "REQUIERE ATENCIÓN HOY" -->
+          <section class="bg-white border border-slate-200/70 rounded-xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-200/70 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-base font-semibold text-slate-950">Requiere atención hoy</h2>
+                <p class="text-[13px] text-slate-600 mt-0.5">Hallazgos priorizados por impacto operativo. Haga clic en cualquier fila para auditar la causa raíz.</p>
+              </div>
+              <button onclick="openAlertsDrawer()" class="text-[13px] font-medium text-[#1E3A8A] hover:underline shrink-0">
+                Gestionar alertas →
+              </button>
+            </div>
+            <div id="attention-list" class="divide-y divide-slate-200/70"></div>
+          </section>
+
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- PESTAÑA 2: EQUIPO (TABLA ORDENABLE CON RESALTADO DE SOBRECARGA) -->
+        <!-- =============================================================== -->
+        <div id="view-equipo" class="hidden space-y-6">
+          <div class="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h1 class="text-xl font-semibold tracking-tight text-slate-950">Capacidad y eficiencia del equipo</h1>
+              <p class="text-[13px] text-slate-600 mt-1">Base semanal de 40 horas (proyectos, soporte GLPI y revisiones QA cruzadas). Haga clic en las columnas para ordenar.</p>
+            </div>
+            <div class="flex items-center gap-4 text-[13px] text-slate-600">
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#1E3A8A]"></span>Proyectos</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>Soporte GLPI</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>QA cruzado</span>
+            </div>
+          </div>
+
+          <section class="bg-white border border-slate-200/70 rounded-xl overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-200/80 text-[11px] font-semibold text-slate-600 uppercase tracking-wider bg-[#FAFAFA]/60">
+                    <th class="py-3.5 px-6">Integrante</th>
+                    <th class="py-3.5 px-4">
+                      <button onclick="toggleTeamSort('capacity')" class="inline-flex items-center gap-1 uppercase tracking-wider hover:text-slate-950 transition-colors">
+                        <span>Capacidad semanal (40 h)</span>
+                        <span id="sort-ind-capacity" class="text-[#1E3A8A]">↓</span>
+                      </button>
+                    </th>
+                    <th class="py-3.5 px-4 text-right">
+                      <button onclick="toggleTeamSort('complexity')" class="inline-flex items-center gap-1 uppercase tracking-wider hover:text-slate-950 transition-colors">
+                        <span>Complejidad</span>
+                        <span id="sort-ind-complexity" class="text-slate-400">↕</span>
+                      </button>
+                    </th>
+                    <th class="py-3.5 px-4 text-right">
+                      <button onclick="toggleTeamSort('efficiency')" class="inline-flex items-center gap-1 uppercase tracking-wider hover:text-slate-950 transition-colors">
+                        <span>Eficiencia</span>
+                        <span id="sort-ind-efficiency" class="text-slate-400">↕</span>
+                      </button>
+                    </th>
+                    <th class="py-3.5 px-4">Estado</th>
+                    <th class="py-3.5 px-6 text-right">Auditoría</th>
+                  </tr>
+                </thead>
+                <tbody id="team-table-body" class="divide-y divide-slate-200/70 text-sm"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- PESTAÑA 3: MÓDULOS Y PROYECTOS                                  -->
+        <!-- =============================================================== -->
+        <div id="view-modulos" class="hidden space-y-9">
+
+          <!-- Cuadrícula limpia de 6 módulos con gap-px (0 bordes sobrantes) -->
+          <section class="space-y-3.5">
+            <div>
+              <h1 class="text-xl font-semibold tracking-tight text-slate-950">Módulos del core financiero</h1>
+              <p class="text-[13px] text-slate-600 mt-1">Haga clic en un módulo para filtrar los proyectos y tareas de abajo, o use el enlace directo para auditar su caso prioritario.</p>
+            </div>
+            <div class="border border-slate-200/70 rounded-xl overflow-hidden bg-slate-200/70">
+              <div id="modules-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px"></div>
+            </div>
+          </section>
+
+          <!-- Acordeón por Proyecto POA / PETI con marca vertical de Planificado -->
+          <section class="bg-white border border-slate-200/70 rounded-xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-200/70 flex flex-wrap items-baseline justify-between gap-3">
+              <div>
+                <h2 class="text-base font-semibold text-slate-950">Avance verificado en código frente a lo planificado</h2>
+                <p class="text-[13px] text-slate-600 mt-0.5">Seleccione un proyecto POA / PETI para desplegar sus historias y tareas vinculadas.</p>
+              </div>
+              <div class="flex items-center gap-4 text-[13px] text-slate-600">
+                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-1.5 rounded-full bg-[#1E3A8A]"></span>Real en código</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-[2px] h-3.5 rounded-full bg-slate-900"></span>Planificado a la fecha</span>
+              </div>
+            </div>
+            <div id="epics-list" class="divide-y divide-slate-200/70"></div>
+          </section>
+
+          <!-- Actividades sin vínculo en Redmine -->
+          <section id="unlinked-footer-block" class="hidden bg-white border border-slate-200/70 rounded-xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-200/70 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-base font-semibold text-slate-950">Actividades operativas sin vínculo en Redmine</h2>
+                <p class="text-[13px] text-slate-600 mt-0.5">Trabajo real detectado en GitLab o soporte GLPI sin tarea planificada; su esfuerzo sí se contabiliza en la capacidad semanal.</p>
+              </div>
+              <span id="unlinked-count-lbl" class="text-[13px] font-medium text-amber-700 tabular-nums"></span>
+            </div>
+            <div id="unlinked-rows" class="divide-y divide-slate-200/70"></div>
+          </section>
+
+        </div>
+      </main>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- OVERLAY COMPARTIDO                                                  -->
+    <!-- =================================================================== -->
+    <div id="backdrop-overlay" onclick="closeAllOverlays()" class="hidden fixed inset-0 bg-slate-950/30 backdrop-blur-[1px] z-40"></div>
+
+    <!-- =================================================================== -->
+    <!-- DRAWER 1: AUDITORÍA DE CAUSA RAÍZ (3 PESTAÑAS + PIE PEGAJOSO)       -->
+    <!-- =================================================================== -->
+    <aside id="drawer-audit" class="hidden fixed inset-y-0 right-0 w-full max-w-[650px] bg-white border-l border-slate-200 shadow-2xl z-50 flex flex-col">
+      <!-- Cabecera fija del drawer -->
+      <div class="px-6 py-4 border-b border-slate-200/80 flex items-start justify-between gap-4 shrink-0">
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2 text-[13px] text-slate-600">
+            <span>Auditoría de causa raíz</span>
+            <span class="text-slate-300">·</span>
+            <span class="text-emerald-700 font-medium">Datos personales anonimizados</span>
+          </div>
+          <h2 id="audit-title" class="text-base font-semibold tracking-tight text-slate-950 mt-1 leading-snug"></h2>
+        </div>
+        <button onclick="closeAllOverlays()" class="h-8 px-2.5 rounded-lg hover:bg-slate-100 text-slate-500 hover:text-slate-900 inline-flex items-center gap-1.5 shrink-0 text-[13px]" title="Cerrar (Esc)">
+          <span class="hidden sm:inline font-code text-[11px] text-slate-400">Esc</span>
+          <span>✕</span>
+        </button>
+      </div>
+
+      <!-- Selector rápido de expedientes relacionados -->
+      <div id="audit-switcher" class="hidden px-6 py-2.5 bg-[#FAFAFA] border-b border-slate-200/70 overflow-x-auto shrink-0">
+        <div id="audit-switcher-pills" class="flex items-center gap-1.5 whitespace-nowrap"></div>
+      </div>
+
+      <!-- Contenido desplazable: Diagnóstico + 3 KPIs + Pestañas internas -->
+      <div id="audit-scroll-area" class="flex-1 overflow-y-auto px-6 py-5 space-y-5">
+        <!-- Resumen superior siempre visible (escaneo en 3 segundos) -->
+        <div id="audit-top-summary" class="space-y-4"></div>
+
+        <!-- Conmutador ligero interno (Divulgación Progresiva sin scroll largo) -->
+        <div class="border-b border-slate-200/80 flex items-center gap-6">
+          <button id="atab-trazabilidad" onclick="setAuditTab('trazabilidad')" class="pb-2.5 text-sm font-semibold text-[#1E3A8A] border-b-2 border-[#1E3A8A] -mb-px transition-colors">
+            Trazabilidad
+          </button>
+          <button id="atab-cronologia" onclick="setAuditTab('cronologia')" class="pb-2.5 text-sm font-medium text-slate-600 hover:text-slate-950 border-b-2 border-transparent -mb-px transition-colors">
+            Cronología
+          </button>
+          <button id="atab-calculo" onclick="setAuditTab('calculo')" class="pb-2.5 text-sm font-medium text-slate-600 hover:text-slate-950 border-b-2 border-transparent -mb-px transition-colors">
+            Cálculo
+          </button>
+        </div>
+
+        <!-- Panel activo según pestaña interna -->
+        <div id="audit-tab-panel" class="pb-2"></div>
+      </div>
+
+      <!-- Barra inferior pegajosa con accesos directos en solo lectura -->
+      <div id="audit-sticky-footer" class="sticky bottom-0 bg-white border-t border-slate-200/80 px-6 py-3.5 flex flex-wrap items-center justify-between gap-2 shrink-0"></div>
+    </aside>
+
+    <!-- =================================================================== -->
+    <!-- DRAWER 2: GESTIÓN DE ALERTAS OPERATIVAS (14 PX, CLARIDAD PENDIENTE) -->
+    <!-- =================================================================== -->
+    <aside id="drawer-alerts" class="hidden fixed inset-y-0 right-0 w-full max-w-[560px] bg-white border-l border-slate-200 shadow-2xl z-50 flex flex-col">
+      <div class="px-6 py-4 border-b border-slate-200/80 flex items-start justify-between gap-4 shrink-0">
+        <div>
+          <h2 class="text-base font-semibold tracking-tight text-slate-950">Alertas operativas</h2>
+          <p class="text-[13px] text-slate-600 mt-0.5">Marcar una alerta como atendida o en seguimiento detiene los recordatorios automáticos.</p>
+        </div>
+        <button onclick="closeAllOverlays()" class="h-8 px-2.5 rounded-lg hover:bg-slate-100 text-slate-500 hover:text-slate-900 inline-flex items-center gap-1.5 shrink-0 text-[13px]" title="Cerrar (Esc)">
+          <span class="hidden sm:inline font-code text-[11px] text-slate-400">Esc</span>
+          <span>✕</span>
+        </button>
+      </div>
+
+      <div class="px-6 py-3 bg-[#FAFAFA] border-b border-slate-200/70 flex flex-wrap items-center justify-between gap-2 text-[13px]">
+        <span class="text-slate-600">Anti-spam 24 h: <strong class="font-semibold text-slate-900">3 duplicados suprimidos</strong></span>
+        <div class="inline-flex bg-slate-200/70 p-0.5 rounded-md">
+          <button id="al-tab-all" onclick="filterAlertsView('ALL')" class="px-2.5 py-1 rounded text-xs font-medium bg-white text-slate-950 shadow-2xs">Todas</button>
+          <button id="al-tab-pend" onclick="filterAlertsView('Pendiente')" class="px-2.5 py-1 rounded text-xs font-medium text-slate-600">Pendientes</button>
+          <button id="al-tab-gest" onclick="filterAlertsView('Gestionadas')" class="px-2.5 py-1 rounded text-xs font-medium text-slate-600">Gestionadas</button>
+        </div>
+      </div>
+
+      <div id="alerts-list" class="flex-1 overflow-y-auto divide-y divide-slate-200/70"></div>
+    </aside>
+
+    <!-- =================================================================== -->
+    <!-- MODAL EJECUTIVO: REPORTE TRIMESTRAL                                 -->
+    <!-- =================================================================== -->
+    <div id="modal-report" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none">
+      <div class="bg-white border border-slate-200 rounded-2xl shadow-2xl max-w-3xl w-full max-h-[88vh] flex flex-col pointer-events-auto overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-200/80 flex items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-semibold tracking-tight text-slate-950">Reporte trimestral ejecutivo</h2>
+            <p class="text-[13px] text-slate-600 mt-0.5">Resumen de cumplimiento de proyectos, soporte y tiempos de certificación para gerencia.</p>
+          </div>
+          <button onclick="closeAllOverlays()" class="h-8 px-2.5 rounded-lg hover:bg-slate-100 text-slate-500 hover:text-slate-900 inline-flex items-center gap-1.5 text-[13px]" title="Cerrar (Esc)">
+            <span class="hidden sm:inline font-code text-[11px] text-slate-400">Esc</span>
+            <span>✕</span>
+          </button>
+        </div>
+
+        <div class="p-6 overflow-y-auto space-y-6 text-sm">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <label class="text-slate-600 font-medium text-[13px]">Periodo:</label>
+              <select id="report-quarter-select" onchange="renderReportModal()" class="h-9 rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-slate-900 focus:outline-none focus:border-[#1E3A8A]">
+                <option value="Q4-2026">IV Trimestre 2026 (Octubre – Diciembre)</option>
+                <option value="Q3-2026">III Trimestre 2026 (Julio – Septiembre)</option>
+              </select>
+            </div>
+            <span class="text-[13px] text-slate-600">Cifras auditables · Datos personales protegidos</span>
+          </div>
+
+          <div id="report-preview-body" class="space-y-6"></div>
+        </div>
+
+        <div class="px-6 py-4 bg-[#FAFAFA] border-t border-slate-200/70 flex flex-wrap items-center justify-between gap-3">
+          <span class="text-[13px] text-slate-600">Formato listo para presentación a gerencia y directorio.</span>
+          <div class="flex items-center gap-2.5">
+            <button onclick="exportQuarterlyReport('CSV')" class="h-9 px-4 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 text-[13px] font-medium transition-colors">
+              Descargar Excel (.CSV)
+            </button>
+            <button onclick="exportQuarterlyReport('PDF')" class="h-9 px-4 rounded-lg bg-[#1E3A8A] hover:bg-[#172E6E] text-white text-[13px] font-medium transition-colors">
+              Descargar PDF
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- PÍLDORA FLOTANTE COLAPSABLE DE CONTROLES DEMO (CERRADA POR DEFECTO) -->
+    <!-- =================================================================== -->
+    <div class="fixed bottom-4 left-4 z-40">
+      <div id="demo-controls-panel" class="hidden mb-2 w-72 bg-white border border-slate-200 rounded-xl shadow-xl p-4 text-[13px] space-y-3.5">
+        <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+          <span class="font-semibold text-slate-950">Controles de demostración</span>
+          <button onclick="toggleDemoControls()" class="text-slate-500 hover:text-slate-900">✕</button>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="text-xs font-medium text-slate-600">Vista activa</div>
+          <div class="grid grid-cols-2 gap-1 bg-slate-100 p-0.5 rounded-lg">
+            <button id="demo-scr-dash" onclick="setScreen('dashboard')" class="py-1.5 rounded-md text-xs font-medium bg-white text-slate-950 shadow-2xs">Tablero</button>
+            <button id="demo-scr-login" onclick="setScreen('login')" class="py-1.5 rounded-md text-xs font-medium text-slate-600">Acceso + MFA</button>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="text-xs font-medium text-slate-600">Previsualización responsiva</div>
+          <div class="grid grid-cols-3 gap-1 bg-slate-100 p-0.5 rounded-lg tabular-nums">
+            <button id="vp-desktop" onclick="setViewport('desktop')" class="py-1.5 rounded-md text-xs font-medium bg-white text-slate-950 shadow-2xs">1920</button>
+            <button id="vp-tablet" onclick="setViewport('tablet')" class="py-1.5 rounded-md text-xs font-medium text-slate-600">768</button>
+            <button id="vp-mobile" onclick="setViewport('mobile')" class="py-1.5 rounded-md text-xs font-medium text-slate-600">360</button>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="text-xs font-medium text-slate-600">Escenarios simulables</div>
+          <div class="space-y-1.5">
+            <button onclick="togglePartialSync()" class="w-full flex items-center justify-between px-3 py-2 rounded-lg border border-slate-200 hover:bg-slate-50 text-left">
+              <span class="text-slate-800">Sincronización parcial</span>
+              <span id="demo-partial-pill" class="text-xs font-medium text-slate-500">Inactivo</span>
+            </button>
+            <button onclick="simulateIncrementalPush()" class="w-full flex items-center justify-between px-3 py-2 rounded-lg border border-slate-200 hover:bg-slate-50 text-left">
+              <span class="text-slate-800">Simular actualización en vivo</span>
+              <span class="text-xs text-[#1E3A8A] font-medium">Ejecutar</span>
+            </button>
+            <button onclick="triggerInvalidDateDemo()" class="w-full flex items-center justify-between px-3 py-2 rounded-lg border border-slate-200 hover:bg-slate-50 text-left">
+              <span class="text-slate-800">Probar fecha inválida</span>
+              <span class="text-xs text-slate-600">Probar</span>
+            </button>
+            <button onclick="triggerZeroMatchesDemo()" class="w-full flex items-center justify-between px-3 py-2 rounded-lg border border-slate-200 hover:bg-slate-50 text-left">
+              <span class="text-slate-800">Probar 0 coincidencias</span>
+              <span class="text-xs text-slate-600">Probar</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <button onclick="toggleDemoControls()" title="Controles Demo" aria-label="Controles Demo" class="w-9 h-9 rounded-full bg-slate-900/90 hover:bg-slate-950 text-white text-sm shadow-lg backdrop-blur opacity-60 hover:opacity-100 flex items-center justify-center transition-all">
+        <span>⚙</span>
+      </button>
+    </div>
+
+    <!-- TOAST DISCRETO -->
+    <div id="toast-box" class="hidden fixed bottom-4 right-4 z-50 max-w-sm bg-slate-900 text-white rounded-xl shadow-xl px-4 py-3 text-[13px] leading-relaxed"></div>
+
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MOTOR DE DATOS Y LÓGICA INTERACTIVA                                   -->
+  <!-- ===================================================================== -->
+  <script>
+    const ICONS = {
+      search: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
+      filter: '<svg class="w-3.5 h-3.5 text-slate-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/></svg>',
+      bell: '<svg class="w-4 h-4 text-slate-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
+      export: '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
+      ext: '<svg class="w-3.5 h-3.5 inline ml-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>'
+    };
+
+    const USERS = {
+      jefe: { initials: 'MC', name: 'Ing. Marco Cueva', role: 'Jefe de Desarrollo', otherKey: 'pmo', otherLabel: 'Analista PMO' },
+      pmo:  { initials: 'VR', name: 'Eco. Valeria Rojas', role: 'Analista PMO', otherKey: 'jefe', otherLabel: 'Jefe de Desarrollo' }
+    };
+
+    const DEVELOPERS = [
+      { id: 'DEV-01', name: 'Ing. Andrés Mora', specialty: 'Core y Switch Transaccional', qaReviews: 2, qaRefs: ['!321', '!324'] },
+      { id: 'DEV-02', name: 'Ing. Sofía Cango', specialty: 'Canales Digitales y Banca Móvil', qaReviews: 1, qaRefs: ['!318'] },
+      { id: 'DEV-03', name: 'Ing. Diego Jaramillo', specialty: 'Originación y Crédito Digital', qaReviews: 1, qaRefs: ['!325'] },
+      { id: 'DEV-04', name: 'Ing. Carla Burneo', specialty: 'Antifraude y Mensajería SWI', qaReviews: 3, qaRefs: ['!319', '!320', '!327'] },
+      { id: 'DEV-05', name: 'Ing. Mateo Palacios', specialty: 'Nómina y Core Administrativo', qaReviews: 2, qaRefs: ['!322', '!326'] },
+      { id: 'DEV-06', name: 'Ing. Elena Vélez', specialty: 'Integración Canales y Nómina', qaReviews: 2, qaRefs: ['!323', '!328'] }
+    ];
+
+    const EPICS = [
+      { id: 'POA-2026-01', name: 'Modernización Transaccional ISO 8583 y Reversos ATM', module: 'FitSwitch', priority: 'Alta' },
+      { id: 'PETI-2026-04', name: 'Banca Móvil 3.0 y Transferencias Inmediatas', module: 'Canales Electrónicos', priority: 'Crítica' },
+      { id: 'POA-2026-06', name: 'Homologación Red Interbancaria y Conciliación SWI', module: 'SWI', priority: 'Alta' },
+      { id: 'POA-2026-07', name: 'Motor de Scoring y Originación Digital', module: 'Crédito', priority: 'Media' },
+      { id: 'PETI-2026-09', name: 'Monitoreo Transaccional y Bloqueo Preventivo', module: 'Antifraude', priority: 'Alta' },
+      { id: 'POA-2026-11', name: 'Dispersión Masiva y Rol Institucional', module: 'Nómina', priority: 'Media' }
+    ];
+
+    const EXPEDIENTES = [
+      {
+        id: 'EXP-4812', redmineId: '#4812',
+        title: 'Reverso automático ISO 8583 ante tiempo excedido en cajero corresponsal',
+        epicId: 'POA-2026-01', specId: 'REQ-2026-104', specType: 'Requerimiento',
+        module: 'FitSwitch', stage: 'Certificación', daysInStage: 7.5,
+        devId: 'DEV-01', commitAuthorId: 'DEV-01', qaReviewer: 'Ing. Sofía Cango (!318)',
+        complexityLabel: 'Alta', fibonacciPts: 13, redmineHours: 18, glpiHours: 0,
+        glpiId: 'GLPI #9074', glpiMatchNote: 'Vínculo exacto confirmado',
+        plannedPct: 85, reportedPct: 100, verifiedPct: 65,
+        evidenceGap: 'Reportado al 100% en Redmine, pero la solicitud de fusión !318 sigue sin aprobación de calidad y las pruebas automáticas fallaron. Se ajusta a 65% verificable.',
+        authorDivergence: null, unlinkedType: null, returnsCount: 1, sonarBugs: 1, sonarVulns: 0,
+        branch: 'feature/4812-reverso-iso8583', mr: '!318 · Pendiente aprobación · Pruebas con fallo',
+        commits: { feat: 4, fix: 3, test: 1, refactor: 1 }, updatedDate: '2026-12-11',
+        piiMaskedCount: 4, sha256: '9f4c2e8a...d71b04e2',
+        history: [
+          { stage: 'Análisis', dates: '18 – 20 Nov', days: 2.0, note: 'Especificación REQ-2026-104 aprobada' },
+          { stage: 'Desarrollo', dates: '21 – 28 Nov', days: 5.5, note: '6 aportes tipados iniciales en GitLab' },
+          { stage: 'Certificación', dates: '29 Nov – 01 Dic', days: 2.0, note: 'Observación en trama de reverso parcial' },
+          { stage: 'Retorno a Desarrollo', dates: '02 – 03 Dic', days: 1.5, note: 'Devolución desde pruebas de certificación (-10 pts en calidad)', isReturn: true },
+          { stage: 'Certificación (actual)', dates: '04 – 12 Dic', days: 7.5, note: 'Supera el límite institucional de 5 días hábiles', isBottleneck: true }
+        ],
+        diagnosis: 'Acumula 7.5 días hábiles en Certificación (límite: 5 días), con reporte al 100% sin respaldo de pruebas aprobadas, un retorno previo y el responsable sobrecargado al 125%.',
+        recommendation: 'Derivar el soporte GLPI de Andrés Mora hacia Elena Vélez (55% de carga) para corregir hoy las pruebas en !318 y liberar Certificación.'
+      },
+      {
+        id: 'EXP-4819', redmineId: '#4819',
+        title: 'Conciliación de tramas interbancarias diferidas y reintento controlado',
+        epicId: 'POA-2026-06', specId: 'INI.TI-2026-19', specType: 'Iniciativa TI',
+        module: 'SWI', stage: 'Desarrollo', daysInStage: 4.0,
+        devId: 'DEV-01', commitAuthorId: 'DEV-01', qaReviewer: 'Ing. Carla Burneo (!319)',
+        complexityLabel: 'Media', fibonacciPts: 5, redmineHours: 14, glpiHours: 4,
+        glpiId: 'GLPI #9118', glpiMatchNote: 'Correlación tolerante aplicada sobre texto "glpi_9118"',
+        plannedPct: 75, reportedPct: 65, verifiedPct: 65,
+        evidenceGap: null, authorDivergence: null, unlinkedType: null, returnsCount: 0, sonarBugs: 0, sonarVulns: 0,
+        branch: 'feature/4819-conciliacion-swi', mr: '!319 · En revisión QA · Pruebas aprobadas',
+        commits: { feat: 3, fix: 2, test: 2, refactor: 0 }, updatedDate: '2026-12-10',
+        piiMaskedCount: 7, sha256: '3b81c4f0...a2290e11',
+        history: [
+          { stage: 'Análisis', dates: '03 – 05 Dic', days: 2.0, note: 'Correlación automática con soporte GLPI #9118' },
+          { stage: 'Desarrollo (actual)', dates: '06 – 12 Dic', days: 4.0, note: '7 aportes verificados con pruebas en verde' }
+        ],
+        diagnosis: 'Avance real alineado (65%), pero ejecutado por un desarrollador que actualmente supera las 40 horas semanales.',
+        recommendation: 'Mantener alcance cerrado y completar revisión cruzada con Carla Burneo sin agregar nuevas tareas a Andrés Mora.'
+      },
+      {
+        id: 'EXP-4835', redmineId: '#4835',
+        title: 'Notificación push y validación biométrica en transferencias inmediatas',
+        epicId: 'PETI-2026-04', specId: 'REQ-2026-118', specType: 'Requerimiento',
+        module: 'Canales Electrónicos', stage: 'Desarrollo', daysInStage: 4.5,
+        devId: 'DEV-02', commitAuthorId: 'DEV-02', qaReviewer: 'Ing. Elena Vélez (!323)',
+        complexityLabel: 'Alta', fibonacciPts: 13, redmineHours: 16, glpiHours: 0,
+        glpiId: null, glpiMatchNote: 'Proyecto evolutivo sin incidente de soporte',
+        plannedPct: 70, reportedPct: 60, verifiedPct: 20,
+        evidenceGap: 'Se reportó 60% en Redmine, pero GitLab aún no registra commits tipados asociados a #4835. El avance verificable se mantiene en 20%.',
+        authorDivergence: null, unlinkedType: null, returnsCount: 0, sonarBugs: 0, sonarVulns: 1,
+        branch: 'feature/4835-push-biometria', mr: 'Sin solicitud de fusión abierta',
+        commits: { feat: 0, fix: 0, test: 0, refactor: 0 }, updatedDate: '2026-12-12',
+        piiMaskedCount: 2, sha256: '7d09a1c3...88f412b9',
+        history: [
+          { stage: 'Análisis', dates: '01 – 04 Dic', days: 3.0, note: 'Prioridad elevada a crítica por comité PMO' },
+          { stage: 'Desarrollo (actual)', dates: '05 – 12 Dic', days: 4.5, note: 'Brecha de evidencia: 60% reportado sin commits tipados' }
+        ],
+        diagnosis: 'Brecha entre avance reportado (60%) y código real (20%): Sofía Cango destinó 14 h a un incidente crítico y un parche urgente fuera de planificación.',
+        recommendation: 'Vincular en Redmine el parche de OTP (6 h) y apoyar las pruebas de Canales Electrónicos con Elena Vélez (18 h disponibles).'
+      },
+      {
+        id: 'EXP-4790', redmineId: '#4790',
+        title: 'Renovación de certificados y límites diarios en pasarela móvil',
+        epicId: 'PETI-2026-04', specId: 'INI.TI-2026-22', specType: 'Iniciativa TI',
+        module: 'Canales Electrónicos', stage: 'Despliegue', daysInStage: 3.2,
+        devId: 'DEV-02', commitAuthorId: 'DEV-02', qaReviewer: 'Ing. Diego Jaramillo (!325)',
+        complexityLabel: 'Media', fibonacciPts: 5, redmineHours: 12, glpiHours: 8,
+        glpiId: 'GLPI #9122', glpiMatchNote: 'Vinculado a incidente crítico del core financiero (8 h)',
+        plannedPct: 95, reportedPct: 95, verifiedPct: 95,
+        evidenceGap: null, authorDivergence: null, unlinkedType: null, returnsCount: 0, sonarBugs: 0, sonarVulns: 0,
+        branch: 'release/4790-mtls-canales', mr: '!325 · Aprobado QA · Pruebas aprobadas',
+        commits: { feat: 2, fix: 3, test: 2, refactor: 1 }, updatedDate: '2026-12-11',
+        piiMaskedCount: 5, sha256: 'c41e770a...19ab03d4',
+        history: [
+          { stage: 'Análisis', dates: '20 – 21 Nov', days: 1.5, note: 'Especificación de seguridad aprobada' },
+          { stage: 'Desarrollo', dates: '22 – 29 Nov', days: 5.0, note: '8 aportes tipados verificados' },
+          { stage: 'Certificación', dates: '01 – 05 Dic', days: 4.0, note: 'Certificada dentro del plazo de 5 días hábiles' },
+          { stage: 'Despliegue (actual)', dates: '08 – 12 Dic', days: 3.2, note: 'Supera el umbral de 2 días en Despliegue', isBottleneck: true }
+        ],
+        diagnosis: 'Entrega certificada sin hallazgos de calidad, retenida 3.2 días en Despliegue (umbral: 2 días) a la espera de ventana nocturna.',
+        recommendation: 'Autorizar pase a producción hoy a las 22:00 junto a Operaciones TI para cerrar el incidente GLPI #9122.'
+      },
+      {
+        id: 'EXP-4802', redmineId: '#4802',
+        title: 'Cálculo automatizado de capacidad de pago y buró crediticio',
+        epicId: 'POA-2026-07', specId: 'REQ-2026-098', specType: 'Requerimiento',
+        module: 'Crédito', stage: 'Certificación', daysInStage: 3.5,
+        devId: 'DEV-03', commitAuthorId: 'DEV-03', qaReviewer: 'Ing. Mateo Palacios (!322)',
+        complexityLabel: 'Alta', fibonacciPts: 13, redmineHours: 20, glpiHours: 4,
+        glpiId: 'GLPI #9089', glpiMatchNote: 'Ticket estándar vinculado (4 h)',
+        plannedPct: 85, reportedPct: 85, verifiedPct: 85,
+        evidenceGap: null, authorDivergence: null, unlinkedType: null, returnsCount: 0, sonarBugs: 1, sonarVulns: 0,
+        branch: 'feature/4802-scoring-capacidad', mr: '!322 · Aprobado QA · Pruebas aprobadas',
+        commits: { feat: 6, fix: 2, test: 3, refactor: 1 }, updatedDate: '2026-12-09',
+        piiMaskedCount: 19, sha256: '51ea92b0...67cd81e5',
+        history: [
+          { stage: 'Análisis', dates: '15 – 19 Nov', days: 3.0, note: '19 datos sensibles de socios anonimizados' },
+          { stage: 'Desarrollo', dates: '20 Nov – 04 Dic', days: 9.0, note: '12 aportes verificados con pruebas unitarias' },
+          { stage: 'Certificación (actual)', dates: '05 – 12 Dic', days: 3.5, note: 'Dentro del plazo esperado (≤ 5 días)' }
+        ],
+        diagnosis: 'Ejecución ordenada dentro de capacidad óptima (95%). Registra un hallazgo técnico en SonarQube pendiente antes del pase.',
+        recommendation: 'Subsanar el hallazgo técnico en SonarQube antes de pasar a Despliegue.'
+      },
+      {
+        id: 'EXP-4828', redmineId: '#4828',
+        title: 'Simulador de tabla francesa y alemana en precalificación web',
+        epicId: 'POA-2026-07', specId: 'REQ-2026-112', specType: 'Requerimiento',
+        module: 'Crédito', stage: 'Desarrollo', daysInStage: 3.0,
+        devId: 'DEV-03', commitAuthorId: 'DEV-03', qaReviewer: 'Ing. Elena Vélez (!328)',
+        complexityLabel: 'Media', fibonacciPts: 5, redmineHours: 12, glpiHours: 0,
+        glpiId: null, glpiMatchNote: 'Sin ticket de soporte',
+        plannedPct: 80, reportedPct: 80, verifiedPct: 80,
+        evidenceGap: null, authorDivergence: null, unlinkedType: null, returnsCount: 0, sonarBugs: 0, sonarVulns: 0,
+        branch: 'feature/4828-simulador-credito', mr: '!328 · En revisión QA · Pruebas aprobadas',
+        commits: { feat: 4, fix: 1, test: 2, refactor: 0 }, updatedDate: '2026-12-08',
+        piiMaskedCount: 3, sha256: '8a03f129...4e9012cc',
+        history: [
+          { stage: 'Análisis', dates: '01 – 03 Dic', days: 2.0, note: 'Fórmulas financieras validadas' },
+          { stage: 'Desarrollo (actual)', dates: '04 – 12 Dic', days: 3.0, note: '7 aportes verificados sin observaciones' }
+        ],
+        diagnosis: 'Trazabilidad completa de cuatro niveles sin desviaciones.',
+        recommendation: 'Continuar hacia Certificación al concluir revisión cruzada !328.'
+      },
+      {
+        id: 'EXP-4820', redmineId: '#4820',
+        title: 'Bloqueo preventivo por velocidad geográfica en tarjetas débito',
+        epicId: 'PETI-2026-09', specId: 'REQ-2026-109', specType: 'Requerimiento',
+        module: 'Antifraude', stage: 'Desarrollo', daysInStage: 5.0,
+        devId: 'DEV-04', commitAuthorId: 'DEV-01', qaReviewer: 'Ing. Mateo Palacios (!326)',
+        complexityLabel: 'Media', fibonacciPts: 5, redmineHours: 16, glpiHours: 0,
+        glpiId: null, glpiMatchNote: 'Iniciativa preventiva',
+        plannedPct: 75, reportedPct: 75, verifiedPct: 75,
+        evidenceGap: null,
+        authorDivergence: 'Asignada en Redmine a Ing. Carla Burneo, pero 3 de los 5 aportes recientes en GitLab fueron realizados por Ing. Andrés Mora.',
+        unlinkedType: null, returnsCount: 1, sonarBugs: 0, sonarVulns: 0,
+        branch: 'feature/4820-regla-geovelocidad', mr: '!326 · En revisión QA · Pruebas aprobadas',
+        commits: { feat: 2, fix: 2, test: 0, refactor: 1 }, updatedDate: '2026-12-11',
+        piiMaskedCount: 11, sha256: '2c78d4a1...f3019b7e',
+        history: [
+          { stage: 'Análisis', dates: '25 – 27 Nov', days: 2.0, note: 'Umbrales antifraude aprobados' },
+          { stage: 'Desarrollo', dates: '28 Nov – 04 Dic', days: 4.5, note: 'Construcción inicial' },
+          { stage: 'Retorno desde pruebas', dates: '05 Dic', days: 1.0, note: 'Ajuste por falsos positivos (-10 pts en calidad)', isReturn: true },
+          { stage: 'Desarrollo (actual)', dates: '06 – 12 Dic', days: 5.0, note: 'Intervención de apoyo de Andrés Mora detectada en GitLab' }
+        ],
+        diagnosis: 'Explica carga oculta sobre Andrés Mora: intervino en el código de esta tarea asignada formalmente a Carla Burneo.',
+        recommendation: 'Alinear la asignación real en Redmine para reflejar el esfuerzo efectivo y proteger la capacidad del equipo.'
+      },
+      {
+        id: 'EXP-4831', redmineId: '#4831',
+        title: 'Bitácora auditable de alertas de listas restrictivas',
+        epicId: 'PETI-2026-09', specId: 'INI.TI-2026-25', specType: 'Iniciativa TI',
+        module: 'Antifraude', stage: 'Análisis', daysInStage: 2.5,
+        devId: 'DEV-04', commitAuthorId: 'DEV-04', qaReviewer: 'Pendiente de paso a Desarrollo',
+        complexityLabel: 'Media', fibonacciPts: 5, redmineHours: 12, glpiHours: 0,
+        glpiId: null, glpiMatchNote: 'Cumplimiento normativo',
+        plannedPct: 25, reportedPct: 20, verifiedPct: 20,
+        evidenceGap: null, authorDivergence: null, unlinkedType: null, returnsCount: 0, sonarBugs: 0, sonarVulns: 0,
+        branch: 'Aún no requerida en etapa Análisis', mr: 'No aplica en Análisis',
+        commits: { feat: 0, fix: 0, test: 0, refactor: 0 }, updatedDate: '2026-12-07',
+        piiMaskedCount: 6, sha256: '6e12a9d4...90bc31a0',
+        history: [{ stage: 'Análisis (actual)', dates: '09 – 12 Dic', days: 2.5, note: 'Dentro del parámetro esperado para etapa inicial' }],
+        diagnosis: 'Avance normal de etapa inicial sin desviaciones.',
+        recommendation: 'Sin acción correctiva requerida.'
+      },
+      {
+        id: 'EXP-4809', redmineId: '#4809',
+        title: 'Acreditación masiva SPI para rol institucional y décimos',
+        epicId: 'POA-2026-11', specId: 'REQ-2026-101', specType: 'Requerimiento',
+        module: 'Nómina', stage: 'Estabilización', daysInStage: 2.0,
+        devId: 'DEV-05', commitAuthorId: 'DEV-05', qaReviewer: 'Ing. Carla Burneo (!320)',
+        complexityLabel: 'Media', fibonacciPts: 5, redmineHours: 16, glpiHours: 0,
+        glpiId: null, glpiMatchNote: 'En seguimiento posterior al pase',
+        plannedPct: 100, reportedPct: 100, verifiedPct: 100,
+        evidenceGap: null, authorDivergence: null, unlinkedType: null, returnsCount: 0, sonarBugs: 0, sonarVulns: 0,
+        branch: 'main · fusionada desde feature/4809-spi-nomina', mr: '!320 · Fusionado · Pruebas aprobadas',
+        commits: { feat: 5, fix: 1, test: 3, refactor: 1 }, updatedDate: '2026-12-10',
+        piiMaskedCount: 34, sha256: '1f90e3c8...b74a2201',
+        history: [
+          { stage: 'Análisis', dates: '10 – 12 Nov', days: 2.0, note: '34 registros personales anonimizados' },
+          { stage: 'Desarrollo', dates: '13 – 24 Nov', days: 7.5, note: '10 aportes tipados con pruebas' },
+          { stage: 'Certificación', dates: '25 – 28 Nov', days: 3.5, note: 'Certificada sin devoluciones' },
+          { stage: 'Despliegue', dates: '01 – 02 Dic', days: 1.0, note: 'Pase ejecutado dentro de plazo' },
+          { stage: 'Estabilización (actual)', dates: '03 – 12 Dic', days: 2.0, note: '100% respaldado y estable en producción' }
+        ],
+        diagnosis: 'Entrega completada al 100% real, sin hallazgos de calidad ni devoluciones.',
+        recommendation: 'Cerrar expediente al concluir ventana de seguimiento.'
+      },
+      {
+        id: 'EXP-4839', redmineId: '#4839',
+        title: 'Validación de formato BCE en archivo de descuentos judiciales',
+        epicId: 'POA-2026-11', specId: 'REQ-2026-121', specType: 'Requerimiento',
+        module: 'Nómina', stage: 'Desarrollo', daysInStage: 2.0,
+        devId: 'DEV-05', commitAuthorId: 'DEV-05', qaReviewer: 'Ing. Andrés Mora (!321)',
+        complexityLabel: 'Baja', fibonacciPts: 2, redmineHours: 8, glpiHours: 0,
+        glpiId: null, glpiMatchNote: 'Sin incidente asociado',
+        plannedPct: 80, reportedPct: 80, verifiedPct: 80,
+        evidenceGap: null, authorDivergence: null, unlinkedType: null, returnsCount: 0, sonarBugs: 0, sonarVulns: 0,
+        branch: 'feature/4839-validacion-bce', mr: '!321 · En revisión QA · Pruebas aprobadas',
+        commits: { feat: 2, fix: 1, test: 1, refactor: 0 }, updatedDate: '2026-12-09',
+        piiMaskedCount: 8, sha256: '4d22b810...c90155fa',
+        history: [
+          { stage: 'Análisis', dates: '04 – 05 Dic', days: 1.0, note: 'Complejidad baja (2 puntos)' },
+          { stage: 'Desarrollo (actual)', dates: '08 – 12 Dic', days: 2.0, note: '4 aportes verificados' }
+        ],
+        diagnosis: 'Avance conforme; conviene relevar a Andrés Mora como revisor de !321 para aliviar su carga semanal.',
+        recommendation: 'Reasignar la revisión cruzada !321 (2 h) a Elena Vélez.'
+      },
+      {
+        id: 'EXP-4815', redmineId: '#4815',
+        title: 'Comprobante electrónico unificado de haberes y retenciones',
+        epicId: 'POA-2026-11', specId: 'INI.TI-2026-20', specType: 'Iniciativa TI',
+        module: 'Nómina', stage: 'Desarrollo', daysInStage: 3.0,
+        devId: 'DEV-06', commitAuthorId: 'DEV-06', qaReviewer: 'Ing. Carla Burneo (!327)',
+        complexityLabel: 'Media', fibonacciPts: 5, redmineHours: 12, glpiHours: 0,
+        glpiId: null, glpiMatchNote: 'Sin incidente asociado',
+        plannedPct: 90, reportedPct: 88, verifiedPct: 88,
+        evidenceGap: null, authorDivergence: null, unlinkedType: null, returnsCount: 0, sonarBugs: 0, sonarVulns: 0,
+        branch: 'feature/4815-comprobante-nomina', mr: '!327 · Aprobado QA · Pruebas aprobadas',
+        commits: { feat: 3, fix: 1, test: 2, refactor: 1 }, updatedDate: '2026-12-11',
+        piiMaskedCount: 12, sha256: 'a901e442...7712d0b3',
+        history: [
+          { stage: 'Análisis', dates: '28 Nov – 01 Dic', days: 2.0, note: 'Plantilla aprobada' },
+          { stage: 'Desarrollo (actual)', dates: '02 – 12 Dic', days: 3.0, note: 'Lista para certificación' }
+        ],
+        diagnosis: 'Elena Vélez conserva 18 horas disponibles esta semana con 97% de eficiencia técnica.',
+        recommendation: 'Aprovechar su disponibilidad para absorber revisiones QA y soporte colateral del equipo.'
+      },
+      {
+        id: 'EXP-4844', redmineId: '#4844',
+        title: 'Mensajes claros en consulta de saldos de banca web',
+        epicId: 'PETI-2026-04', specId: 'REQ-2026-125', specType: 'Requerimiento',
+        module: 'Canales Electrónicos', stage: 'Análisis', daysInStage: 1.5,
+        devId: 'DEV-06', commitAuthorId: 'DEV-06', qaReviewer: 'Pendiente',
+        complexityLabel: 'Baja', fibonacciPts: 2, redmineHours: 6, glpiHours: 0,
+        glpiId: null, glpiMatchNote: 'Mejora de experiencia de socio',
+        plannedPct: 20, reportedPct: 20, verifiedPct: 20,
+        evidenceGap: null, authorDivergence: null, unlinkedType: null, returnsCount: 0, sonarBugs: 0, sonarVulns: 0,
+        branch: 'Aún no requerida en etapa Análisis', mr: 'No aplica',
+        commits: { feat: 0, fix: 0, test: 0, refactor: 0 }, updatedDate: '2026-12-12',
+        piiMaskedCount: 0, sha256: 'f032c19a...34e8119d',
+        history: [{ stage: 'Análisis (actual)', dates: '11 – 12 Dic', days: 1.5, note: 'Especificación ligera de 6 h' }],
+        diagnosis: 'Actividad inicial sin riesgos ni bloqueos.',
+        recommendation: 'Mantener planificación actual.'
+      },
+      {
+        id: 'UNL-CODE-A', redmineId: 'Sin tarea',
+        title: 'Parche urgente en rama hotfix/otp-timeout-canales sin tarea planificada',
+        epicId: null, specId: null, specType: 'Sin vínculo',
+        module: 'Canales Electrónicos', stage: 'Desarrollo', daysInStage: 1.5,
+        devId: 'DEV-02', commitAuthorId: 'DEV-02', qaReviewer: 'Ing. Andrés Mora (!324)',
+        complexityLabel: 'Media', fibonacciPts: 5, redmineHours: 6, glpiHours: 0,
+        glpiId: null, glpiMatchNote: 'Actividad en código detectada sin tarea en Redmine',
+        plannedPct: 0, reportedPct: 0, verifiedPct: 50,
+        evidenceGap: 'Existen 3 correcciones directas en GitLab sin referencia a una tarea planificada en Redmine.',
+        authorDivergence: null, unlinkedType: 'code', returnsCount: 0, sonarBugs: 0, sonarVulns: 0,
+        branch: 'hotfix/otp-timeout-canales', mr: '!324 · Abierto sin vínculo Redmine',
+        commits: { feat: 0, fix: 3, test: 0, refactor: 0 }, updatedDate: '2026-12-12',
+        piiMaskedCount: 1, sha256: 'e71a004c...5519ac08',
+        history: [{ stage: 'Desarrollo sin vínculo', dates: '11 – 12 Dic', days: 1.5, note: '6 horas contabilizadas en la capacidad de Sofía Cango' }],
+        diagnosis: 'Trabajo reactivo en GitLab (6 h) sin registro en Redmine que llevó a Sofía Cango a 44 horas semanales.',
+        recommendation: 'Registrar su tarea correspondiente bajo PETI-2026-04 para completar la trazabilidad.'
+      },
+      {
+        id: 'UNL-CODE-B', redmineId: 'Sin tarea',
+        title: 'Rama feat/iso8583-retry-buffer sin referencia en planificación',
+        epicId: null, specId: null, specType: 'Sin vínculo',
+        module: 'FitSwitch', stage: 'Desarrollo', daysInStage: 1.0,
+        devId: 'DEV-01', commitAuthorId: 'DEV-01', qaReviewer: 'Sin solicitud de fusión',
+        complexityLabel: 'Baja', fibonacciPts: 2, redmineHours: 2, glpiHours: 0,
+        glpiId: null, glpiMatchNote: 'Rama en GitLab sin tarea planificada',
+        plannedPct: 0, reportedPct: 0, verifiedPct: 30,
+        evidenceGap: 'Dos aportes en GitLab sin tarea asociada en Redmine.',
+        authorDivergence: null, unlinkedType: 'code', returnsCount: 0, sonarBugs: 0, sonarVulns: 0,
+        branch: 'feat/iso8583-retry-buffer', mr: 'Sin solicitud abierta',
+        commits: { feat: 1, fix: 0, test: 0, refactor: 1 }, updatedDate: '2026-12-11',
+        piiMaskedCount: 0, sha256: 'b19044d2...08ea712f',
+        history: [{ stage: 'Desarrollo sin vínculo', dates: '11 – 12 Dic', days: 1.0, note: '2 horas contabilizadas en capacidad semanal' }],
+        diagnosis: 'Aportes exploratorios fuera de la tarea #4812.',
+        recommendation: 'Consolidar dentro de #4812 o posponer hasta aliviar sobrecarga actual.'
+      },
+      {
+        id: 'UNL-GLPI-A', redmineId: 'Sin espejo',
+        title: 'Incidente crítico core: intermitencia de reverso ATM en red nocturna',
+        epicId: null, specId: null, specType: 'Incidente crítico P1',
+        module: 'FitSwitch', stage: 'Desarrollo', daysInStage: 1.0,
+        devId: 'DEV-01', commitAuthorId: 'DEV-01', qaReviewer: 'No aplica',
+        complexityLabel: 'Media', fibonacciPts: 5, redmineHours: 0, glpiHours: 8,
+        glpiId: 'GLPI #9104', glpiMatchNote: 'Incidente crítico activo en GLPI sin tarea espejo en Redmine (8 h / 5 pts automáticos)',
+        plannedPct: 0, reportedPct: 0, verifiedPct: 0,
+        evidenceGap: 'Incidente crítico del core financiero atendido en GLPI sin tarea espejo vinculada en desarrollo.',
+        authorDivergence: null, unlinkedType: 'support', returnsCount: 0, sonarBugs: 0, sonarVulns: 0,
+        branch: 'Sin rama vinculada', mr: 'Sin solicitud',
+        commits: { feat: 0, fix: 0, test: 0, refactor: 0 }, updatedDate: '2026-12-12',
+        piiMaskedCount: 9, sha256: 'd88210fa...61cb90e3',
+        history: [{ stage: 'Soporte activo GLPI', dates: '11 – 12 Dic', days: 1.0, note: 'Esfuerzo estimado automático: 8 h / 5 pts (core crítico)' }],
+        diagnosis: 'Detonante principal de la sobrecarga de Andrés Mora (+8 h críticas fuera de la planificación Redmine).',
+        recommendation: 'Abrir tarea espejo en Redmine si requiere corrección de código o delegar monitoreo operativo.'
+      },
+      {
+        id: 'UNL-GLPI-B', redmineId: 'Sin espejo',
+        title: 'Diferencia de centavos en archivo de conciliación de nómina',
+        epicId: null, specId: null, specType: 'Soporte estándar',
+        module: 'Nómina', stage: 'Análisis', daysInStage: 2.0,
+        devId: 'DEV-05', commitAuthorId: 'DEV-05', qaReviewer: 'No aplica',
+        complexityLabel: 'Baja', fibonacciPts: 3, redmineHours: 0, glpiHours: 4,
+        glpiId: 'GLPI #9131', glpiMatchNote: 'Ticket estándar activo en GLPI sin espejo en Redmine (4 h / 3 pts automáticos)',
+        plannedPct: 0, reportedPct: 0, verifiedPct: 0,
+        evidenceGap: 'Ticket de soporte en GLPI sin vínculo en desarrollo.',
+        authorDivergence: null, unlinkedType: 'support', returnsCount: 0, sonarBugs: 0, sonarVulns: 0,
+        branch: 'Sin rama vinculada', mr: 'Sin solicitud',
+        commits: { feat: 0, fix: 0, test: 0, refactor: 0 }, updatedDate: '2026-12-10',
+        piiMaskedCount: 5, sha256: '09ac4412...ee7123b8',
+        history: [{ stage: 'Soporte activo GLPI', dates: '10 – 12 Dic', days: 2.0, note: 'Esfuerzo estimado automático: 4 h / 3 pts (estándar)' }],
+        diagnosis: 'Incidencia menor absorbida dentro de la capacidad óptima de Mateo Palacios (80%).',
+        recommendation: 'Vincular a #4839 solo si implica ajuste en el validador BCE.'
+      }
+    ];
+
+    let ALERTS = [
+      {
+        id: 'ALT-089', severity: 'Crítica', category: 'Certificación sobre límite de 5 días',
+        module: 'FitSwitch', expedienteId: 'EXP-4812',
+        message: 'La entrega #4812 (Reverso automático ISO 8583) acumula 7.5 días hábiles en Certificación en FitSwitch bajo responsabilidad del Ing. Andrés Mora.',
+        timestamp: '12/12/2026 14:35',
+        deliverySummary: 'Mensajería corporativa entregada · Correo enviado por escalamiento (>5 días) · 2 duplicados suprimidos en 24 h',
+        status: 'Pendiente', managedBy: null, managedAt: null
+      },
+      {
+        id: 'ALT-090', severity: 'Crítica', category: 'Sobrecarga semanal (> 40 horas)',
+        module: 'FitSwitch', expedienteId: 'UNL-GLPI-A',
+        message: 'El Ing. Andrés Mora registra 50 horas semanales activas (125%) en FitSwitch y SWI, incluyendo el incidente crítico GLPI #9104 (8 h) y 4 h de revisión QA.',
+        timestamp: '12/12/2026 14:35',
+        deliverySummary: 'Mensajería corporativa entregada · Correo enviado por incidente Prioridad 1 · 1 duplicado suprimido en 24 h',
+        status: 'Pendiente', managedBy: null, managedAt: null
+      },
+      {
+        id: 'ALT-091', severity: 'Alta', category: 'Sobrecarga semanal (> 40 horas)',
+        module: 'Canales Electrónicos', expedienteId: 'EXP-4835',
+        message: 'La Ing. Sofía Cango alcanza 44 horas semanales (110%) en Canales Electrónicos al combinar proyectos PETI-2026-04, soporte crítico GLPI #9122 y parche sin vínculo.',
+        timestamp: '12/12/2026 14:10',
+        deliverySummary: 'Mensajería no disponible → Conmutado automáticamente a correo corporativo (entregado)',
+        status: 'Pendiente', managedBy: null, managedAt: null
+      },
+      {
+        id: 'ALT-092', severity: 'Alta', category: 'Cambio de prioridad y retención en Despliegue',
+        module: 'Canales Electrónicos', expedienteId: 'EXP-4790',
+        message: 'La iniciativa PETI-2026-04 fue elevada a prioridad crítica y la entrega #4790 lleva 3.2 días hábiles pendiente de despliegue (límite: 2 días).',
+        timestamp: '12/12/2026 13:55',
+        deliverySummary: 'Mensajería corporativa entregada · Correo enviado por cambio de prioridad',
+        status: 'Pendiente', managedBy: null, managedAt: null
+      },
+      {
+        id: 'ALT-085', severity: 'Media', category: 'Retorno desde pruebas de calidad',
+        module: 'Antifraude', expedienteId: 'EXP-4820',
+        message: 'La tarea #4820 en Antifraude retornó a Desarrollo tras detectarse falsos positivos en pruebas, bajo asignación de la Ing. Carla Burneo.',
+        timestamp: '11/12/2026 17:20',
+        deliverySummary: 'Mensajería corporativa entregada',
+        status: 'En seguimiento', managedBy: 'Eco. Valeria Rojas', managedAt: '11/12/2026 17:42'
+      }
+    ];
+
+    const QUARTERLY_DATA = {
+      'Q4-2026': {
+        label: 'IV Trimestre 2026 (Octubre – Diciembre)',
+        poaCount: 14, reqCount: 38, initiCount: 19, glpiCount: 64,
+        compliancePct: 84.6, certOnTime: 41, certDelayed: 8,
+        byModule: [
+          { mod: 'FitSwitch', poa: 3, req: 8, initi: 4, glpi: 16, comp: '76%', onTime: 6, delayed: 3 },
+          { mod: 'Canales Electrónicos', poa: 3, req: 9, initi: 5, glpi: 18, comp: '81%', onTime: 8, delayed: 2 },
+          { mod: 'SWI', poa: 2, req: 5, initi: 3, glpi: 9, comp: '86%', onTime: 6, delayed: 1 },
+          { mod: 'Crédito', poa: 2, req: 7, initi: 2, glpi: 10, comp: '88%', onTime: 8, delayed: 1 },
+          { mod: 'Antifraude', poa: 2, req: 4, initi: 3, glpi: 5, comp: '87%', onTime: 6, delayed: 1 },
+          { mod: 'Nómina', poa: 2, req: 5, initi: 2, glpi: 6, comp: '94%', onTime: 7, delayed: 0 }
+        ]
+      },
+      'Q3-2026': {
+        label: 'III Trimestre 2026 (Julio – Septiembre)',
+        poaCount: 12, reqCount: 33, initiCount: 16, glpiCount: 71,
+        compliancePct: 81.2, certOnTime: 34, certDelayed: 10,
+        byModule: [
+          { mod: 'FitSwitch', poa: 2, req: 7, initi: 3, glpi: 19, comp: '74%', onTime: 5, delayed: 3 },
+          { mod: 'Canales Electrónicos', poa: 3, req: 8, initi: 4, glpi: 21, comp: '79%', onTime: 7, delayed: 3 },
+          { mod: 'SWI', poa: 2, req: 4, initi: 2, glpi: 10, comp: '83%', onTime: 5, delayed: 1 },
+          { mod: 'Crédito', poa: 2, req: 6, initi: 3, glpi: 9, comp: '85%', onTime: 6, delayed: 2 },
+          { mod: 'Antifraude', poa: 1, req: 4, initi: 2, glpi: 5, comp: '84%', onTime: 5, delayed: 1 },
+          { mod: 'Nómina', poa: 2, req: 4, initi: 2, glpi: 7, comp: '90%', onTime: 6, delayed: 0 }
+        ]
+      }
+    };
+
+    const STAGES_ORDER = ['Análisis', 'Desarrollo', 'Certificación', 'Despliegue', 'Estabilización'];
+    const MODULES_ORDER = ['FitSwitch', 'SWI', 'Canales Electrónicos', 'Crédito', 'Antifraude', 'Nómina'];
+
+    const STATE = {
+      screen: 'dashboard',
+      tab: 'resumen',
+      viewport: 'desktop',
+      userKey: 'jefe',
+      partialSync: false,
+      zeroForced: false,
+      alertFilter: 'ALL',
+      auditTab: 'trazabilidad',
+      activeAuditExpId: null,
+      teamSort: { col: 'capacity', dir: 'desc' }, // Ordenado de mayor a menor sobrecarga por defecto
+      expandedEpics: {},
+      countdownSec: 252,
+      lastValidFrom: '2026-10-01',
+      lastValidTo: '2026-12-15',
+      searchQuery: '',
+      filters: { dev: 'ALL', mod: 'ALL', stage: 'ALL', from: '2026-10-01', to: '2026-12-15' }
+    };
+
+    function initApp() {
+      document.getElementById('ico-search').innerHTML = ICONS.search;
+      document.getElementById('ico-filter').innerHTML = ICONS.filter;
+      document.getElementById('ico-bell').innerHTML = ICONS.bell;
+      document.getElementById('ico-export').innerHTML = ICONS.export;
+
+      const devSel = document.getElementById('flt-dev');
+      DEVELOPERS.forEach(d => {
+        const opt = document.createElement('option');
+        opt.value = d.id;
+        opt.textContent = d.name;
+        devSel.appendChild(opt);
+      });
+
+      // Cerrar popovers al hacer clic fuera
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('#filter-popover') && !e.target.closest('#btn-filter-popover')) {
+          document.getElementById('filter-popover').classList.add('hidden');
+        }
+        if (!e.target.closest('#sync-popover') && !e.target.closest('#btn-sync-popover')) {
+          document.getElementById('sync-popover').classList.add('hidden');
+        }
+        if (!e.target.closest('#user-popover') && !e.target.closest('#user-avatar-btn')) {
+          document.getElementById('user-popover').classList.add('hidden');
+        }
+      });
+
+      // Ergonomía de teclado: Escape cierra overlays/popovers, '/' enfoca búsqueda rápida
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeAllOverlays(true);
+          closeHeaderPopovers();
+          document.getElementById('demo-controls-panel').classList.add('hidden');
+          if (document.activeElement && document.activeElement.id === 'quick-search-input') {
+            document.activeElement.blur();
+          }
+          return;
+        }
+        if (e.key === '/' && STATE.screen === 'dashboard') {
+          const tag = document.activeElement ? document.activeElement.tagName : '';
+          if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') {
+            e.preventDefault();
+            const qInput = document.getElementById('quick-search-input');
+            if (qInput && qInput.offsetParent !== null) {
+              qInput.focus();
+              qInput.select();
+            } else {
+              toggleFilterPopover();
+              setTimeout(() => {
+                const pInput = document.getElementById('popover-search-input');
+                if (pInput) pInput.focus();
+              }, 30);
+            }
+          }
+        }
+      });
+
+      renderSyncSources();
+      renderAll();
+
+      setInterval(() => {
+        STATE.countdownSec = STATE.countdownSec > 1 ? STATE.countdownSec - 1 : 300;
+        const m = String(Math.floor(STATE.countdownSec / 60)).padStart(2, '0');
+        const s = String(STATE.countdownSec % 60).padStart(2, '0');
+        const el = document.getElementById('sync-countdown');
+        if (el) el.textContent = `${m}:${s}`;
+      }, 1000);
+    }
+
+    function normalizeStr(s) {
+      return (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    }
+
+    function getFilteredExpedientes() {
+      if (STATE.zeroForced) return [];
+      const { dev, mod, stage, from, to } = STATE.filters;
+      const q = normalizeStr(STATE.searchQuery.trim());
+
+      return EXPEDIENTES.filter(e => {
+        if (dev !== 'ALL' && e.devId !== dev) return false;
+        if (mod !== 'ALL' && e.module !== mod) return false;
+        if (stage !== 'ALL' && e.stage !== stage) return false;
+        if (from && e.updatedDate < from) return false;
+        if (to && e.updatedDate > to) return false;
+
+        if (q) {
+          const d = DEVELOPERS.find(x => x.id === e.devId);
+          const ep = EPICS.find(x => x.id === e.epicId);
+          const haystack = normalizeStr([
+            e.redmineId, e.glpiId, e.specId, e.epicId, e.module, e.stage, e.title, e.branch,
+            d ? d.name : '', ep ? ep.name : ''
+          ].join(' '));
+          if (!haystack.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    // Dataset filtrado por todo EXCEPTO módulo, para que en la cuadrícula de 6 módulos siempre se puedan elegir otros módulos sin desaparecer
+    function getModuleGridBaseExpedientes() {
+      if (STATE.zeroForced) return [];
+      const { dev, stage, from, to } = STATE.filters;
+      const q = normalizeStr(STATE.searchQuery.trim());
+      return EXPEDIENTES.filter(e => {
+        if (dev !== 'ALL' && e.devId !== dev) return false;
+        if (stage !== 'ALL' && e.stage !== stage) return false;
+        if (from && e.updatedDate < from) return false;
+        if (to && e.updatedDate > to) return false;
+        if (q) {
+          const d = DEVELOPERS.find(x => x.id === e.devId);
+          const ep = EPICS.find(x => x.id === e.epicId);
+          const haystack = normalizeStr([e.redmineId, e.glpiId, e.specId, e.epicId, e.module, e.stage, e.title, e.branch, d ? d.name : '', ep ? ep.name : ''].join(' '));
+          if (!haystack.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function computeDevStats(dev, subset) {
+      const items = subset.filter(e => e.devId === dev.id);
+      const projHours = items.reduce((s, e) => s + e.redmineHours, 0);
+      const glpiHours = items.reduce((s, e) => s + e.glpiHours, 0);
+      const restrictive = STATE.filters.mod !== 'ALL' || STATE.filters.stage !== 'ALL' || STATE.searchQuery.trim() !== '';
+      const qaHours = (!restrictive || items.length > 0) ? dev.qaReviews * 2 : 0;
+      const totalHours = projHours + glpiHours + qaHours;
+      const capacityPct = Math.round((totalHours / 40) * 100);
+      const fibTotal = items.reduce((s, e) => s + e.fibonacciPts, 0) + (qaHours / 2);
+
+      let status = { key: 'green', label: 'Disponible', dot: 'bg-emerald-500', text: 'text-emerald-700' };
+      if (totalHours > 40) status = { key: 'red', label: 'Sobreasignado', dot: 'bg-red-500', text: 'text-red-600' };
+      else if (totalHours >= 30) status = { key: 'amber', label: 'Óptima', dot: 'bg-amber-500', text: 'text-amber-700' };
+
+      const planned = items.filter(e => e.plannedPct > 0);
+      let ratio = 1;
+      if (planned.length > 0) {
+        const sumV = planned.reduce((s, e) => s + e.verifiedPct, 0);
+        const sumP = planned.reduce((s, e) => s + e.plannedPct, 0);
+        ratio = sumP > 0 ? Math.min(1, sumV / sumP) : 1;
+      }
+      const avancePts = +(ratio * 70).toFixed(1);
+      const returns = items.reduce((s, e) => s + e.returnsCount, 0);
+      const sonar = items.reduce((s, e) => s + e.sonarBugs + e.sonarVulns, 0);
+      const calidadPts = Math.max(0, 30 - returns * 10 - sonar * 5);
+      const efficiency = Math.min(100, Math.max(0, Math.round(avancePts + calidadPts)));
+
+      return {
+        dev, items, projHours, glpiHours, qaHours, totalHours, capacityPct, fibTotal,
+        status, avancePts, calidadPts, efficiency,
+        hasGap: items.some(i => i.evidenceGap && !i.unlinkedType),
+        hasUnlinked: items.some(i => i.unlinkedType !== null),
+        hasDivergence: items.some(i => i.authorDivergence !== null)
+      };
+    }
+
+    function renderAll() {
+      const t0 = performance.now();
+      const filtered = getFilteredExpedientes();
+
+      renderAlertCounter();
+      renderActiveChips();
+
+      const emptyView = document.getElementById('zero-matches-view');
+      const vRes = document.getElementById('view-resumen');
+      const vEq  = document.getElementById('view-equipo');
+      const vMod = document.getElementById('view-modulos');
+
+      if (filtered.length === 0) {
+        emptyView.classList.remove('hidden');
+        vRes.classList.add('hidden');
+        vEq.classList.add('hidden');
+        vMod.classList.add('hidden');
+      } else {
+        emptyView.classList.add('hidden');
+        vRes.classList.toggle('hidden', STATE.tab !== 'resumen');
+        vEq.classList.toggle('hidden', STATE.tab !== 'equipo');
+        vMod.classList.toggle('hidden', STATE.tab !== 'modulos');
+
+        renderKPIStrip(filtered);
+        renderFunnel(filtered);
+        renderAttentionList(filtered);
+        renderTeamTable(filtered);
+        renderModulesGrid(getModuleGridBaseExpedientes());
+        renderEpicsList(filtered);
+        renderUnlinkedBlock(filtered);
+      }
+
+      applyViewportLayout();
+      const ms = Math.max(8, Math.round(performance.now() - t0 + 9));
+      const speedNote = document.getElementById('filter-speed-note');
+      if (speedNote) speedNote.textContent = `Recalculado en ${ms} ms`;
+    }
+
+    function renderAlertCounter() {
+      const pending = ALERTS.filter(a => a.status === 'Pendiente').length;
+      const el = document.getElementById('hdr-alert-count');
+      el.innerHTML = pending > 0
+        ? `<span class="w-1.5 h-1.5 rounded-full bg-red-500"></span><span>${pending}</span>`
+        : `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span class="text-slate-600">0</span>`;
+    }
+
+    function renderSyncSources() {
+      const items = [
+        { name: 'Redmine', desc: 'Planificación POA y tareas', ok: true, time: '14:50' },
+        { name: 'GLPI', desc: 'Incidentes de soporte TI', ok: true, time: '14:50' },
+        { name: 'GitLab', desc: 'Ramas, aportes y pruebas', ok: true, time: '14:50' },
+        { name: 'SonarQube', desc: 'Calidad y vulnerabilidades', ok: !STATE.partialSync, time: STATE.partialSync ? 'Respaldo 14:45' : '14:50' }
+      ];
+      document.getElementById('sync-sources-list').innerHTML = items.map(s => `
+        <div class="py-2.5 flex items-center justify-between gap-2 text-[13px]">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full ${s.ok ? 'bg-emerald-500' : 'bg-amber-500'}"></span>
+            <div>
+              <div class="font-medium text-slate-950">${s.name}</div>
+              <div class="text-xs text-slate-600">${s.desc}</div>
+            </div>
+          </div>
+          <span class="font-code text-xs ${s.ok ? 'text-slate-600' : 'text-amber-700 font-semibold'}">${s.time}</span>
+        </div>
+      `).join('');
+    }
+
+    // RESUMEN — BLOQUE 1: 4 MÉTRICAS TIPOGRÁFICAS
+    function renderKPIStrip(filtered) {
+      const visibleDevs = STATE.filters.dev === 'ALL' ? DEVELOPERS : DEVELOPERS.filter(d => d.id === STATE.filters.dev);
+      const stats = visibleDevs.map(d => computeDevStats(d, filtered));
+      const totH = stats.reduce((s, d) => s + d.totalHours, 0);
+      const maxH = visibleDevs.length * 40;
+      const capPct = maxH > 0 ? Math.round((totH / maxH) * 100) : 0;
+      const overloaded = stats.filter(d => d.totalHours > 40).length;
+
+      const planned = filtered.filter(e => e.plannedPct > 0);
+      const avgVer = planned.length ? Math.round(planned.reduce((s, e) => s + e.verifiedPct, 0) / planned.length) : 0;
+      const avgRep = planned.length ? Math.round(planned.reduce((s, e) => s + e.reportedPct, 0) / planned.length) : 0;
+      const gaps = filtered.filter(e => e.evidenceGap && !e.unlinkedType).length;
+
+      const avgEff = stats.length ? Math.round(stats.reduce((s, d) => s + d.efficiency, 0) / stats.length) : 0;
+      const bottlenecks = filtered.filter(e => (e.stage === 'Certificación' && e.daysInStage > 5) || (e.stage === 'Despliegue' && e.daysInStage > 2)).length;
+      const unlinked = filtered.filter(e => e.unlinkedType !== null).length;
+
+      document.getElementById('kpi-strip').innerHTML = `
+        <div onclick="setActiveTab('equipo')" class="cursor-pointer p-6 hover:bg-slate-50/70 transition-colors">
+          <div class="text-[13px] font-medium text-slate-600">Capacidad semanal</div>
+          <div class="mt-2 flex items-baseline gap-2.5">
+            <span class="text-3xl font-semibold tracking-tight text-slate-950 tabular-nums">${capPct}%</span>
+            <span class="text-[13px] font-code text-slate-600">${totH} / ${maxH} h</span>
+          </div>
+          <div class="mt-2 text-[13px] ${overloaded > 0 ? 'text-red-600 font-medium' : 'text-emerald-700'}">
+            ${overloaded > 0 ? `● ${overloaded} integrantes sobre 40 h` : '● Sin sobrecargas activas'}
+          </div>
+        </div>
+
+        <div onclick="setActiveTab('modulos')" class="cursor-pointer p-6 hover:bg-slate-50/70 transition-colors">
+          <div class="text-[13px] font-medium text-slate-600">Avance real en código</div>
+          <div class="mt-2 flex items-baseline gap-2.5">
+            <span class="text-3xl font-semibold tracking-tight text-slate-950 tabular-nums">${avgVer}%</span>
+            <span class="text-[13px] text-slate-600 tabular-nums">vs. ${avgRep}% reportado</span>
+          </div>
+          <div class="mt-2 text-[13px] ${gaps > 0 ? 'text-amber-700 font-medium' : 'text-emerald-700'}">
+            ${gaps > 0 ? `● ${gaps} entregas ajustadas por respaldo` : '● 100% respaldado en GitLab'}
+          </div>
+        </div>
+
+        <div onclick="setActiveTab('equipo')" class="cursor-pointer p-6 hover:bg-slate-50/70 transition-colors">
+          <div class="text-[13px] font-medium text-slate-600">Eficiencia técnica</div>
+          <div class="mt-2 flex items-baseline gap-2.5">
+            <span class="text-3xl font-semibold tracking-tight text-slate-950 tabular-nums">${avgEff}%</span>
+            <span class="text-[13px] text-slate-600">Avance 70% · Calidad 30%</span>
+          </div>
+          <div class="mt-2 text-[13px] text-slate-600">Excluye horas de soporte emergente</div>
+        </div>
+
+        <div onclick="openAlertsDrawer()" class="cursor-pointer p-6 hover:bg-slate-50/70 transition-colors">
+          <div class="text-[13px] font-medium text-slate-600">Bloqueos activos</div>
+          <div class="mt-2 flex items-baseline gap-2.5">
+            <span class="text-3xl font-semibold tracking-tight ${bottlenecks > 0 ? 'text-red-600' : 'text-slate-950'} tabular-nums">${bottlenecks}</span>
+            <span class="text-[13px] text-slate-600 tabular-nums">${unlinked} sin vínculo Redmine</span>
+          </div>
+          <div class="mt-2 text-[13px] ${bottlenecks > 0 ? 'text-red-600 font-medium' : 'text-emerald-700'}">
+            ${bottlenecks > 0 ? '● Retrasos en Certificación y Despliegue' : '● Flujo dentro de plazo'}
+          </div>
+        </div>
+      `;
+    }
+
+    // RESUMEN — BLOQUE 2: FLUJO PROPORCIONAL DE 5 ETAPAS
+    function renderFunnel(filtered) {
+      const total = filtered.length || 1;
+      let slaDelays = 0;
+      let volWarnings = 0;
+
+      const stageData = STAGES_ORDER.map(name => {
+        const items = filtered.filter(e => e.stage === name);
+        const pct = Math.round((items.length / total) * 100);
+        const maxDays = items.length ? Math.max(...items.map(i => i.daysInStage)) : 0;
+        const slaReasons = [];
+        const volReasons = [];
+        if (name === 'Certificación' && maxDays > 5) slaReasons.push(`${maxDays} días (>5d)`);
+        if (name === 'Despliegue' && maxDays > 2) slaReasons.push(`${maxDays} días (>2d)`);
+        if (items.length > 0 && pct > 35) volReasons.push(`${pct}% del trabajo`);
+
+        const isSlaDelay = slaReasons.length > 0;
+        const isVolOnly = !isSlaDelay && volReasons.length > 0;
+        if (isSlaDelay) slaDelays++;
+        if (isVolOnly) volWarnings++;
+
+        const reasons = [...slaReasons, ...volReasons];
+        const top = items.slice().sort((a, b) => b.daysInStage - a.daysInStage)[0];
+        return { name, items, pct, maxDays, reasons, isSlaDelay, isVolOnly, top };
+      });
+
+      const headlineParts = [];
+      if (slaDelays > 0) headlineParts.push(`<span class="inline-flex items-center gap-1.5 text-red-600 font-medium"><span class="w-2 h-2 rounded-full bg-red-500"></span>${slaDelays} retrasos de plazo</span>`);
+      if (volWarnings > 0) headlineParts.push(`<span class="inline-flex items-center gap-1.5 text-amber-700 font-medium"><span class="w-2 h-2 rounded-full bg-amber-500"></span>${volWarnings} concentración de volumen</span>`);
+      document.getElementById('funnel-headline').innerHTML = headlineParts.length
+        ? `<div class="flex flex-wrap items-center gap-3">${headlineParts.join('')}</div>`
+        : `<span class="inline-flex items-center gap-1.5 text-emerald-700 font-medium"><span class="w-2 h-2 rounded-full bg-emerald-500"></span>Flujo equilibrado</span>`;
+
+      document.getElementById('funnel-prop-bar').innerHTML = stageData.map(s => {
+        if (s.items.length === 0) return '';
+        const segColor = s.isSlaDelay ? 'bg-red-500' : s.isVolOnly ? 'bg-amber-500' : 'bg-[#1E3A8A]/75';
+        return `<div class="h-full rounded-full ${segColor} transition-all" style="width: ${Math.max(4, s.pct)}%" title="${s.name}: ${s.items.length} (${s.pct}%)"></div>`;
+      }).join('');
+
+      document.getElementById('funnel-columns').innerHTML = stageData.map((s, idx) => {
+        const titleColor = s.isSlaDelay ? 'text-red-600' : s.isVolOnly ? 'text-amber-700' : 'text-slate-700';
+        const numColor = s.isSlaDelay ? 'text-red-600' : s.isVolOnly ? 'text-amber-700' : 'text-slate-950';
+        const noteColor = s.isSlaDelay ? 'text-red-600 font-medium' : s.isVolOnly ? 'text-amber-700 font-medium' : 'text-slate-600';
+        const dotEl = s.isSlaDelay ? '<span class="w-2 h-2 rounded-full bg-red-500"></span>' : s.isVolOnly ? '<span class="w-2 h-2 rounded-full bg-amber-500"></span>' : '';
+        return `
+          <div ${s.top ? `onclick="openAuditDrawer('${s.top.id}')"` : ''} class="${s.top ? 'cursor-pointer hover:bg-slate-50/80' : ''} py-3.5 sm:py-1 sm:px-4 ${idx === 0 ? 'sm:pl-0' : ''} ${idx === 4 ? 'sm:pr-0' : ''} transition-colors">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[13px] font-medium ${titleColor}">${s.name}</span>
+              ${dotEl}
+            </div>
+            <div class="mt-1.5 flex items-baseline gap-2 tabular-nums">
+              <span class="text-2xl font-semibold ${numColor}">${s.items.length}</span>
+              <span class="text-[13px] text-slate-600">${s.pct}%</span>
+            </div>
+            <div class="mt-1 text-[13px] tabular-nums ${noteColor}">
+              ${s.reasons.length ? s.reasons.join(' · ') : (s.items.length ? `Máx. ${s.maxDays.toFixed(1)} días` : 'Sin actividad')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // RESUMEN — BLOQUE 3: REQUIERE ATENCIÓN HOY
+    function renderAttentionList(filtered) {
+      const rows = [];
+      const certStuck = filtered.find(e => e.stage === 'Certificación' && e.daysInStage > 5);
+      if (certStuck) {
+        const dev = DEVELOPERS.find(d => d.id === certStuck.devId);
+        rows.push({
+          expId: certStuck.id, dot: 'bg-red-500',
+          title: `Certificación detenida (${certStuck.daysInStage} días hábiles)`,
+          ref: certStuck.redmineId, context: `${certStuck.module} · ${dev.name}`,
+          detail: 'Reportado al 100% pero pendiente de pruebas automáticas y aprobación de calidad.'
+        });
+      }
+
+      const overDevs = DEVELOPERS.map(d => computeDevStats(d, filtered))
+        .filter(s => s.totalHours > 40)
+        .sort((a, b) => b.totalHours - a.totalHours);
+      overDevs.forEach(s => {
+        const target = s.items.find(i => i.unlinkedType === 'support') || s.items[0];
+        if (target) {
+          rows.push({
+            expId: target.id, dot: 'bg-red-500',
+            title: `Sobrecarga semanal de ${s.dev.name} (${s.totalHours} / 40 h)`,
+            ref: `${s.capacityPct}%`, context: `Proyectos ${s.projHours}h · Soporte GLPI ${s.glpiHours}h · QA ${s.qaHours}h`,
+            detail: s.hasUnlinked ? 'Incluye actividad sin vínculo en Redmine que presiona la semana.' : 'Requiere redistribución hacia integrantes disponibles.'
+          });
+        }
+      });
+
+      const gapItem = filtered.find(e => e.evidenceGap && !e.unlinkedType && (!certStuck || e.id !== certStuck.id));
+      if (gapItem) {
+        const dev = DEVELOPERS.find(d => d.id === gapItem.devId);
+        rows.push({
+          expId: gapItem.id, dot: 'bg-amber-500',
+          title: `Brecha entre avance reportado (${gapItem.reportedPct}%) y código (${gapItem.verifiedPct}%)`,
+          ref: gapItem.redmineId, context: `${gapItem.module} · ${dev.name}`,
+          detail: 'Sin aportes tipados en GitLab que respalden el porcentaje declarado.'
+        });
+      }
+
+      const depStuck = filtered.find(e => e.stage === 'Despliegue' && e.daysInStage > 2);
+      if (depStuck) {
+        const dev = DEVELOPERS.find(d => d.id === depStuck.devId);
+        rows.push({
+          expId: depStuck.id, dot: 'bg-amber-500',
+          title: `Entrega retenida en Despliegue (${depStuck.daysInStage} días hábiles)`,
+          ref: depStuck.redmineId, context: `${depStuck.module} · ${dev.name}`,
+          detail: 'Certificada sin observaciones; pendiente ventana de paso a producción.'
+        });
+      }
+
+      if (rows.length === 0) {
+        const sample = filtered[0];
+        document.getElementById('attention-list').innerHTML = `
+          <div onclick="openAuditDrawer('${sample.id}')" class="cursor-pointer px-6 py-5 hover:bg-slate-50/70 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+              <div>
+                <div class="text-sm font-medium text-slate-950">Sin alertas críticas en la selección actual</div>
+                <div class="text-[13px] text-slate-600 mt-0.5">Todos los expedientes filtrados operan dentro de los umbrales esperados.</div>
+              </div>
+            </div>
+            <span class="text-[13px] font-medium text-[#1E3A8A] shrink-0">Inspeccionar →</span>
+          </div>
+        `;
+        return;
+      }
+
+      document.getElementById('attention-list').innerHTML = rows.slice(0, 4).map(r => `
+        <div onclick="openAuditDrawer('${r.expId}')" class="cursor-pointer px-6 py-4 hover:bg-slate-50/80 transition-colors flex items-start sm:items-center justify-between gap-4">
+          <div class="flex items-start gap-3 min-w-0">
+            <span class="w-2 h-2 rounded-full ${r.dot} mt-2 shrink-0"></span>
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-sm font-semibold text-slate-950">${r.title}</span>
+                <span class="font-code text-[13px] text-slate-600">${r.ref}</span>
+              </div>
+              <div class="text-[13px] text-slate-700 mt-0.5">${r.detail}</div>
+              <div class="text-[13px] text-slate-500 mt-1">${r.context}</div>
+            </div>
+          </div>
+          <span class="text-[13px] font-medium text-[#1E3A8A] shrink-0">Auditar →</span>
+        </div>
+      `).join('');
+    }
+
+    // EQUIPO: TABLA ORDENABLE (POR DEFECTO MAYOR A MENOR SOBRECARGA)
+    function toggleTeamSort(col) {
+      if (STATE.teamSort.col === col) {
+        STATE.teamSort.dir = STATE.teamSort.dir === 'desc' ? 'asc' : 'desc';
+      } else {
+        STATE.teamSort = { col, dir: 'desc' };
+      }
+      renderTeamTable(getFilteredExpedientes());
+    }
+
+    function updateSortIndicators() {
+      ['capacity', 'complexity', 'efficiency'].forEach(col => {
+        const el = document.getElementById('sort-ind-' + col);
+        if (!el) return;
+        if (STATE.teamSort.col === col) {
+          el.textContent = STATE.teamSort.dir === 'desc' ? '↓' : '↑';
+          el.className = 'text-[#1E3A8A] font-bold';
+        } else {
+          el.textContent = '↕';
+          el.className = 'text-slate-400';
+        }
+      });
+    }
+
+    function renderTeamTable(filtered) {
+      updateSortIndicators();
+      const devs = STATE.filters.dev === 'ALL' ? DEVELOPERS : DEVELOPERS.filter(d => d.id === STATE.filters.dev);
+      const restrictive = STATE.filters.mod !== 'ALL' || STATE.filters.stage !== 'ALL' || STATE.searchQuery.trim() !== '';
+
+      let list = devs.map(d => computeDevStats(d, filtered)).filter(st => !restrictive || st.items.length > 0);
+
+      const { col, dir } = STATE.teamSort;
+      const mult = dir === 'desc' ? -1 : 1;
+      list.sort((a, b) => {
+        if (col === 'capacity') return (a.totalHours - b.totalHours) * mult;
+        if (col === 'complexity') return (a.fibTotal - b.fibTotal) * mult;
+        if (col === 'efficiency') return (a.efficiency - b.efficiency) * mult;
+        return 0;
+      });
+
+      document.getElementById('team-table-body').innerHTML = list.map(st => {
+        const scaleMax = Math.max(40, st.totalHours);
+        const pW = +((st.projHours / scaleMax) * 100).toFixed(2);
+        const gW = +((st.glpiHours / scaleMax) * 100).toFixed(2);
+        const qW = +((st.qaHours / scaleMax) * 100).toFixed(2);
+        const capMarkLeft = st.totalHours > 40 ? +((40 / st.totalHours) * 100).toFixed(2) : null;
+
+        const notes = [];
+        if (st.hasGap) notes.push('Brecha código/reporte');
+        if (st.hasUnlinked) notes.push('Trabajo sin vínculo');
+        if (st.hasDivergence) notes.push('Autor distinto');
+
+        return `
+          <tr id="team-row-${st.dev.id}" onclick="openDeveloperAudit('${st.dev.id}')" class="cursor-pointer hover:bg-slate-50/80 transition-colors">
+            <td class="py-4 px-6">
+              <div class="text-sm font-semibold text-slate-950">${st.dev.name}</div>
+              <div class="text-[13px] text-slate-600 mt-0.5">
+                ${st.dev.specialty}${notes.length ? ` · <span class="text-amber-700 font-medium">${notes.join(' · ')}</span>` : ''}
+              </div>
+            </td>
+
+            <td class="py-4 px-4 min-w-[230px]">
+              <div class="tip-trigger">
+                <div class="flex items-center justify-between text-[13px] tabular-nums mb-1.5">
+                  <span class="font-semibold ${st.totalHours > 40 ? 'text-red-600' : 'text-slate-900'}">${st.totalHours} / 40 h</span>
+                  <span class="text-slate-600">${st.capacityPct}%</span>
+                </div>
+                <div class="relative w-full h-2">
+                  <div class="w-full h-full rounded-full bg-slate-100 overflow-hidden flex">
+                    <div class="h-full bg-[#1E3A8A]" style="width: ${pW}%"></div>
+                    <div class="h-full bg-amber-500" style="width: ${gW}%"></div>
+                    <div class="h-full bg-slate-400" style="width: ${qW}%"></div>
+                  </div>
+                  ${capMarkLeft !== null ? `<div class="absolute -top-[3px] w-[2px] h-3.5 bg-red-600 rounded-full" style="left: calc(${capMarkLeft}% - 1px)" title="Tope semanal: 40 h"></div>` : ''}
+                </div>
+                <div class="tip-box absolute left-0 -top-9 z-20 whitespace-nowrap bg-slate-900 text-white text-xs px-2.5 py-1 rounded-md shadow-md tabular-nums">
+                  Proyectos ${st.projHours}h · Soporte GLPI ${st.glpiHours}h · QA cruzado ${st.qaHours}h
+                </div>
+              </div>
+              <div class="team-touch-breakdown ${STATE.viewport === 'desktop' ? 'lg:hidden' : 'block'} text-[13px] text-slate-600 tabular-nums mt-1.5">
+                Proy. ${st.projHours}h · GLPI ${st.glpiHours}h · QA ${st.qaHours}h
+              </div>
+            </td>
+
+            <td class="py-4 px-4 text-right font-code text-[13px] text-slate-700 tabular-nums">${st.fibTotal} pts</td>
+
+            <td class="py-4 px-4 text-right tabular-nums">
+              <div class="text-sm font-semibold text-slate-950">${st.efficiency}%</div>
+              <div class="text-[13px] text-slate-600">${st.avancePts} + ${st.calidadPts}</div>
+            </td>
+
+            <td class="py-4 px-4">
+              <span class="inline-flex items-center gap-1.5 text-[13px] font-medium ${st.status.text}">
+                <span class="w-2 h-2 rounded-full ${st.status.dot}"></span>
+                <span>${st.status.label}</span>
+              </span>
+            </td>
+
+            <td class="py-4 px-6 text-right">
+              <span class="text-[13px] font-medium text-[#1E3A8A] hover:underline">Auditar →</span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // MÓDULOS Y PROYECTOS: CLIC EN MÓDULO FILTRA + GAP-PX SIN BORDES SOBRANTES
+    function selectModuleFilter(modName) {
+      const next = STATE.filters.mod === modName ? 'ALL' : modName;
+      document.getElementById('flt-mod').value = next;
+      applyFilters();
+    }
+
+    function renderModulesGrid(baseSubset) {
+      document.getElementById('modules-grid').innerHTML = MODULES_ORDER.map(modName => {
+        const items = baseSubset.filter(e => e.module === modName);
+        const hours = items.reduce((s, e) => s + e.redmineHours + e.glpiHours, 0);
+        const glpiCount = items.filter(e => e.glpiId).length;
+        const sonarCount = items.reduce((s, e) => s + e.sonarBugs + e.sonarVulns, 0);
+        const critical = items.some(e => (e.stage === 'Certificación' && e.daysInStage > 5) || (e.stage === 'Despliegue' && e.daysInStage > 2) || (e.unlinkedType === 'support' && e.glpiHours >= 8));
+        const warn = items.some(e => e.evidenceGap || e.authorDivergence || sonarCount > 0);
+        const isSelected = STATE.filters.mod === modName;
+
+        let st = { dot: 'bg-emerald-500', text: 'text-emerald-700', label: 'Estable' };
+        if (items.length === 0) st = { dot: 'bg-slate-300', text: 'text-slate-500', label: 'Sin actividad' };
+        else if (critical) st = { dot: 'bg-red-500', text: 'text-red-600', label: 'Bloqueo activo' };
+        else if (warn) st = { dot: 'bg-amber-500', text: 'text-amber-700', label: 'Atención' };
+
+        return `
+          <div onclick="selectModuleFilter('${modName}')" class="cursor-pointer bg-white hover:bg-slate-50/90 p-5 sm:p-6 transition-colors relative ${isSelected ? 'ring-2 ring-inset ring-[#1E3A8A] bg-blue-50/20' : ''}">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-sm font-semibold text-slate-950">${modName}</span>
+              <span class="inline-flex items-center gap-1.5 text-[13px] font-medium ${st.text}">
+                <span class="w-2 h-2 rounded-full ${st.dot}"></span>
+                <span>${st.label}</span>
+              </span>
+            </div>
+
+            <div class="mt-4 flex items-baseline gap-3 tabular-nums">
+              <div>
+                <span class="text-2xl font-semibold tracking-tight text-slate-950">${hours} h</span>
+                <span class="text-[13px] text-slate-600 ml-1">activas</span>
+              </div>
+              <span class="text-[13px] text-slate-600">${items.length} ${items.length === 1 ? 'expediente' : 'expedientes'}</span>
+            </div>
+
+            <div class="mt-3 flex items-center justify-between gap-2 text-[13px]">
+              <span class="text-slate-600">GLPI: ${glpiCount} · Calidad: ${sonarCount}</span>
+              ${items.length ? `
+                <button onclick="event.stopPropagation(); openModuleAudit('${modName}')" class="text-[13px] font-medium text-[#1E3A8A] hover:underline">
+                  Auditar →
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleEpicAccordion(epicId) {
+      STATE.expandedEpics[epicId] = !STATE.expandedEpics[epicId];
+      renderEpicsList(getFilteredExpedientes());
+    }
+
+    function getTaskStatusMeta(task) {
+      if (task.stage === 'Certificación' && task.daysInStage > 5) return { dot: 'bg-red-500', text: 'text-red-600', label: `Detenida (${task.daysInStage} d)` };
+      if (task.stage === 'Despliegue' && task.daysInStage > 2) return { dot: 'bg-red-500', text: 'text-red-600', label: `Retenida (${task.daysInStage} d)` };
+      if (task.evidenceGap) return { dot: 'bg-amber-500', text: 'text-amber-700', label: 'Brecha de respaldo' };
+      if (task.authorDivergence) return { dot: 'bg-amber-500', text: 'text-amber-700', label: 'Autor distinto' };
+      if (task.sonarBugs + task.sonarVulns > 0) return { dot: 'bg-amber-500', text: 'text-amber-700', label: 'Hallazgo calidad' };
+      return { dot: 'bg-emerald-500', text: 'text-emerald-700', label: 'En plazo' };
+    }
+
+    function renderEpicsList(filtered) {
+      const rows = EPICS.map(ep => {
+        const items = filtered.filter(e => e.epicId === ep.id);
+        if (items.length === 0) return null;
+        const planned = Math.round(items.reduce((s, i) => s + i.plannedPct, 0) / items.length);
+        const reported = Math.round(items.reduce((s, i) => s + i.reportedPct, 0) / items.length);
+        const verified = Math.round(items.reduce((s, i) => s + i.verifiedPct, 0) / items.length);
+        const gap = items.find(i => i.evidenceGap);
+        return { ep, items, planned, reported, verified, gap };
+      }).filter(Boolean);
+
+      if (rows.length === 0) {
+        document.getElementById('epics-list').innerHTML = `<div class="px-6 py-5 text-sm text-slate-600">La selección actual solo contiene actividades operativas sin iniciativa POA/PETI asociada.</div>`;
+        return;
+      }
+
+      document.getElementById('epics-list').innerHTML = rows.map(({ ep, items, planned, reported, verified, gap }) => {
+        const isOpen = !!STATE.expandedEpics[ep.id];
+        return `
+          <div>
+            <div onclick="toggleEpicAccordion('${ep.id}')" class="cursor-pointer px-6 py-4.5 hover:bg-slate-50/80 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div class="flex items-start gap-3 min-w-0 flex-1">
+                <span class="text-slate-500 text-sm mt-0.5 transition-transform inline-block ${isOpen ? 'rotate-90 text-slate-900' : ''}" aria-hidden="true">▸</span>
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="font-code text-[13px] font-semibold text-[#1E3A8A]">${ep.id}</span>
+                    <span class="text-sm font-semibold text-slate-950">${ep.name}</span>
+                    <span class="text-[13px] text-slate-600">· ${ep.module} · ${items.length} ${items.length === 1 ? 'tarea' : 'tareas'}</span>
+                  </div>
+                  ${gap
+                    ? `<div class="text-[13px] text-amber-700 mt-1">Reportado en Redmine: ${reported}% · Ajustado en <span class="font-code">${gap.redmineId}</span> por falta de respaldo verificable</div>`
+                    : `<div class="text-[13px] text-slate-600 mt-1">Avance respaldado con evidencia verificable en código</div>`
+                  }
+                </div>
+              </div>
+
+              <div class="w-full sm:w-64 shrink-0 space-y-1.5 tabular-nums pl-6 sm:pl-0">
+                <div class="flex items-center justify-between text-[13px]">
+                  <span class="font-semibold text-slate-950">${verified}% real</span>
+                  <span class="text-slate-600">${planned}% planificado</span>
+                </div>
+                <div class="relative w-full h-2 rounded-full bg-slate-100">
+                  <div class="h-full ${gap ? 'bg-amber-500' : 'bg-[#1E3A8A]'} rounded-full transition-all" style="width: ${verified}%"></div>
+                  <div class="absolute -top-[3px] w-[2px] h-3.5 bg-slate-900 rounded-full" style="left: calc(${planned}% - 1px)" title="Avance planificado a la fecha: ${planned}%"></div>
+                </div>
+              </div>
+            </div>
+
+            ${isOpen ? `
+              <div class="bg-[#FAFAFA] border-t border-slate-200/70 divide-y divide-slate-200/70">
+                ${items.map(task => {
+                  const dev = DEVELOPERS.find(d => d.id === task.devId);
+                  const st = getTaskStatusMeta(task);
+                  const taskHours = task.redmineHours + task.glpiHours;
+                  return `
+                    <div onclick="openAuditDrawer('${task.id}', EXPEDIENTES.filter(e => e.epicId === '${ep.id}'))" class="cursor-pointer pl-12 pr-6 py-3.5 hover:bg-white transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                      <div class="min-w-0 flex-1">
+                        <div class="flex flex-wrap items-center gap-2 text-sm">
+                          <span class="font-code text-[13px] text-slate-600">${task.specId}</span>
+                          <span class="text-slate-300">/</span>
+                          <span class="font-code text-[13px] font-semibold text-slate-950">${task.redmineId}</span>
+                          <span class="text-slate-900 font-medium">${task.title}</span>
+                        </div>
+                        <div class="text-[13px] text-slate-600 mt-0.5">
+                          ${dev ? dev.name : ''} · ${task.stage} (${task.daysInStage} d)
+                        </div>
+                      </div>
+                      <div class="flex items-center gap-4 shrink-0 tabular-nums text-[13px]">
+                        <span class="font-code text-slate-700">${taskHours} h</span>
+                        <span class="inline-flex items-center gap-1.5 font-medium ${st.text} min-w-[130px]">
+                          <span class="w-2 h-2 rounded-full ${st.dot}"></span>
+                          <span>${st.label}</span>
+                        </span>
+                        <span class="text-[#1E3A8A] font-medium">Auditar →</span>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderUnlinkedBlock(filtered) {
+      const unlinked = filtered.filter(e => e.unlinkedType !== null);
+      const block = document.getElementById('unlinked-footer-block');
+      if (unlinked.length === 0) {
+        block.classList.add('hidden');
+        return;
+      }
+      block.classList.remove('hidden');
+      document.getElementById('unlinked-count-lbl').textContent = `${unlinked.length} actividades detectadas`;
+
+      document.getElementById('unlinked-rows').innerHTML = unlinked.map(item => {
+        const dev = DEVELOPERS.find(d => d.id === item.devId);
+        const isCode = item.unlinkedType === 'code';
+        return `
+          <div onclick="openAuditDrawer('${item.id}')" class="cursor-pointer px-6 py-4 hover:bg-slate-50/80 transition-colors flex flex-wrap items-center justify-between gap-3">
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-2 text-sm">
+                <span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
+                <span class="font-code text-slate-950 font-semibold">${item.glpiId || item.branch}</span>
+                <span class="text-slate-300">·</span>
+                <span class="text-slate-700">${isCode ? 'Código en GitLab sin tarea planificada' : 'Soporte GLPI sin tarea espejo'}</span>
+              </div>
+              <div class="text-[13px] text-slate-600 mt-1 pl-4">${item.title} — ${dev.name} (${item.module})</div>
+            </div>
+            <div class="flex items-center gap-4 shrink-0 tabular-nums text-[13px]">
+              <span class="font-code font-medium text-slate-800">+${item.redmineHours + item.glpiHours} h</span>
+              <span class="font-medium text-[#1E3A8A]">Auditar →</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =====================================================================
+    // BÚSQUEDA RÁPIDA Y FILTROS MULTIDIMENSIONALES
+    // =====================================================================
+    function onQuickSearch(val) {
+      STATE.searchQuery = val;
+      STATE.zeroForced = false;
+      const hIn = document.getElementById('quick-search-input');
+      const pIn = document.getElementById('popover-search-input');
+      if (hIn && hIn.value !== val) hIn.value = val;
+      if (pIn && pIn.value !== val) pIn.value = val;
+
+      const hasVal = val.trim().length > 0;
+      document.getElementById('search-kbd-hint').classList.toggle('hidden', hasVal);
+      document.getElementById('btn-clear-search').classList.toggle('hidden', !hasVal);
+      renderAll();
+    }
+
+    function clearQuickSearch() {
+      onQuickSearch('');
+    }
+
+    function applyFilters() {
+      const fromVal = document.getElementById('flt-from').value;
+      const toVal   = document.getElementById('flt-to').value;
+      const errEl   = document.getElementById('date-error-inline');
+
+      if (fromVal && toVal && fromVal > toVal) {
+        errEl.classList.remove('hidden');
+        document.getElementById('filter-popover').classList.remove('hidden');
+        return;
+      }
+      errEl.classList.add('hidden');
+
+      STATE.zeroForced = false;
+      STATE.lastValidFrom = fromVal;
+      STATE.lastValidTo = toVal;
+      STATE.filters = {
+        dev: document.getElementById('flt-dev').value,
+        mod: document.getElementById('flt-mod').value,
+        stage: document.getElementById('flt-stage').value,
+        from: fromVal,
+        to: toVal
+      };
+      renderAll();
+    }
+
+    function renderActiveChips() {
+      const { dev, mod, stage, from, to } = STATE.filters;
+      const chips = [];
+      if (STATE.searchQuery.trim()) chips.push({ key: 'search', label: `Búsqueda: "${STATE.searchQuery.trim()}"` });
+      if (dev !== 'ALL') {
+        const d = DEVELOPERS.find(x => x.id === dev);
+        chips.push({ key: 'dev', label: d ? d.name : dev });
+      }
+      if (mod !== 'ALL') chips.push({ key: 'mod', label: mod });
+      if (stage !== 'ALL') chips.push({ key: 'stage', label: stage });
+      if (from !== '2026-10-01' || to !== '2026-12-15') chips.push({ key: 'dates', label: `${from} → ${to}` });
+      if (STATE.zeroForced) chips.push({ key: 'zero', label: 'Sin coincidencias' });
+
+      const bar = document.getElementById('active-filters-bar');
+      const dot = document.getElementById('filter-count-dot');
+
+      if (chips.length === 0) {
+        bar.classList.add('hidden');
+        dot.classList.add('hidden');
+        return;
+      }
+
+      dot.textContent = chips.length;
+      dot.classList.remove('hidden');
+      bar.classList.remove('hidden');
+
+      document.getElementById('active-chips-list').innerHTML = chips.map(c => `
+        <button onclick="removeFilter('${c.key}')" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-slate-200 hover:border-slate-300 text-[13px] text-slate-800 transition-colors">
+          <span>${c.label}</span>
+          <span class="text-slate-500">✕</span>
+        </button>
+      `).join('') + `<button onclick="resetAllFilters()" class="text-[13px] font-medium text-slate-600 hover:text-slate-950 ml-1">Limpiar</button>`;
+
+      document.getElementById('global-ref-inline').textContent = 'Referencia global: 92% capacidad (220/240 h) · 88% eficiencia media';
+    }
+
+    function removeFilter(key) {
+      if (key === 'search') { clearQuickSearch(); return; }
+      if (key === 'dev') document.getElementById('flt-dev').value = 'ALL';
+      if (key === 'mod') document.getElementById('flt-mod').value = 'ALL';
+      if (key === 'stage') document.getElementById('flt-stage').value = 'ALL';
+      if (key === 'dates') {
+        document.getElementById('flt-from').value = '2026-10-01';
+        document.getElementById('flt-to').value = '2026-12-15';
+      }
+      if (key === 'zero') STATE.zeroForced = false;
+      applyFilters();
+    }
+
+    function resetAllFilters() {
+      STATE.zeroForced = false;
+      STATE.searchQuery = '';
+      document.getElementById('quick-search-input').value = '';
+      document.getElementById('popover-search-input').value = '';
+      document.getElementById('search-kbd-hint').classList.remove('hidden');
+      document.getElementById('btn-clear-search').classList.add('hidden');
+      document.getElementById('flt-dev').value = 'ALL';
+      document.getElementById('flt-mod').value = 'ALL';
+      document.getElementById('flt-stage').value = 'ALL';
+      document.getElementById('flt-from').value = '2026-10-01';
+      document.getElementById('flt-to').value = '2026-12-15';
+      document.getElementById('date-error-inline').classList.add('hidden');
+      applyFilters();
+    }
+
+    // =====================================================================
+    // DRAWER AUDITORÍA DE CAUSA RAÍZ (3 PESTAÑAS + BARRA INFERIOR FIJA)
+    // =====================================================================
+    function openDeveloperAudit(devId) {
+      const items = getFilteredExpedientes().filter(e => e.devId === devId);
+      const list = items.length ? items : EXPEDIENTES.filter(e => e.devId === devId);
+      openAuditDrawer(list[0].id, list);
+    }
+
+    function openModuleAudit(modName) {
+      const items = getFilteredExpedientes().filter(e => e.module === modName);
+      const list = items.length ? items : EXPEDIENTES.filter(e => e.module === modName);
+      openAuditDrawer(list[0].id, list);
+    }
+
+    function setAuditTab(tabName) {
+      STATE.auditTab = tabName;
+      ['trazabilidad', 'cronologia', 'calculo'].forEach(k => {
+        const b = document.getElementById('atab-' + k);
+        b.className = k === tabName
+          ? 'pb-2.5 text-sm font-semibold text-[#1E3A8A] border-b-2 border-[#1E3A8A] -mb-px transition-colors'
+          : 'pb-2.5 text-sm font-medium text-slate-600 hover:text-slate-950 border-b-2 border-transparent -mb-px transition-colors';
+      });
+      renderAuditTabPanel();
+    }
+
+    function openAuditDrawer(expId, relatedList = null) {
+      const exp = EXPEDIENTES.find(e => e.id === expId) || EXPEDIENTES[0];
+      STATE.activeAuditExpId = exp.id;
+      STATE.auditTab = 'trazabilidad';
+
+      closeAllOverlays(false);
+      document.getElementById('backdrop-overlay').classList.remove('hidden');
+      document.getElementById('drawer-audit').classList.remove('hidden');
+
+      const headRef = exp.redmineId.startsWith('#') ? exp.redmineId : (exp.glpiId || exp.branch);
+      document.getElementById('audit-title').textContent = `${headRef} · ${exp.title}`;
+
+      const listToUse = relatedList || EXPEDIENTES.filter(e => e.devId === exp.devId);
+      const sw = document.getElementById('audit-switcher');
+      if (listToUse.length > 1) {
+        sw.classList.remove('hidden');
+        document.getElementById('audit-switcher-pills').innerHTML = listToUse.map(item => `
+          <button onclick="openAuditDrawer('${item.id}')" class="px-3 py-1 rounded-md text-[13px] font-medium transition-colors ${
+            item.id === exp.id ? 'bg-[#1E3A8A] text-white' : 'bg-white border border-slate-200 text-slate-700 hover:text-slate-950'
+          }">
+            <span class="font-code">${item.redmineId.startsWith('#') ? item.redmineId : (item.glpiId || 'GitLab')}</span> · ${item.module}
+          </button>
+        `).join('');
+      } else {
+        sw.classList.add('hidden');
+      }
+
+      // Calcular KPIs de cabecera del drawer
+      const ratio = exp.plannedPct > 0 ? Math.min(1, exp.verifiedPct / exp.plannedPct) : 1;
+      const compAv = +(ratio * 70).toFixed(1);
+      const compCal = Math.max(0, 30 - exp.returnsCount * 10 - (exp.sonarBugs + exp.sonarVulns) * 5);
+      const eff = Math.round(compAv + compCal);
+      const isCrit = (exp.stage === 'Certificación' && exp.daysInStage > 5) || (exp.stage === 'Despliegue' && exp.daysInStage > 2) || exp.evidenceGap || exp.unlinkedType;
+
+      document.getElementById('audit-top-summary').innerHTML = `
+        <!-- Tarjeta limpia de diagnóstico y acción recomendada -->
+        <div class="rounded-xl border border-slate-200/80 bg-[#FAFAFA] p-4 space-y-2.5 border-l-[3px] ${isCrit ? 'border-l-red-500' : 'border-l-emerald-500'}">
+          <div class="flex items-center justify-between gap-2 text-[13px]">
+            <span class="font-semibold ${isCrit ? 'text-red-700' : 'text-emerald-700'}">
+              ${isCrit ? '● Requiere decisión operativa' : '● Sin desviaciones críticas'}
+            </span>
+            <span class="text-slate-600 font-medium">${exp.module}</span>
+          </div>
+          <p class="text-sm text-slate-900 leading-relaxed">${exp.diagnosis}</p>
+          <div class="pt-2 border-t border-slate-200/70 text-[13px] text-slate-800 leading-relaxed">
+            <span class="font-semibold text-[#1E3A8A]">Acción recomendada:</span> ${exp.recommendation}
+          </div>
+        </div>
+
+        <!-- Franja compacta de 3 datos clave -->
+        <div class="grid grid-cols-3 divide-x divide-slate-200/80 border border-slate-200/80 rounded-xl bg-white tabular-nums">
+          <div class="p-3.5">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Etapa y días</div>
+            <div class="text-sm font-semibold mt-1 ${(exp.stage === 'Certificación' && exp.daysInStage > 5) || (exp.stage === 'Despliegue' && exp.daysInStage > 2) ? 'text-red-600' : 'text-slate-950'}">
+              ${exp.stage} · ${exp.daysInStage} d
+            </div>
+          </div>
+          <div class="p-3.5">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Real vs. Plan</div>
+            <div class="text-sm font-semibold mt-1 text-slate-950">
+              ${exp.verifiedPct}% <span class="text-slate-500 font-normal">/ ${exp.plannedPct || '—'}%</span>
+            </div>
+          </div>
+          <div class="p-3.5">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Eficiencia</div>
+            <div class="text-sm font-semibold mt-1 text-[#1E3A8A]">${eff}%</div>
+          </div>
+        </div>
+      `;
+
+      // Pie pegajoso de enlaces en solo lectura
+      document.getElementById('audit-sticky-footer').innerHTML = `
+        <span class="text-[13px] text-slate-500">Acceso directo (solo lectura):</span>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="showToast('Consultando ${exp.redmineId} en Redmine en modo solo lectura.')" class="h-8 px-3 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-[13px] font-medium text-slate-800">Redmine ${ICONS.ext}</button>
+          <button onclick="showToast('Consultando rama ${exp.branch} en GitLab en modo solo lectura.')" class="h-8 px-3 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-[13px] font-medium text-slate-800">GitLab ${ICONS.ext}</button>
+          ${exp.glpiId ? `<button onclick="showToast('Consultando ${exp.glpiId} en GLPI en modo solo lectura.')" class="h-8 px-3 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-[13px] font-medium text-slate-800">GLPI ${ICONS.ext}</button>` : ''}
+          <button onclick="showToast('Consultando reporte en SonarQube en modo solo lectura.')" class="h-8 px-3 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-[13px] font-medium text-slate-800">SonarQube ${ICONS.ext}</button>
+        </div>
+      `;
+
+      setAuditTab('trazabilidad');
+      document.getElementById('audit-scroll-area').scrollTop = 0;
+    }
+
+    function renderAuditTabPanel() {
+      const exp = EXPEDIENTES.find(e => e.id === STATE.activeAuditExpId) || EXPEDIENTES[0];
+      const dev = DEVELOPERS.find(d => d.id === exp.devId);
+      const author = DEVELOPERS.find(d => d.id === exp.commitAuthorId);
+      const epic = EPICS.find(ep => ep.id === exp.epicId);
+      const panel = document.getElementById('audit-tab-panel');
+
+      if (STATE.auditTab === 'trazabilidad') {
+        const sonarTotal = exp.sonarBugs + exp.sonarVulns;
+        panel.innerHTML = `
+          <div class="space-y-5">
+            ${(exp.evidenceGap || exp.authorDivergence) ? `
+              <div class="rounded-xl border border-amber-200 bg-amber-50/40 p-4 space-y-3">
+                <div class="text-[13px] font-semibold text-amber-800">Discrepancia detectada</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                  <div>
+                    <div class="text-xs text-slate-600">Declarado en gestión</div>
+                    <div class="font-medium text-slate-950 mt-0.5">${exp.unlinkedType ? 'Sin registro vinculado en Redmine' : `${dev.name} · ${exp.reportedPct}% reportado`}</div>
+                  </div>
+                  <div>
+                    <div class="text-xs text-slate-600">Verificado en código</div>
+                    <div class="font-medium text-slate-950 mt-0.5">${author.name} · ${exp.verifiedPct}% verificable</div>
+                  </div>
+                </div>
+                <p class="text-[13px] text-slate-700 leading-relaxed">${exp.evidenceGap || exp.authorDivergence}</p>
+              </div>
+            ` : ''}
+
+            <!-- 4 Niveles como pasos visuales espaciados -->
+            <div class="space-y-4">
+              <div class="flex items-start gap-3.5">
+                <span class="w-6 h-6 rounded-full bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700 flex items-center justify-center shrink-0 mt-0.5">1</span>
+                <div class="min-w-0 flex-1 pb-4 border-b border-slate-100">
+                  <div class="text-xs font-medium text-slate-500">Iniciativa estratégica (POA / PETI)</div>
+                  <div class="text-sm font-medium text-slate-950 mt-0.5">
+                    ${epic ? `<span class="font-code text-[#1E3A8A]">${epic.id}</span> · ${epic.name}` : '<span class="text-amber-700">Sin iniciativa vinculada</span>'}
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-3.5">
+                <span class="w-6 h-6 rounded-full bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700 flex items-center justify-center shrink-0 mt-0.5">2</span>
+                <div class="min-w-0 flex-1 pb-4 border-b border-slate-100">
+                  <div class="text-xs font-medium text-slate-500">Especificación funcional</div>
+                  <div class="text-sm font-medium text-slate-950 mt-0.5">
+                    ${exp.specId ? `<span class="font-code text-slate-800">${exp.specId}</span> · ${exp.specType}` : '<span class="text-amber-700">Sin especificación asociada</span>'}
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-3.5">
+                <span class="w-6 h-6 rounded-full bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700 flex items-center justify-center shrink-0 mt-0.5">3</span>
+                <div class="min-w-0 flex-1 pb-4 border-b border-slate-100">
+                  <div class="text-xs font-medium text-slate-500">Tarea de desarrollo y soporte vinculado</div>
+                  <div class="text-sm font-medium text-slate-950 mt-0.5">
+                    <span class="font-code">${exp.redmineId}</span> · Complejidad ${exp.complexityLabel} (<span class="font-code">${exp.fibonacciPts} pts</span>)
+                    ${exp.glpiId ? ` · <span class="font-code text-slate-800">${exp.glpiId}</span> (+${exp.glpiHours} h)` : ''}
+                  </div>
+                  <div class="text-[13px] text-slate-600 mt-1">${exp.glpiMatchNote}</div>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-3.5">
+                <span class="w-6 h-6 rounded-full bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700 flex items-center justify-center shrink-0 mt-0.5">4</span>
+                <div class="min-w-0 flex-1 space-y-2.5">
+                  <div class="text-xs font-medium text-slate-500">Evidencia en GitLab y SonarQube</div>
+                  <div class="space-y-1 text-[13px] text-slate-700">
+                    <div>Rama: <span class="font-code text-slate-950">${exp.branch}</span></div>
+                    <div>Fusión y pruebas: <span class="font-code text-slate-950">${exp.mr}</span></div>
+                    <div>Revisor QA cruzado: <span class="font-medium text-slate-950">${exp.qaReviewer}</span></div>
+                  </div>
+                  <!-- Chips limpios y espaciados para commits y SonarQube -->
+                  <div class="flex flex-wrap items-center gap-2 pt-1">
+                    <span class="px-2.5 py-1 rounded-md bg-slate-100 text-[13px] font-code text-slate-800">feat: <strong>${exp.commits.feat}</strong></span>
+                    <span class="px-2.5 py-1 rounded-md bg-slate-100 text-[13px] font-code text-slate-800">fix: <strong>${exp.commits.fix}</strong></span>
+                    <span class="px-2.5 py-1 rounded-md bg-slate-100 text-[13px] font-code text-slate-800">test: <strong>${exp.commits.test}</strong></span>
+                    <span class="px-2.5 py-1 rounded-md bg-slate-100 text-[13px] font-code text-slate-800">refactor: <strong>${exp.commits.refactor}</strong></span>
+                    <span class="px-2.5 py-1 rounded-md text-[13px] font-medium border ${sonarTotal > 0 ? 'bg-red-50/60 border-red-200 text-red-700' : 'bg-emerald-50/60 border-emerald-200 text-emerald-700'}">
+                      SonarQube: ${exp.sonarBugs} bugs · ${exp.sonarVulns} vuln.
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (STATE.auditTab === 'cronologia') {
+        panel.innerHTML = `
+          <div class="space-y-3.5 pt-1">
+            ${exp.history.map(h => `
+              <div class="flex items-start justify-between gap-4 pb-3.5 border-b border-slate-100 last:border-b-0">
+                <div class="flex items-start gap-3">
+                  <span class="w-2 h-2 rounded-full mt-2 shrink-0 ${h.isBottleneck ? 'bg-red-500' : h.isReturn ? 'bg-amber-500' : 'bg-slate-300'}"></span>
+                  <div>
+                    <div class="text-sm font-semibold ${h.isBottleneck ? 'text-red-600' : h.isReturn ? 'text-amber-700' : 'text-slate-950'}">${h.stage}</div>
+                    <div class="text-[13px] text-slate-600 mt-0.5">${h.note}</div>
+                  </div>
+                </div>
+                <div class="text-right font-code text-[13px] text-slate-600 shrink-0 tabular-nums">
+                  <div class="text-slate-950 font-semibold">${h.days} d</div>
+                  <div>${h.dates}</div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else {
+        const ratio = exp.plannedPct > 0 ? Math.min(1, exp.verifiedPct / exp.plannedPct) : 1;
+        const compAv = +(ratio * 70).toFixed(1);
+        const penRet = exp.returnsCount * 10;
+        const penSon = (exp.sonarBugs + exp.sonarVulns) * 5;
+        const compCal = Math.max(0, 30 - penRet - penSon);
+        const eff = Math.round(compAv + compCal);
+
+        panel.innerHTML = `
+          <div class="space-y-5 pt-1">
+            <!-- Resultado final grande primero -->
+            <div class="flex flex-wrap items-baseline justify-between gap-3 pb-4 border-b border-slate-200/70">
+              <div>
+                <div class="text-[13px] text-slate-600">Eficiencia auditable del expediente</div>
+                <div class="text-3xl font-semibold tracking-tight text-[#1E3A8A] tabular-nums mt-1">${eff}%</div>
+              </div>
+              <div class="text-[13px] text-slate-600 text-right">
+                <div>Excluye <strong>${exp.glpiHours} h</strong> de soporte emergente GLPI</div>
+                <div class="font-code text-xs text-slate-500 mt-0.5">Huella: ${exp.sha256}</div>
+              </div>
+            </div>
+
+            <!-- Desglose paso a paso -->
+            <div class="space-y-3 text-sm tabular-nums">
+              <div class="flex items-center justify-between gap-3 py-1">
+                <div>
+                  <div class="font-medium text-slate-950">Componente de avance (70%)</div>
+                  <div class="font-code text-[13px] text-slate-600 mt-0.5">(${exp.verifiedPct}% real / ${exp.plannedPct || 100}% planificado) × 70</div>
+                </div>
+                <span class="font-code font-semibold text-slate-950">${compAv} pts</span>
+              </div>
+
+              <div class="flex items-center justify-between gap-3 py-1 border-t border-slate-100 pt-3">
+                <div>
+                  <div class="font-medium text-slate-950">Componente de calidad técnica (30%)</div>
+                  <div class="font-code text-[13px] text-slate-600 mt-0.5">30 base − ${penRet} (${exp.returnsCount} retornos) − ${penSon} (${exp.sonarBugs + exp.sonarVulns} hallazgos calidad)</div>
+                </div>
+                <span class="font-code font-semibold text-slate-950">${compCal} pts</span>
+              </div>
+            </div>
+
+            <div class="rounded-lg bg-[#FAFAFA] border border-slate-200/70 px-4 py-3 text-[13px] text-slate-600">
+              <strong class="text-slate-900">Privacidad de socios:</strong> ${exp.piiMaskedCount} registros sensibles fueron enmascarados antes de consolidar este expediente.
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // =====================================================================
+    // DRAWER: GESTIÓN DE ALERTAS OPERATIVAS (14 PX, CLARIDAD PENDIENTES)
+    // =====================================================================
+    function openAlertsDrawer() {
+      closeAllOverlays(false);
+      document.getElementById('backdrop-overlay').classList.remove('hidden');
+      document.getElementById('drawer-alerts').classList.remove('hidden');
+      renderAlertsList();
+    }
+
+    function filterAlertsView(mode) {
+      STATE.alertFilter = mode;
+      ['all', 'pend', 'gest'].forEach(k => {
+        document.getElementById('al-tab-' + k).className = 'px-2.5 py-1 rounded text-xs font-medium text-slate-600';
+      });
+      const id = mode === 'ALL' ? 'al-tab-all' : mode === 'Pendiente' ? 'al-tab-pend' : 'al-tab-gest';
+      document.getElementById(id).className = 'px-2.5 py-1 rounded text-xs font-medium bg-white text-slate-950 shadow-2xs';
+      renderAlertsList();
+    }
+
+    function renderAlertsList() {
+      const list = ALERTS.filter(a => {
+        if (STATE.alertFilter === 'Pendiente') return a.status === 'Pendiente';
+        if (STATE.alertFilter === 'Gestionadas') return a.status !== 'Pendiente';
+        return true;
+      });
+
+      document.getElementById('alerts-list').innerHTML = list.map(a => {
+        const pending = a.status === 'Pendiente';
+        const leftAccent = pending
+          ? (a.severity === 'Crítica' ? 'border-l-[3px] border-l-red-500 bg-white' : 'border-l-[3px] border-l-amber-500 bg-white')
+          : 'border-l-[3px] border-l-transparent bg-slate-50/70 opacity-85';
+        const dot = a.severity === 'Crítica' ? 'bg-red-500' : a.severity === 'Alta' ? 'bg-amber-500' : 'bg-slate-400';
+
+        return `
+          <div class="px-6 py-5 space-y-3 ${leftAccent}">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full ${pending ? dot : 'bg-emerald-500'}"></span>
+                <span class="text-sm font-semibold ${pending ? 'text-slate-950' : 'text-slate-700'}">${a.category}</span>
+              </div>
+              <span class="font-code text-xs text-slate-500">${a.timestamp}</span>
+            </div>
+
+            <p class="text-sm ${pending ? 'text-slate-800' : 'text-slate-600'} leading-relaxed">${a.message}</p>
+            <div class="text-[13px] text-slate-500">${a.deliverySummary}</div>
+
+            <div class="pt-2 flex flex-wrap items-center justify-between gap-3">
+              <div class="text-[13px]">
+                ${pending
+                  ? '<span class="text-red-600 font-medium">Pendiente de gestión</span>'
+                  : `<span class="text-emerald-700 font-medium">${a.status} · ${a.managedBy} (${a.managedAt})</span>`
+                }
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="openAuditDrawer('${a.expedienteId}')" class="px-2 py-1 text-[13px] font-medium text-slate-600 hover:text-slate-950">Causa raíz</button>
+                <button onclick="setAlertStatus('${a.id}', 'En seguimiento')" class="h-8 px-3 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-[13px] font-medium text-slate-700">
+                  En seguimiento
+                </button>
+                <button onclick="setAlertStatus('${a.id}', 'Atendida')" class="h-8 px-3.5 rounded-lg ${a.status === 'Atendida' ? 'bg-emerald-600 text-white' : 'bg-[#1E3A8A] hover:bg-[#172E6E] text-white'} text-[13px] font-medium transition-colors">
+                  Marcar atendida
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function setAlertStatus(alertId, newStatus) {
+      const target = ALERTS.find(a => a.id === alertId);
+      if (!target) return;
+      const u = USERS[STATE.userKey];
+      const now = new Date();
+      const stamp = `12/12/2026 ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      target.status = newStatus;
+      target.managedBy = u.name;
+      target.managedAt = stamp;
+      renderAlertCounter();
+      renderAlertsList();
+      showToast(`Alerta marcada como «${newStatus}» por ${u.name}. Recordatorios automáticos detenidos.`);
+    }
+
+    // =====================================================================
+    // MODAL EJECUTIVO: REPORTE TRIMESTRAL
+    // =====================================================================
+    function openReportModal() {
+      closeAllOverlays(false);
+      document.getElementById('backdrop-overlay').classList.remove('hidden');
+      document.getElementById('modal-report').classList.remove('hidden');
+      renderReportModal();
+    }
+
+    function renderReportModal() {
+      const qKey = document.getElementById('report-quarter-select').value;
+      const d = QUARTERLY_DATA[qKey];
+      const pctOnTime = Math.round((d.certOnTime / (d.certOnTime + d.certDelayed)) * 100);
+
+      document.getElementById('report-preview-body').innerHTML = `
+        <div class="grid grid-cols-2 sm:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-slate-200/70 border border-slate-200/70 rounded-xl overflow-hidden tabular-nums">
+          <div class="p-4"><div class="text-xs text-slate-600">Proyectos POA/PETI</div><div class="text-2xl font-semibold text-slate-950 mt-1">${d.poaCount}</div></div>
+          <div class="p-4"><div class="text-xs text-slate-600">Requerimientos</div><div class="text-2xl font-semibold text-slate-950 mt-1">${d.reqCount}</div></div>
+          <div class="p-4"><div class="text-xs text-slate-600">Iniciativas TI</div><div class="text-2xl font-semibold text-slate-950 mt-1">${d.initiCount}</div></div>
+          <div class="p-4"><div class="text-xs text-slate-600">Incidentes GLPI</div><div class="text-2xl font-semibold text-slate-950 mt-1">${d.glpiCount}</div></div>
+          <div class="p-4 col-span-2 sm:col-span-1"><div class="text-xs text-slate-600">Cumplimiento</div><div class="text-2xl font-semibold text-emerald-700 mt-1">${d.compliancePct}%</div></div>
+        </div>
+
+        <div class="space-y-2 tabular-nums">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[13px]">
+            <span class="font-medium text-slate-900">Certificaciones dentro de plazo (≤ 5 días hábiles)</span>
+            <span class="text-slate-700"><strong class="text-slate-950">${d.certOnTime}</strong> a tiempo (${pctOnTime}%) · <strong class="text-red-600">${d.certDelayed}</strong> atrasadas</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden flex">
+            <div class="h-full bg-emerald-500" style="width: ${pctOnTime}%"></div>
+            <div class="h-full bg-red-500" style="width: ${100 - pctOnTime}%"></div>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto border border-slate-200/70 rounded-xl">
+          <table class="w-full text-left border-collapse tabular-nums text-[13px]">
+            <thead>
+              <tr class="border-b border-slate-200/70 text-[11px] font-semibold uppercase tracking-wider text-slate-600 bg-[#FAFAFA]">
+                <th class="py-3 px-4">Módulo financiero</th>
+                <th class="py-3 px-3 text-right">POA/PETI</th>
+                <th class="py-3 px-3 text-right">REQ</th>
+                <th class="py-3 px-3 text-right">INI.TI</th>
+                <th class="py-3 px-3 text-right">GLPI</th>
+                <th class="py-3 px-3 text-right">Cumplimiento</th>
+                <th class="py-3 px-4 text-right">Cert. a tiempo / atras.</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200/70">
+              ${d.byModule.map(r => `
+                <tr>
+                  <td class="py-3 px-4 font-medium text-slate-950">${r.mod}</td>
+                  <td class="py-3 px-3 text-right text-slate-700">${r.poa}</td>
+                  <td class="py-3 px-3 text-right text-slate-700">${r.req}</td>
+                  <td class="py-3 px-3 text-right text-slate-700">${r.initi}</td>
+                  <td class="py-3 px-3 text-right text-slate-700">${r.glpi}</td>
+                  <td class="py-3 px-3 text-right font-semibold text-slate-950">${r.comp}</td>
+                  <td class="py-3 px-4 text-right">
+                    <span class="text-emerald-700 font-medium">${r.onTime}</span> / <span class="${r.delayed > 0 ? 'text-red-600 font-semibold' : 'text-slate-500'}">${r.delayed}</span>
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function exportQuarterlyReport(format) {
+      const qKey = document.getElementById('report-quarter-select').value;
+      const d = QUARTERLY_DATA[qKey];
+      if (format === 'CSV') {
+        const rows = [
+          ['Modulo Financiero', 'Proyectos POA/PETI', 'Requerimientos', 'Iniciativas TI', 'Incidentes GLPI', 'Cumplimiento', 'Certificaciones a tiempo', 'Certificaciones atrasadas'],
+          ...d.byModule.map(r => [r.mod, r.poa, r.req, r.initi, r.glpi, r.comp, r.onTime, r.delayed])
+        ];
+        const blob = new Blob([rows.map(r => r.join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Reporte_Trimestral_${qKey}_COAC_Padre_Julian_Lorente.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+      showToast(`Reporte ${d.label} exportado en formato ${format}.`);
+    }
+
+    // =====================================================================
+    // NAVEGACIÓN, SESIÓN Y CONTROLES DEMO
+    // =====================================================================
+    function setActiveTab(tab) {
+      STATE.tab = tab;
+      ['resumen', 'equipo', 'modulos'].forEach(k => {
+        const btn = document.getElementById('tab-' + k);
+        const mbtn = document.getElementById('mtab-' + k);
+        const active = k === tab;
+        btn.className = active
+          ? 'px-3 py-1 rounded-md text-[13px] font-medium bg-white text-slate-950 shadow-xs transition-all'
+          : 'px-3 py-1 rounded-md text-[13px] font-medium text-slate-600 hover:text-slate-950 transition-all';
+        mbtn.className = active
+          ? 'py-1.5 rounded-md text-[13px] font-medium bg-white text-slate-950 shadow-xs'
+          : 'py-1.5 rounded-md text-[13px] font-medium text-slate-600';
+      });
+      renderAll();
+    }
+
+    function setScreen(scr) {
+      STATE.screen = scr;
+      closeAllOverlays(false);
+      closeHeaderPopovers();
+      document.getElementById('screen-login').classList.toggle('hidden', scr !== 'login');
+      document.getElementById('screen-dashboard').classList.toggle('hidden', scr !== 'dashboard');
+
+      document.getElementById('demo-scr-dash').className = scr === 'dashboard'
+        ? 'py-1.5 rounded-md text-xs font-medium bg-white text-slate-950 shadow-2xs'
+        : 'py-1.5 rounded-md text-xs font-medium text-slate-600';
+      document.getElementById('demo-scr-login').className = scr === 'login'
+        ? 'py-1.5 rounded-md text-xs font-medium bg-white text-slate-950 shadow-2xs'
+        : 'py-1.5 rounded-md text-xs font-medium text-slate-600';
+    }
+
+    function prefillLoginProfile(val) {
+      document.getElementById('login-dev-blocked').classList.add('hidden');
+      const input = document.getElementById('login-email');
+      if (val === 'jefe') input.value = 'marco.cueva@julianlorente.fin.ec';
+      if (val === 'pmo')  input.value = 'valeria.rojas@julianlorente.fin.ec';
+      if (val === 'dev')  input.value = 'andres.mora@julianlorente.fin.ec';
+    }
+
+    function proceedToMFA() {
+      const prof = document.getElementById('login-profile-select').value;
+      const email = document.getElementById('login-email').value.toLowerCase();
+      if (prof === 'dev' || email.includes('andres.mora')) {
+        document.getElementById('login-dev-blocked').classList.remove('hidden');
+        return;
+      }
+      document.getElementById('login-dev-blocked').classList.add('hidden');
+      document.getElementById('login-step-1').classList.add('hidden');
+      document.getElementById('login-step-2').classList.remove('hidden');
+    }
+
+    function backToLoginStep1() {
+      document.getElementById('login-step-2').classList.add('hidden');
+      document.getElementById('login-step-1').classList.remove('hidden');
+    }
+
+    function completeLogin() {
+      const prof = document.getElementById('login-profile-select').value;
+      applyActiveUser(prof === 'pmo' ? 'pmo' : 'jefe');
+      backToLoginStep1();
+      setScreen('dashboard');
+      showToast(`Sesión iniciada como ${USERS[STATE.userKey].name}. Vista consolidada de solo lectura lista.`);
+    }
+
+    function applyActiveUser(key) {
+      STATE.userKey = key;
+      const u = USERS[key];
+      document.getElementById('user-avatar-btn').textContent = u.initials;
+      document.getElementById('pop-user-name').textContent = u.name;
+      document.getElementById('pop-user-role').textContent = `${u.role} · Solo lectura`;
+      document.getElementById('pop-other-role').textContent = u.otherLabel;
+    }
+
+    function toggleRoleFromMenu() {
+      const next = USERS[STATE.userKey].otherKey;
+      applyActiveUser(next);
+      closeHeaderPopovers();
+      showToast(`Vista compartida activa como ${USERS[next].name} (${USERS[next].role}).`);
+    }
+
+    function logoutSession() {
+      closeHeaderPopovers();
+      setScreen('login');
+      showToast('Sesión cerrada de forma segura y cambios confirmados.');
+    }
+
+    function togglePartialSync() {
+      STATE.partialSync = !STATE.partialSync;
+      document.getElementById('partial-sync-notice').classList.toggle('hidden', !STATE.partialSync);
+      document.getElementById('sync-dot').className = `w-2 h-2 rounded-full ${STATE.partialSync ? 'bg-amber-500' : 'bg-emerald-500'}`;
+      document.getElementById('demo-partial-pill').textContent = STATE.partialSync ? 'Activo' : 'Inactivo';
+      document.getElementById('demo-partial-pill').className = STATE.partialSync ? 'text-xs font-medium text-amber-700' : 'text-xs font-medium text-slate-500';
+      renderSyncSources();
+    }
+
+    function simulateIncrementalPush() {
+      const target = EXPEDIENTES.find(e => e.id === 'EXP-4819');
+      if (target && target.verifiedPct < 75) {
+        target.verifiedPct += 5;
+        target.reportedPct = target.verifiedPct;
+        target.commits.feat += 1;
+      }
+      const now = new Date();
+      document.getElementById('sync-time').textContent = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      STATE.countdownSec = 300;
+      renderAll();
+
+      const row = document.getElementById('team-row-DEV-01');
+      if (row) {
+        row.classList.remove('delta-row');
+        void row.offsetWidth;
+        row.classList.add('delta-row');
+      }
+      showToast('Actualización incremental aplicada en 135 ms conservando los filtros activos.');
+    }
+
+    function triggerInvalidDateDemo() {
+      document.getElementById('flt-from').value = '2026-12-20';
+      document.getElementById('flt-to').value = '2026-12-01';
+      document.getElementById('demo-controls-panel').classList.add('hidden');
+      applyFilters();
+    }
+
+    function triggerZeroMatchesDemo() {
+      STATE.zeroForced = true;
+      document.getElementById('demo-controls-panel').classList.add('hidden');
+      renderAll();
+    }
+
+    function setViewport(vp) {
+      STATE.viewport = vp;
+      document.getElementById('viewport-shell').setAttribute('data-vp', vp);
+      ['desktop', 'tablet', 'mobile'].forEach(k => {
+        document.getElementById('vp-' + k).className = k === vp
+          ? 'py-1.5 rounded-md text-xs font-medium bg-white text-slate-950 shadow-2xs'
+          : 'py-1.5 rounded-md text-xs font-medium text-slate-600';
+      });
+      applyViewportLayout();
+    }
+
+    function applyViewportLayout() {
+      const vp = STATE.viewport;
+      const nav = document.getElementById('main-tabs-nav');
+      const mNav = document.getElementById('mobile-tabs-bar');
+      const brand = document.getElementById('brand-title');
+      const searchWrap = document.getElementById('header-search-wrap');
+      const popSearchWrap = document.getElementById('popover-search-wrap');
+      const syncWrap = document.getElementById('sync-wrap');
+      const brandSep = document.getElementById('brand-sep');
+      const lblFlt = document.getElementById('lbl-filter-btn');
+      const lblExp = document.getElementById('lbl-export-btn');
+      const kpiStrip = document.getElementById('kpi-strip');
+      const funnelCols = document.getElementById('funnel-columns');
+      const modGrid = document.getElementById('modules-grid');
+      const dAudit = document.getElementById('drawer-audit');
+      const dAlerts = document.getElementById('drawer-alerts');
+      const touchLines = document.querySelectorAll('.team-touch-breakdown');
+      if (!kpiStrip) return;
+
+      touchLines.forEach(el => {
+        el.className = `team-touch-breakdown ${vp === 'desktop' ? 'lg:hidden' : 'block'} text-[13px] text-slate-600 tabular-nums mt-1.5`;
+      });
+
+      if (vp === 'mobile') {
+        nav.className = 'hidden items-center bg-slate-100/90 p-0.5 rounded-lg border border-slate-200/60 shrink-0';
+        mNav.className = 'bg-white border-b border-slate-200/70 px-4 py-2';
+        brand.classList.add('hidden');
+        searchWrap.className = 'hidden';
+        if (popSearchWrap) popSearchWrap.className = 'block';
+        syncWrap.className = 'hidden';
+        brandSep.className = 'hidden';
+        lblFlt.classList.add('hidden');
+        lblExp.classList.add('hidden');
+        kpiStrip.className = 'grid grid-cols-1 divide-y divide-slate-200/70';
+        funnelCols.className = 'grid grid-cols-1 divide-y divide-slate-200/70';
+        modGrid.className = 'grid grid-cols-1 gap-px';
+        dAudit.style.maxWidth = '360px';
+        dAlerts.style.maxWidth = '360px';
+      } else if (vp === 'tablet') {
+        nav.className = 'inline-flex items-center bg-slate-100/90 p-0.5 rounded-lg border border-slate-200/60 shrink-0';
+        mNav.className = 'hidden bg-white border-b border-slate-200/70 px-4 py-2';
+        brand.classList.remove('hidden');
+        searchWrap.className = 'hidden';
+        if (popSearchWrap) popSearchWrap.className = 'block';
+        syncWrap.className = 'hidden';
+        brandSep.className = 'hidden';
+        lblFlt.classList.add('hidden');
+        lblExp.classList.remove('hidden');
+        kpiStrip.className = 'grid grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-slate-200/70';
+        funnelCols.className = 'grid grid-cols-5 divide-x divide-slate-200/70';
+        modGrid.className = 'grid grid-cols-2 gap-px';
+        dAudit.style.maxWidth = '580px';
+        dAlerts.style.maxWidth = '500px';
+      } else {
+        nav.className = 'hidden sm:inline-flex items-center bg-slate-100/90 p-0.5 rounded-lg border border-slate-200/60 shrink-0';
+        mNav.className = 'sm:hidden bg-white border-b border-slate-200/70 px-4 py-2';
+        brand.classList.remove('hidden');
+        searchWrap.className = 'relative hidden lg:flex items-center';
+        if (popSearchWrap) popSearchWrap.className = 'lg:hidden';
+        syncWrap.className = 'relative hidden xl:block';
+        brandSep.className = 'hidden xl:inline-block h-4 w-px bg-slate-200';
+        lblFlt.classList.remove('hidden');
+        lblExp.classList.remove('hidden');
+        kpiStrip.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200/70';
+        funnelCols.className = 'grid grid-cols-1 sm:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-slate-200/70';
+        modGrid.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px';
+        dAudit.style.maxWidth = '650px';
+        dAlerts.style.maxWidth = '560px';
+      }
+    }
+
+    function toggleFilterPopover() {
+      const el = document.getElementById('filter-popover');
+      const wasHidden = el.classList.contains('hidden');
+      closeHeaderPopovers();
+      if (wasHidden) el.classList.remove('hidden');
+    }
+
+    function toggleSyncPopover() {
+      const el = document.getElementById('sync-popover');
+      const wasHidden = el.classList.contains('hidden');
+      closeHeaderPopovers();
+      if (wasHidden) el.classList.remove('hidden');
+    }
+
+    function toggleUserPopover() {
+      const el = document.getElementById('user-popover');
+      const wasHidden = el.classList.contains('hidden');
+      closeHeaderPopovers();
+      if (wasHidden) el.classList.remove('hidden');
+    }
+
+    function toggleDemoControls() {
+      document.getElementById('demo-controls-panel').classList.toggle('hidden');
+    }
+
+    function closeHeaderPopovers() {
+      document.getElementById('filter-popover').classList.add('hidden');
+      document.getElementById('sync-popover').classList.add('hidden');
+      document.getElementById('user-popover').classList.add('hidden');
+    }
+
+    function closeAllOverlays(hideBackdrop = true) {
+      document.getElementById('drawer-audit').classList.add('hidden');
+      document.getElementById('drawer-alerts').classList.add('hidden');
+      document.getElementById('modal-report').classList.add('hidden');
+      if (hideBackdrop) document.getElementById('backdrop-overlay').classList.add('hidden');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      box.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add('hidden'), 4200);
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>

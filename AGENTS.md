@@ -2,6 +2,8 @@
 
 > Este archivo define el contexto oficial, la línea base cerrada, las reglas metodológicas y las restricciones de no-regresión para cualquier asistente de IA (**Antigravity**, **Claude Code**, **Cursor**, **GitHub Copilot**) que trabaje en el repositorio **"Sistema de Trazabilidad TI — Reto 2 (COAC Padre Julián Lorente)"**.
 
+> **FASE ACTUAL: CÓDIGO (desde 2026-12-23).** Las cinco vistas están cerradas. Lee primero la [constitución](.specify/memory/constitution.md) y luego la **Sección 7** (flujo, lotes y fronteras). Las Secciones 1 a 4 siguen vigentes; las Secciones 5 y 6 solo aplican si el Líder reabre una vista.
+
 ---
 
 ## 1. Contexto del Proyecto y Resumen del Dominio
@@ -61,7 +63,7 @@ Tomados textualmente de `docs/uml/casos-de-uso.puml` y `docs/especificaciones-ca
 
 ---
 
-## 3. Reglas de Negocio, Fórmulas e Invariantes Oficiales (Obligatorias en Semanas 4 y 5)
+## 3. Reglas de Negocio, Fórmulas e Invariantes Oficiales (Obligatorias en Diseño y Código)
 
 Cualquier modelo de clases (Vista Lógica — Semana 4) o secuencia (Vista de Procesos — Semana 5) **debe** respetar exactamente estos contratos verificados en `docs/especificaciones-casos-de-uso.md`:
 
@@ -81,7 +83,7 @@ Cualquier modelo de clases (Vista Lógica — Semana 4) o secuencia (Vista de Pr
    - Carga laboral efectiva (`RF-003`): tareas `Redmine` en «Análisis» o «En curso» + incidentes activos `GLPI` (**`4 h / 3 pts`** por incidente estándar y **`8 h / 5 pts`** por incidente crítico del core financiero cuando carecen de estimación manual) + revisiones activas de QA cruzado en `GitLab` (**`2 h / 1 pt`** por revisión).
 7. **Avance Real Respaldado en Código, Eficiencia y 5 Etapas (`RF-004`, `RF-005`, `RF-019`, `RF-037`, `RF-038`):**
    - Validación de evidencia (`RF-038`, Flujo Alterno `7a`): reportar **`> 25 %`** exige rama activa y commits tipados (`feat(#ID)`, `fix(#ID)`, `test(#ID)`, `refactor(#ID)`); reportar **`100 %`** exige Merge Request aprobado y pipeline CI/CD exitoso. Sin respaldo, se marca brecha de evidencia y se usa el progreso verificable en código.
-   - Fórmula de eficiencia (`0–100 %`, `RF-005`): **`70 %`** avance real verificado frente al planificado a la fecha + **`30 %`** calidad técnica (**`-10 pts`** por cada retorno desde pruebas/Certificación y **`-5 pts`** por cada bug crítico o vulnerabilidad en `SonarQube`), excluyendo horas de incidentes emergentes de `GLPI`.
+   - Fórmula de eficiencia (`0–100 %`, `RF-005`): **`70 %`** avance real verificado frente al planificado a la fecha + **`30 %`** calidad técnica (**`-10 pts`** por cada retorno desde pruebas/Certificación y **`-5 pts`** por cada bug crítico o vulnerabilidad en `SonarQube`), excluyendo horas de incidentes emergentes de `GLPI`. **Cálculo exacto y caso de control (`97`): decisión `D-01` de la constitución**, pendiente de ratificación por la COAC.
    - Normalización estricta en las **5 etapas oficiales** (`RF-019`): `1. Análisis`, `2. Desarrollo`, `3. Certificación`, `4. Despliegue`, `5. Estabilización`.
 8. **Idempotencia, Atomicidad y Rastro Matemático Inmutable (`RNF-009`, `RNF-001`, Excepción `8a`):** Persistencia atómica e idempotente (**`0 %` de duplicados**) mediante llaves naturales compuestas (`Épica POA + Historia/Spec + Tarea #ID + Ticket GLPI + Commit`), conservando al menos **12 meses** de registro inmutable de fórmulas, pesos y entradas para **100 % de reproducibilidad matemática** (`RNF-001`). Ante conflicto al persistir (Excepción `8a`), se revierte completamente el lote sin actualizar la línea vigente.
 
@@ -106,7 +108,7 @@ Cualquier modelo de clases (Vista Lógica — Semana 4) o secuencia (Vista de Pr
 
 ## 4. Inventario de Archivos Protegidos (NO MODIFICAR NI SOBRESCRIBIR)
 
-Está **estrictamente prohibido** editar, regenerar o sobrescribir los artefactos cerrados de las fases anteriores sin una instrucción explícita del usuario:
+Está **estrictamente prohibido** editar, regenerar o sobrescribir los artefactos cerrados de las fases anteriores sin una instrucción explícita del usuario. **Durante la fase de código, toda la carpeta `docs/` es de solo lectura**, no solo los archivos de esta tabla:
 
 | Archivo Protegido en el Repositorio | Rol / Entregable Cerrado | Nota |
 |---|---|---|
@@ -120,11 +122,14 @@ Está **estrictamente prohibido** editar, regenerar o sobrescribir los artefacto
 | `docs/Diagrama de Casos de Uso - Padre Julian.drawio.png` | Referencia visual previa de Casos de Uso | Referencia histórica protegida |
 | `docs/referencias/Guia_Maestra_Arquitectura_de_Software_Semanas_1_a_6.pdf` | Guía oficial del curso (`DSOF_4069`) | Referencia normativa inmutable |
 | `docs/referencias/reglas-vista-logica-y-procesos.md` | Compendio de reglas verificables (Semanas 4, 5 y DAS v3.0) | Reglas maestras de diseño |
-| `skills-lock.json` | Lockfile de skills instaladas (solo `plantuml`) | Prohibido alterarlo durante fases de diseño |
+| `prototipo/trazabilidad-web.html` | Línea base visual aprobada de la interfaz | Se consulta y se reproduce; no se edita |
+| `skills-lock.json` | Lockfile de skills instaladas (`plantuml` y las 3 de tecnología) | Solo lo cambia el Líder mediante un PR `base/*` |
 
 ---
 
-## 5. Dependencia Secuencial Obligatoria y Agnosticismo (Semanas 4 y 5)
+## 5. Dependencia Secuencial Obligatoria y Agnosticismo (Semanas 4 y 5 — CERRADAS)
+
+> Reglas de las vistas de diseño ya cerradas. La prohibición tecnológica del punto 4 se refiere a esos documentos, **no al código fuente**. La coincidencia 1:1 de nombres del punto 3 sí obliga al código.
 
 1. **PRIMERO — Vista Lógica (Semana 4):** Debe completarse, auditarse y cerrarse el modelo de dominio (`docs/vista-logica-clases.md`, `docs/uml/diagrama-clases.puml` + `.png` y `docs/uml/diagrama-estados.puml` + `.png`).
 2. **DESPUÉS — Vista de Procesos (Semana 5):** Solo puede ejecutarse y cerrarse cuando la Vista Lógica exista y esté aprobada en el repositorio.
@@ -134,14 +139,14 @@ Está **estrictamente prohibido** editar, regenerar o sobrescribir los artefacto
    - Si al diseñar la Vista de Procesos surge una nueva operación necesaria, es obligatorio **actualizar primero la Vista Lógica** antes de cerrar la secuencia.
 4. **Prohibición de Contaminación Tecnológica, Física y de UI:** En las Vistas Lógica y de Procesos está **terminantemente prohibido** mencionar frameworks o productos concretos (`NestJS`, `Express`, `React`, `Angular`, `Prisma`, `TypeORM`, `BullMQ`, `Redis`, `Supabase`, `PostgreSQL`, marcas comerciales de chat o protocolos físicos de correo), modelar tablas SQL físicas o claves foráneas (`VARCHAR`, `INT8`, `JSONB`, `id_tarea_fk`), o introducir componentes visuales UI como entidades del dominio; en Vista de Procesos, toda interacción externa se encapsula tras participantes `«boundary»` agnósticos.
 
-*(Las recomendaciones de stack, `spec-kit` y comandos `npx skills add` para la etapa posterior de desarrollo están documentadas en `docs/handoff/skills-fase-codigo.md` y solo deben ejecutarse cuando las Vistas Lógica y de Procesos estén cerradas).*
+*(De las skills de `docs/handoff/skills-fase-codigo.md` se instalaron tres: `supabase-postgres-best-practices`, `nestjs-best-practices` y `vercel-react-best-practices`. Son apoyo: la constitución prevalece, con las excepciones de `CLAUDE.md`. Las otras tres se descartaron. Solo el Líder instala o actualiza skills).*
 
 ---
 
-## 6. Flujo Obligatorio de Validación PlantUML
+## 6. Flujo Obligatorio de Validación PlantUML (solo si el Líder reabre una vista)
 
-- **Única skill activa permitida durante diseño:** `.agents/skills/plantuml`.
-- **PROHIBIDO ejecutar `npx`, `npm` o instalar nuevas skills** mientras se diseñan las vistas arquitectónicas.
+- **Skill para diagramas:** `.agents/skills/plantuml`. No se carga en sesiones de código.
+- El veto a `npm`/`npx` de la fase de diseño **queda levantado** para `backend/` y `frontend/`; las dependencias nuevas siguen la regla de zona congelada (Sección 7.4).
 - Antes de redactar nuevos `.puml`, consultar las guías de sintaxis en:
   - `.agents/skills/plantuml/references/class_diagrams.md`
   - `.agents/skills/plantuml/references/state_diagrams.md`
@@ -157,3 +162,74 @@ Está **estrictamente prohibido** editar, regenerar o sobrescribir los artefacto
      python .agents/skills/plantuml/scripts/convert_puml.py <ruta/archivo.puml> --format png --output-dir docs/uml/
      ```
   3. **Inspección visual obligatoria del `.png` generado** para comprobar legibilidad, ausencia de superposiciones y cumplimiento estricto de la notación UML 2.5.1 exigida en `docs/referencias/reglas-vista-logica-y-procesos.md`.
+
+---
+
+## 7. Fase de Código: Flujo, Lotes y Fronteras
+
+### 7.1 Documentos que mandan, en este orden
+1. `docs/especificaciones-casos-de-uso.md` y `docs/vista-*.md`, con las aclaraciones `D-01` a `D-04` de la constitución.
+2. `.specify/memory/constitution.md` (principios obligatorios).
+3. `prototipo/trazabilidad-web.html` (solo apariencia).
+
+Si dos fuentes se contradicen, detente y consulta al Líder. No elijas por tu cuenta.
+
+### 7.2 Stack y estructura
+- Backend `NestJS 11` con dos arranques (API y worker ETL), `TypeScript 5.7`, `Node.js 22 LTS`, `PostgreSQL 16`, `Prisma 6`, `Valkey 8.0`, `BullMQ 5`. Frontend `React 19` / `Next.js 15`.
+- El árbol de carpetas es el de `docs/vista-desarrollo-componentes.md` §6.1 (`backend/`, `frontend/`), en la raíz de este repositorio.
+
+### 7.3 Specs y lotes
+**Fase A — Base global (Carlos, Líder):** `001-monorepo-calidad`, `002-dominio-esquema-bd`, `003-contratos-puertos`, `004-acceso-privacidad` (`CU-03`, `RF-030`), `005-ui-base`. Se cierra con la etiqueta `base-v1`; antes no empieza ningún lote.
+
+**Fase B — Tres lotes en paralelo:**
+
+| Lote y dueño | Spec | CU | RF | RNF | Flujos |
+|---|---|---|---|---|---|
+| **1 — Carlos** | `010-ingesta-solo-lectura` | `CU-01` | `011` | `003`, `008`, `016` | `2a`, `2b` |
+| | `011-expediente-etapas-eficiencia` | `CU-01` | `005`, `015`, `018`, `019` | `001` | `5b` |
+| | `013-auditoria-causa-raiz` | `CU-06` | `010` | `001`, `007`, `012`, `013` | `2a`, `2b`, `3a`, `4a` |
+| | `012-orquestacion-consolidacion` | `CU-01` | `014`, `020`, `029` | `008`, `009`, `017` | `3a`, `8a` |
+| **2 — Alex** | `020-jerarquia-linea-base` | `CU-01` | `001`, `004`, `012`, `033`, `037` | — | — |
+| | `021-correlacion-evidencia` | `CU-01` | `013`, `016`, `017`, `021`, `022`, `038` | — | `5a`, `6a`, `6b`, `7a`, `7b` |
+| | `022-carga-semaforo` | `CU-01` | `002`, `003` | — | — |
+| | `023-filtrado-tablero` | `CU-05` | `008`, `009`, `028`, `039` | `006`, `012`, `013`, `018` | `3a`, `4a`, `4b`, `4c`, `6a` |
+| **3 — Luis** | `030-tablero-control` | `CU-04` | `007`, `032`, `034`, `035`, `036` | `002`, `005`, `008`, `011`, `012`, `013`, `014` | `2a`, `2b`, `2c`, `3a`, `5a` |
+| | `031-emision-alertas` | `CU-02` | `006`, `023`, `024`, `025`, `031` | `004`, `010`, `015`, `016` | `1a`, `3a`, `4a`, `5a` |
+| | `032-gestion-alertas` | `CU-07` | `026`, `027` | `004`, `007`, `011`, `012`, `013` | ficha §4.1 |
+| | `033-reporte-trimestral` | `CU-08` | `040` | `001`, `002`, `012`, `013` | ficha §4.1 |
+
+- **Las filas están en orden de ejecución.** El Lote 1 hace `010`, `011` y `013` **antes** que `012`, para no quedar bloqueado por `020`–`022` de Alex.
+- **Dependencias entre lotes:** `012` necesita `020`, `021` y `022`; `023` necesita el ensamblador de métricas de `030`; `031` se prueba con eventos simulados hasta que cierre `012`. Todo lo demás avanza con los mocks y la semilla de `base-v1`.
+- **Reparto vigente:** `CU-05` es de Alex. Reemplaza en ese punto a `docs/vista-desarrollo-componentes.md` §6.2.
+
+### 7.4 Fronteras de archivos
+- **Lote 1:** `backend/src/dominios/trazabilidad-metricas/`, `backend/src/utilitarios/{integracion-externa,auditoria}/`, `frontend/src/auditoria/`.
+- **Lote 2:** `backend/src/dominios/{planificacion-poa,ejecucion-tecnica}/`, `backend/src/dominios/alertas-gobierno-pmo/filtrado-tablero/`, `backend/src/utilitarios/validaciones/`, `frontend/src/filtros/`.
+- **Lote 3:** el resto de `backend/src/dominios/alertas-gobierno-pmo/`, `backend/src/utilitarios/{notificaciones,reportes}/`, `frontend/src/{tablero,alertas-reportes}/`.
+- **Cada lote** también es dueño de sus carpetas `specs/NNN-*` y de sus propias pruebas.
+- **Zona congelada (solo el Líder, con PR `base/*`):** esquema y migraciones, contratos OpenAPI y eventos, `UsuarioGestion`, `backend/src/utilitarios/{persistencia,seguridad}/`, `backend/src/plataformas/`, módulo raíz, dependencias y lockfile, UI base, CI, constitución, `AGENTS.md` y `CLAUDE.md`.
+- Si tu spec necesita un cambio en la zona congelada o en otro lote, pídelo a su dueño. No lo edites.
+
+### 7.5 Flujo de cada spec
+1. Parte de `main` actualizado y crea la rama con el nombre del spec, por ejemplo `020-jerarquia-linea-base`.
+2. **Sesión de diseño:** `/speckit-specify` → `/speckit-clarify` → `/speckit-plan` → `/speckit-tasks` → `/speckit-analyze`. Commit al aprobarse.
+3. `/clear`.
+4. **Sesión de código:** `/speckit-implement` → pruebas → `/speckit-converge` → PR.
+5. `/clear` antes del siguiente spec.
+
+**Numeración reservada:** en `/speckit-specify` indica siempre la carpeta, por ejemplo `SPECIFY_FEATURE_DIRECTORY=specs/020-jerarquia-linea-base`. La numeración automática repetiría números entre ramas. No ejecutes `specify init`: Spec Kit ya viene en el repositorio.
+
+### 7.6 Qué leer en cada sesión (cuidar el contexto)
+- Siempre: la constitución y los archivos de tu spec.
+- De `docs/especificaciones-casos-de-uso.md`: solo tu bloque `### CU-NN` (o la ficha de §4.1).
+- De `docs/vista-logica-clases.md`: solo las clases de tu spec en §4. De `docs/vista-procesos-ecb-secuencia.md`: la tabla ECB de tu CU en §2 y sus filas en §3.
+- Del prototipo: busca por identificador (`drawer-audit`, `drawer-alerts`, `modal-report`, `filter-popover`, `view-resumen`, `view-equipo`, `view-modulos`) y lee solo ese bloque.
+- No leas `docs/entregables/`, `docs/plantillas/`, `docs/referencias/` ni `.agents/skills/plantuml/`.
+
+### 7.7 Lista de cierre de un spec
+- [ ] Matriz completa: cada RF, RNF, paso y flujo asignado tiene requisito y prueba.
+- [ ] Clases, operaciones y retornos idénticos a `vista-logica` §4 y `vista-procesos` §3, salvo `D-03` y `D-04`.
+- [ ] Límites y flujos alternos probados; tiempos del Principio VIII medidos si aplican.
+- [ ] `dependency-cruiser` con 0 violaciones y ninguna carpeta ajena modificada.
+- [ ] Si hay interfaz: capturas en los 3 tamaños comparadas con el prototipo y textos sin códigos técnicos.
+- [ ] `/speckit-analyze` sin hallazgos críticos y revisión cruzada: Carlos revisa a Alex, Alex revisa a Luis, Luis revisa a Carlos.
