@@ -144,6 +144,31 @@ Resuelven ambigüedades de la línea base. Solo el Líder Técnico las modifica.
 - `ExpedienteTrazabilidad` se asocia a **0..1** `TareaIssue`. El `1` del diccionario impediría guardar el
   trabajo sin trazabilidad que exigen `RF-021` y `RF-022`.
 
+### D-05. Firmas del dominio en el código
+
+- `ModuloFinanciero.consolidarPorModulo()` devuelve el tipo abstracto `ExpedienteConsolidable`, declarado en
+  `planificacion-poa` y cumplido por `ExpedienteTrazabilidad`: el tipo del diccionario obligaría a importar un
+  dominio superior (Principio VII).
+- Devuelven `Promise<T>` del tipo del diccionario las 9 operaciones que guardan o llaman fuera:
+  `IndicadorDesempeno.sellarRastroInmutable`, las 3 de `DespachoNotificacion`, las 3 de `UsuarioGestion` y las 2 de
+  `ReporteTrimestral`.
+
+### D-06. Grano y llave del expediente
+
+- Hay un `ExpedienteTrazabilidad` por `TareaIssue`; el trabajo sin tarea tiene uno por ticket de GLPI o por rama.
+- Su llave natural es ese ancla. POA, historia, ticket y commit de `RNF-009` se deduplican con la llave propia de cada
+  tabla, así que la llave del expediente no cambia cuando llega un commit o se mueve la tarea.
+
+### D-07. Hitos de etapa
+
+- Hay un `HitoEtapa` por cada visita a una etapa. La multiplicidad `1..5` se lee como etapas distintas.
+
+### D-08. Datos incompletos o repetidos
+
+- Una tarea admite varios incidentes de GLPI, un incidente puede no tener responsable y un commit puede no tener tipo.
+  Se guardan y no abortan el lote.
+- Un commit sin tipo no respalda avance; un incidente sin responsable no suma carga a ninguna persona.
+
 ## Flujo de Trabajo y Fronteras del Equipo
 
 - **Fase A (Líder):** specs `001` a `005`, implementados e integrados. Ningún lote empieza antes de la
@@ -167,4 +192,4 @@ Resuelven ambigüedades de la línea base. Solo el Líder Técnico las modifica.
   exige justificación escrita y aprobación del Líder.
 - La guía operativa diaria está en `AGENTS.md` y `CLAUDE.md`.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-23 | **Last Amended**: 2026-12-23
+**Version**: 1.1.0 | **Ratified**: 2026-12-23 | **Last Amended**: 2026-12-25
