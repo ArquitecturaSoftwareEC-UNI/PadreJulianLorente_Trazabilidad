@@ -141,7 +141,7 @@ jobs:
   base-de-datos:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    # La misma imagen que docker-compose.yml, con las credenciales ficticias de .env.example.
+    # Las mismas imágenes que docker-compose.yml, con las credenciales ficticias de .env.example.
     services:
       base-datos:
         image: postgres:16-alpine
@@ -154,6 +154,12 @@ jobs:
         options: >-
           --health-cmd "pg_isready -h 127.0.0.1 -U trazabilidad -d trazabilidad" --health-interval 5s
           --health-timeout 5s --health-retries 12
+      colas:
+        image: valkey/valkey:8.0-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "valkey-cli ping" --health-interval 5s --health-timeout 5s --health-retries 12
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

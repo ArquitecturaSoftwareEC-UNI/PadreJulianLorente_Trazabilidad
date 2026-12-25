@@ -9,9 +9,9 @@ Rutas desde la raíz del repositorio. `[P]` = puede hacerse en paralelo. Cada fa
 
 ## Phase 1: Setup
 
-- [ ] T001 Condición previa: integrar en `main` el PR `base/enmienda-constitucion-1.2.0` (D-09) y traer `main` a la rama
-- [ ] T002 Agregar `bullmq` 5.81.6 e `ioredis` 5.11.1 (versiones exactas, aprobadas por el Líder) en `backend/package.json` y `package-lock.json`
-- [ ] T003 [P] Servicio `colas` (imagen de `docker-compose.yml`) en el trabajo `base-de-datos` de `.github/workflows/controles.yml`, para probar el bus contra Valkey
+- [X] T001 Condición previa: integrar en `main` el PR `base/enmienda-constitucion-1.2.0` (D-09) y traer `main` a la rama
+- [X] T002 Agregar `bullmq` 5.81.6 e `ioredis` 5.11.1 (versiones exactas, aprobadas por el Líder) en `backend/package.json` y `package-lock.json`
+- [X] T003 [P] Servicio `colas` (imagen de `docker-compose.yml`) en el trabajo `base-de-datos` de `.github/workflows/controles.yml`, para probar el bus contra Valkey
 
 ## Phase 2: Foundational
 
