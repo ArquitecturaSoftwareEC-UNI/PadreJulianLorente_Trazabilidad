@@ -23,15 +23,15 @@ Rutas desde la raíz del repositorio. `[P]` = puede hacerse en paralelo. Cada fa
 
 **Goal**: 16 clases, 10 enumeraciones y 40 operaciones declaradas. **Independent Test**: `npm run verificar` en verde.
 
-- [ ] T007 [US1] Prueba de inventario en `backend/test/unit/dominios/inventario.spec.ts`: clases, atributos del diccionario con lectura pública, valores exactos de las enumeraciones y 40 operaciones que fallan explícitamente, según `contracts/operaciones-dominio.md`
-- [ ] T008 [US1] Prueba de tipos en `backend/test/unit/dominios/firmas.spec.ts`: parámetros y retornos de las 40 operaciones y constructores que rechazan atributos derivados (`@ts-expect-error`), comprobados por `npm run tipos`
-- [ ] T009 [P] [US1] Las 10 enumeraciones de `data-model.md` «Enumeraciones» en `backend/src/dominios/{planificacion-poa,ejecucion-tecnica,trazabilidad-metricas,alertas-gobierno-pmo}/enumeraciones.ts`
-- [ ] T010 [US1] Tipos abstractos `ExpedienteConsolidable`, `EvidenciaCodigo` e `IncidenteReferenciado` (R-03; una tarea admite varios incidentes, D-08) en `backend/src/dominios/planificacion-poa/asociaciones.ts`
-- [ ] T011 [P] [US1] `ModuloFinanciero`, `ProyectoPOA`, `HistoriaSpec` y `TareaIssue` (un archivo por clase) en `backend/src/dominios/planificacion-poa/`
-- [ ] T012 [P] [US1] `Desarrollador`, `ActividadCodigo` (tipo de commit opcional), `IncidenteSoporte` (responsable opcional) y `ReporteCalidad` en `backend/src/dominios/ejecucion-tecnica/`
-- [ ] T013 [US1] `ExpedienteTrazabilidad` (con `0..1` `TareaIssue`, D-04), `HitoEtapa`, `RetornoFallo` e `IndicadorDesempeno` en `backend/src/dominios/trazabilidad-metricas/`
-- [ ] T014 [US1] `AlertaOperativa`, `DespachoNotificacion`, `usuario-gestion.ts` y `ReporteTrimestral` en `backend/src/dominios/alertas-gobierno-pmo/`
-- [ ] T015 [US1] Ejecutar `npm run verificar` y confirmar 0 violaciones de capas
+- [X] T007 [US1] Prueba de inventario en `backend/test/unit/dominios/inventario.spec.ts`: clases, atributos del diccionario con lectura pública, valores exactos de las enumeraciones y 40 operaciones que fallan explícitamente, según `contracts/operaciones-dominio.md`
+- [X] T008 [US1] Prueba de tipos en `backend/test/unit/dominios/firmas.spec.ts`: parámetros y retornos de las 40 operaciones y constructores que rechazan atributos derivados (`@ts-expect-error`), comprobados por `npm run tipos`
+- [X] T009 [P] [US1] Las 10 enumeraciones de `data-model.md` «Enumeraciones» en `backend/src/dominios/{planificacion-poa,ejecucion-tecnica,trazabilidad-metricas,alertas-gobierno-pmo}/enumeraciones.ts`
+- [X] T010 [US1] Tipos abstractos `ExpedienteConsolidable`, `EvidenciaCodigo` e `IncidenteReferenciado` (R-03; una tarea admite varios incidentes, D-08) en `backend/src/dominios/planificacion-poa/asociaciones.ts`
+- [X] T011 [P] [US1] `ModuloFinanciero`, `ProyectoPOA`, `HistoriaSpec` y `TareaIssue` (un archivo por clase) en `backend/src/dominios/planificacion-poa/`
+- [X] T012 [P] [US1] `Desarrollador`, `ActividadCodigo` (tipo de commit opcional), `IncidenteSoporte` (responsable opcional) y `ReporteCalidad` en `backend/src/dominios/ejecucion-tecnica/`
+- [X] T013 [US1] `ExpedienteTrazabilidad` (con `0..1` `TareaIssue`, D-04), `HitoEtapa`, `RetornoFallo` e `IndicadorDesempeno` en `backend/src/dominios/trazabilidad-metricas/`
+- [X] T014 [US1] `AlertaOperativa`, `DespachoNotificacion`, `usuario-gestion.ts` y `ReporteTrimestral` en `backend/src/dominios/alertas-gobierno-pmo/`
+- [X] T015 [US1] Ejecutar `npm run verificar` y confirmar 0 violaciones de capas
 
 ## Phase 4: User Story 2 - Guardar sin duplicados y todo o nada (P1)
 
