@@ -64,12 +64,12 @@ Rutas desde la raíz del repositorio. `[P]` = puede hacerse en paralelo. Cada fa
 
 **Goal**: los dominios no conocen el almacenamiento. **Independent Test**: la misma batería pasa en memoria y en la base.
 
-- [ ] T033 [US4] Batería de las 7 garantías de `contracts/puertos-persistencia.md` (incluidos el filtro combinado y los bordes del periodo) en `backend/test/unit/utilitarios/persistencia/contrato.ts`, ejecutada por `backend/test/unit/utilitarios/persistencia/memoria.spec.ts` y `backend/test/integration/utilitarios/persistencia/prisma.spec.ts`
-- [ ] T034 [US4] Registros planos de las 20 tablas en `backend/src/utilitarios/persistencia/registros.ts`
-- [ ] T035 [US4] Puertos (con `Rango`, `Criterio` y `RepositorioExpedientes.filtrar`) y errores sin valores de datos en `backend/src/utilitarios/persistencia/repositorio.puerto.ts` y `errores.ts`
-- [ ] T036 [P] [US4] Implementación en memoria en `backend/src/utilitarios/persistencia/memoria/`
-- [ ] T037 [P] [US4] Implementación con Prisma (upsert por llave natural, filtro, transacción de 60 s, traducción de errores) en `backend/src/utilitarios/persistencia/prisma/`
-- [ ] T038 [US4] Proveer y exportar `IRepositorioConsolidado` en `backend/src/utilitarios/persistencia/persistencia.modulo.ts`
+- [X] T033 [US4] Batería de las 7 garantías de `contracts/puertos-persistencia.md` (incluidos el filtro combinado y los bordes del periodo) en `backend/test/unit/utilitarios/persistencia/contrato.ts`, ejecutada por `backend/test/unit/utilitarios/persistencia/memoria.spec.ts` y `backend/test/integration/utilitarios/persistencia/prisma.spec.ts`
+- [X] T034 [US4] Registros planos de las 20 tablas en `backend/src/utilitarios/persistencia/registros.ts`
+- [X] T035 [US4] Puertos (con `Rango`, `Criterio` y `RepositorioExpedientes.filtrar`) y errores sin valores de datos en `backend/src/utilitarios/persistencia/repositorio.puerto.ts` y `errores.ts`
+- [X] T036 [P] [US4] Implementación en memoria en `backend/src/utilitarios/persistencia/memoria/`
+- [X] T037 [P] [US4] Implementación con Prisma (upsert por llave natural, filtro, transacción de 60 s, traducción de errores) en `backend/src/utilitarios/persistencia/prisma/`
+- [X] T038 [US4] Proveer y exportar `IRepositorioConsolidado` en `backend/src/utilitarios/persistencia/persistencia.modulo.ts`
 
 ## Phase 7: User Story 5 - Datos ficticios (P2)
 
