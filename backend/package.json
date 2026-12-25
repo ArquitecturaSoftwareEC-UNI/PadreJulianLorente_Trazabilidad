@@ -14,7 +14,8 @@
     "integracion": "jest --selectProjects integration --runInBand",
     "pruebas:integracion": "npm run integracion",
     "arquitectura": "jest --selectProjects architecture",
-    "bd:preparar": "npm run compilar && node dist/plataformas/postgres/preparar.js"
+    "bd:preparar": "npm run compilar && node dist/plataformas/postgres/preparar.js",
+    "bd:sembrar": "npm run compilar && node dist/plataformas/postgres/semilla/sembrar.js"
   },
   "dependencies": {
     "@nestjs/common": "11.2.15",

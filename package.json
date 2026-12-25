@@ -18,6 +18,7 @@
     "pruebas:integracion": "npm run pruebas:integracion --workspace backend",
     "arquitectura": "npm run arquitectura --workspace backend",
     "bd:preparar": "npm run bd:preparar --workspace backend",
+    "bd:sembrar": "npm run bd:sembrar --workspace backend --",
     "fronteras": "node .github/controles/fronteras.mjs",
     "compilar": "npm run compilar --workspaces --if-present",
     "verificar": "node .github/controles/verificar.mjs",

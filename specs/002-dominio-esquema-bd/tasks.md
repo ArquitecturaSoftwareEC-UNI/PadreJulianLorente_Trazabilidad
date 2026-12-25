@@ -75,10 +75,10 @@ Rutas desde la raíz del repositorio. `[P]` = puede hacerse en paralelo. Cada fa
 
 **Goal**: semilla repetible con todos los casos. **Independent Test**: sembrar dos veces una base vacía.
 
-- [ ] T039 [US5] Pruebas en `backend/test/integration/plataformas/postgres/semilla.spec.ts`: casos de FR-015, repetición sin duplicados, entradas del caso 97, `--volumen 5000` y rechazo en producción
-- [ ] T040 [P] [US5] Prueba de SC-006 en `backend/test/unit/plataformas/postgres/sin-datos-personales.spec.ts`: ninguna semilla ni prueba contiene cédulas, números de cuenta o correos particulares
-- [ ] T041 [US5] Casos ficticios con fecha de referencia 2026-12-18 en `backend/src/plataformas/postgres/semilla/casos.ts`
-- [ ] T042 [US5] Carga repetible, volumen y guarda de producción en `backend/src/plataformas/postgres/semilla/sembrar.ts`, con el script `bd:sembrar` en `backend/package.json` y `package.json`
+- [X] T039 [US5] Pruebas en `backend/test/integration/plataformas/postgres/semilla.spec.ts`: casos de FR-015, repetición sin duplicados, entradas del caso 97, `--volumen 5000` y rechazo en producción
+- [X] T040 [P] [US5] Prueba de SC-006 en `backend/test/unit/plataformas/postgres/sin-datos-personales.spec.ts`: ninguna semilla ni prueba contiene cédulas, números de cuenta o correos particulares
+- [X] T041 [US5] Casos ficticios con fecha de referencia 2026-12-18 en `backend/src/plataformas/postgres/semilla/casos.ts`
+- [X] T042 [US5] Carga repetible, volumen y guarda de producción en `backend/src/plataformas/postgres/semilla/sembrar.ts`, con el script `bd:sembrar` en `backend/package.json` y `package.json`
 
 ## Phase 8: Polish
 
