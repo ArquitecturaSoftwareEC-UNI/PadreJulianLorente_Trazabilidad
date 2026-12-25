@@ -13,5 +13,6 @@ test-results/
 playwright-report/
 package-lock.json
 skills-lock.json
+backend/test/architecture/casos/
 frontend/next-env.d.ts
 *.md

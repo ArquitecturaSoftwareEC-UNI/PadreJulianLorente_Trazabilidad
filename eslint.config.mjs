@@ -19,6 +19,8 @@ export default tseslint.config(
       '**/test-results/**',
       '**/playwright-report/**',
       'frontend/next-env.d.ts',
+      // Violaciones deliberadas de las reglas de capas.
+      'backend/test/architecture/casos/**',
     ],
   },
   js.configs.recommended,
@@ -31,5 +33,18 @@ export default tseslint.config(
     files: ['**/*.cjs'],
     languageOptions: { sourceType: 'commonjs' },
     rules: { '@typescript-eslint/no-require-imports': 'off' },
+  },
+  {
+    // Un dominio no consulta la red (contracts/reglas-capas.md): «fetch» es global y no se importa.
+    files: ['backend/src/dominios/**/*.ts'],
+    rules: {
+      'no-restricted-globals': [
+        'error',
+        {
+          globals: [{ name: 'fetch', message: 'Use un puerto de «utilitarios/».' }],
+          checkGlobalObject: true,
+        },
+      ],
+    },
   },
 );

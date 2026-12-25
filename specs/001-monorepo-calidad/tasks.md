@@ -73,14 +73,14 @@
 
 ### Tests
 
-- [ ] T026 [P] [US2] Crear en `backend/test/architecture/casos/` al menos una violación por regla de `contracts/reglas-capas.md`, una de ellas solo de tipos, y excluir la carpeta de compilación, estilo y pruebas
-- [ ] T027 [US2] Escribir la prueba `backend/test/architecture/capas.spec.ts`: detecta cada caso con su archivo y regla, y halla 0 violaciones en `backend/src`; corre solo en `arquitectura` (FR-013 a FR-015, SC-002)
-- [ ] T028 [P] [US2] Escribir la prueba `.github/controles/estilo.test.mjs`: ESLint rechaza `fetch` en una ruta de `dominios/` y lo admite en `utilitarios/integracion-externa/`; corre en `pruebas`
+- [X] T026 [P] [US2] Crear en `backend/test/architecture/casos/` al menos una violación por regla de `contracts/reglas-capas.md`, una de ellas solo de tipos, y excluir la carpeta de compilación, estilo y pruebas
+- [X] T027 [US2] Escribir la prueba `backend/test/architecture/capas.spec.ts`: detecta cada caso con su archivo y regla, y halla 0 violaciones en `backend/src`; corre solo en `arquitectura` (FR-013 a FR-015, SC-002)
+- [X] T028 [P] [US2] Escribir la prueba `.github/controles/estilo.test.mjs`: ESLint rechaza `fetch` en una ruta de `dominios/` y lo admite en `utilitarios/integracion-externa/`; corre en `pruebas`
 
 ### Implementation
 
-- [ ] T029 [US2] Implementar `backend/.dependency-cruiser.cjs` con las 8 reglas y las dependencias de tipos; la prueba T027 pasa
-- [ ] T030 [US2] Agregar a `eslint.config.mjs` la prohibición de `fetch` en `dominios/`; la prueba T028 pasa
+- [X] T029 [US2] Implementar `backend/.dependency-cruiser.cjs` con las 8 reglas y las dependencias de tipos; la prueba T027 pasa
+- [X] T030 [US2] Agregar a `eslint.config.mjs` la prohibición de `fetch` en `dominios/`; la prueba T028 pasa
 
 **Checkpoint**: la arquitectura se protege sola
 
