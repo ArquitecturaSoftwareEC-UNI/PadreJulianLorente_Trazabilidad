@@ -90,3 +90,22 @@ Cada error se introdujo solo, se ejecutaron todos los controles y después se re
 
 `secretos` tiene una única excepción en `.gitleaks.toml`: el nombre de una clave de caché en la documentación de la skill
 de PlantUML, que no es un secreto. Una clave falsa puesta en ese mismo archivo se sigue detectando.
+
+## Resultados en una copia limpia (T046 y T047, 2026-12-25)
+
+Clon nuevo de la rama. El desarrollo fue en Windows 11 con Node 22 y el Docker en una máquina remota por SSH con túnel.
+
+| Comprobación | Resultado |
+|---|---|
+| Levantar todo | **2 comandos** después de clonar (máximo 3, SC-001): los cinco servicios sanos y las 3 direcciones responden. 241 s, con las imágenes base ya descargadas |
+| Desarrollar sin contenedores | `npm ci`, base y colas en contenedores y `npm run dev`: API, worker y web responden |
+| US1 | `npm run entorno:probar`: las 8 comprobaciones en verde y 12 pruebas de la web en los 3 tamaños |
+| US2 | `npm run arquitectura`: 32 pruebas en verde, 0 violaciones en `src` |
+| US3 | `npm run verificar`: los 6 controles en verde |
+| US4 | Sin `URL_COLAS` ni `REINTENTOS_EXTERNOS`, API y worker nombran las dos, sin valores, y no atienden |
+| US5 | Con un cambio en `filtrado-tablero`, la rama `030-tablero-control` falla y nombra a Alex |
+| SC-007 | Capturas en 1920x1080, 768x1024 y 360x640 px: página completa, en español y sin códigos |
+| SC-006 | `docs/` y `prototipo/` sin cambios respecto de `base/spec-kit`; solo valores ficticios en lo nuevo |
+
+**Pendiente (T048)**: abrir el PR y medir los 8 controles en GitHub (SC-005). Requiere subir la rama. El PR de
+`base/spec-kit` se integra antes. Los pasos para proteger `main` están en el [README](../../README.md).
