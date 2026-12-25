@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-25
 
-**Status**: Diseño aprobado por el Líder el 2026-12-25; falta registrar D-05 a D-08 en la constitución (`T001`)
+**Status**: Diseño aprobado por el Líder el 2026-12-25; D-05 a D-08 registradas en la constitución 1.1.0 (PR #4)
 
 **Input**: "Base de dominio y esquema de base de datos (Fase A, Líder): las 16 entidades, 10 enumeraciones y 40 firmas
 de `docs/vista-logica-clases.md` §4, llaves naturales compuestas, tablas append-only, repositorios (puertos en

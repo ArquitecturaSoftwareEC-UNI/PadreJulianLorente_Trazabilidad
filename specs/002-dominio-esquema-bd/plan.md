@@ -35,7 +35,7 @@ implementación real y otra en memoria. Una semilla ficticia cubre los casos lí
 
 | Principio | Cumplimiento | Estado |
 |---|---|---|
-| I. `docs/` es la fuente | Nombres del diccionario; desviaciones D-05 a D-08 aprobadas | **Condicionado** a registrarlas en la constitución |
+| I. `docs/` es la fuente | Nombres del diccionario; desviaciones D-05 a D-08 registradas en la constitución 1.1.0 | Cumple |
 | II. Privacidad | Sin campos de PII; `CHECK (anonimizado_lopdp)`; semilla ficticia; errores sin valores | Cumple |
 | III. Solo lectura y fallos | Sin conexiones externas | No aplica |
 | IV. Idempotencia y rastro | Llaves naturales, transacción todo o nada, historial de solo inserción con huella, entradas y versión | Cumple |
@@ -48,8 +48,8 @@ implementación real y otra en memoria. Una semilla ficticia cubre los casos lí
 | D-02 | Sin contraseñas ni MFA | Cumple |
 | D-03 / D-04 | Puertos en `utilitarios/`; expediente `0..1` tarea | Cumple |
 
-**Resultado**: aprobado por el Líder el 2026-12-25. **Antes de `/speckit-implement`** se registran D-05 a D-08 en la
-constitución con un PR `base/*` (versión 1.1.0), según [enmienda-constitucion.md](./enmienda-constitucion.md).
+**Resultado**: aprobado por el Líder el 2026-12-25. D-05 a D-08 quedaron registradas en la
+constitución 1.1.0 con el PR #4, según [enmienda-constitucion.md](./enmienda-constitucion.md).
 
 ## Project Structure
 
