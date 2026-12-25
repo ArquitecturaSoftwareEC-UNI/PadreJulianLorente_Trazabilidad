@@ -1,0 +1,31 @@
+{
+  "name": "trazabilidad-web",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "dev": "node .github/controles/dev.mjs",
+    "estilo": "eslint . && prettier --check .",
+    "tipos": "npm run tipos --workspaces --if-present",
+    "pruebas": "npm run pruebas --workspace backend && node --test \".github/controles/*.test.mjs\"",
+    "arquitectura": "npm run arquitectura --workspace backend",
+    "fronteras": "node .github/controles/fronteras.mjs",
+    "compilar": "npm run compilar --workspaces --if-present",
+    "verificar": "node .github/controles/verificar.mjs",
+    "entorno:probar": "node .github/controles/entorno-local.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.17.0",
+    "globals": "17.15.1",
+    "prettier": "3.10.3",
+    "typescript": "5.7.3",
+    "typescript-eslint": "8.77.0"
+  }
+}

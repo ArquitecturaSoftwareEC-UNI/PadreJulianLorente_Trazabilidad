@@ -1,0 +1,10 @@
+// specs/001-monorepo-calidad/contracts/estado-http.md: solo informa del propio proceso.
+import { Controller, Get } from '@nestjs/common';
+
+@Controller('estado')
+export class EstadoControlador {
+  @Get()
+  consultar(): { estado: 'operativo' } {
+    return { estado: 'operativo' };
+  }
+}

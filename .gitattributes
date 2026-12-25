@@ -1,0 +1,17 @@
+# Fines de línea LF solo en el código nuevo; docs/ y prototipo/ no se tocan (R-11).
+backend/** text=auto eol=lf
+frontend/** text=auto eol=lf
+.github/** text=auto eol=lf
+/package.json text eol=lf
+/package-lock.json text eol=lf
+/.nvmrc text eol=lf
+/.npmrc text eol=lf
+/.gitattributes text eol=lf
+/.dockerignore text eol=lf
+/.env.example text eol=lf
+/docker-compose.yml text eol=lf
+/eslint.config.mjs text eol=lf
+/.prettierrc.json text eol=lf
+/.prettierignore text eol=lf
+/.gitleaks.toml text eol=lf
+/README.md text eol=lf

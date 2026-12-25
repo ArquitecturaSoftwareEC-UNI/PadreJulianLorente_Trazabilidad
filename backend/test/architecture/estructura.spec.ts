@@ -1,0 +1,70 @@
+import 'reflect-metadata';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+// FR-001: árbol de docs/vista-desarrollo-componentes.md §6.1.
+const BACKEND = join(__dirname, '..', '..');
+const FRONTEND = join(BACKEND, '..', 'frontend');
+
+const DOMINIOS = {
+  'planificacion-poa': 'ModuloPlanificacionPOA',
+  'ejecucion-tecnica': 'ModuloEjecucionTecnica',
+  'trazabilidad-metricas': 'ModuloTrazabilidadYMetricas',
+  'alertas-gobierno-pmo': 'ModuloAlertasYGobiernoPMO',
+};
+const UTILITARIOS = {
+  seguridad: 'ModuloSeguridad',
+  persistencia: 'ModuloPersistencia',
+  auditoria: 'ModuloAuditoria',
+  'integracion-externa': 'ModuloIntegracionExterna',
+  notificaciones: 'ModuloNotificaciones',
+  validaciones: 'ModuloValidaciones',
+  reportes: 'ModuloReportes',
+};
+const PLATAFORMAS = {
+  postgres: 'ModuloPostgres',
+  'valkey-redis': 'ModuloValkeyRedis',
+  'proveedores-externos': 'ModuloProveedoresExternos',
+};
+const AREAS_WEB = ['tablero', 'filtros', 'auditoria', 'alertas-reportes'];
+
+const CAPAS: [string, Record<string, string>][] = [
+  ['dominios', DOMINIOS],
+  ['utilitarios', UTILITARIOS],
+  ['plataformas', PLATAFORMAS],
+];
+
+type Modulo = { name: string };
+const importados = (modulo: object): Modulo[] => Reflect.getMetadata('imports', modulo) ?? [];
+
+describe('estructura del repositorio', () => {
+  describe.each(CAPAS)('capa %s', (capa, carpetas) => {
+    it.each(Object.entries(carpetas))('%s tiene su carpeta y su módulo', (carpeta, nombre) => {
+      const archivo = join(BACKEND, 'src', capa, carpeta, `${carpeta}.modulo.ts`);
+      expect(existsSync(archivo)).toBe(true);
+      expect(Object.keys(jest.requireActual(archivo))).toContain(nombre);
+    });
+  });
+
+  it('el módulo raíz registra los módulos de las tres capas', () => {
+    const { ModuloRaiz } = jest.requireActual(join(BACKEND, 'src', 'modulo-raiz'));
+    const nombres = importados(ModuloRaiz).map((modulo) => modulo.name);
+    const esperados = CAPAS.flatMap(([, carpetas]) => Object.values(carpetas));
+    expect(nombres.sort()).toEqual(esperados.sort());
+  });
+
+  it('el filtrado del tablero ya está registrado en Alertas y Gobierno PMO', () => {
+    const base = join(BACKEND, 'src', 'dominios', 'alertas-gobierno-pmo');
+    const { ModuloFiltradoTablero } = jest.requireActual(
+      join(base, 'filtrado-tablero', 'filtrado-tablero.modulo'),
+    );
+    const { ModuloAlertasYGobiernoPMO } = jest.requireActual(join(base, 'alertas-gobierno-pmo.modulo'));
+    expect(importados(ModuloAlertasYGobiernoPMO)).toContain(ModuloFiltradoTablero);
+  });
+
+  it.each(AREAS_WEB)('el área web %s tiene su archivo de textos en el catálogo', (area) => {
+    expect(existsSync(join(FRONTEND, 'src', area, 'textos.ts'))).toBe(true);
+    const catalogo = readFileSync(join(FRONTEND, 'src', 'textos', 'catalogo.ts'), 'utf8');
+    expect(catalogo).toContain(`../${area}/textos`);
+  });
+});

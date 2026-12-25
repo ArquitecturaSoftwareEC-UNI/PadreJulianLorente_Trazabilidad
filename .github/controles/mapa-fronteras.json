@@ -1,0 +1,58 @@
+{
+  "lider": "CarlosValladares215",
+  "lotes": [
+    {
+      "id": "lote-1",
+      "duenio": "Carlos",
+      "specs": ["010", "011", "012", "013"],
+      "rutas": [
+        "backend/src/dominios/trazabilidad-metricas/",
+        "backend/src/utilitarios/integracion-externa/",
+        "backend/src/utilitarios/auditoria/",
+        "backend/test/unit/dominios/trazabilidad-metricas/",
+        "backend/test/unit/utilitarios/integracion-externa/",
+        "backend/test/unit/utilitarios/auditoria/",
+        "frontend/src/auditoria/",
+        "frontend/e2e/auditoria/"
+      ]
+    },
+    {
+      "id": "lote-2",
+      "duenio": "Alex",
+      "specs": ["020", "021", "022", "023"],
+      "rutas": [
+        "backend/src/dominios/planificacion-poa/",
+        "backend/src/dominios/ejecucion-tecnica/",
+        "backend/src/dominios/alertas-gobierno-pmo/filtrado-tablero/",
+        "backend/src/utilitarios/validaciones/",
+        "backend/test/unit/dominios/planificacion-poa/",
+        "backend/test/unit/dominios/ejecucion-tecnica/",
+        "backend/test/unit/dominios/alertas-gobierno-pmo/filtrado-tablero/",
+        "backend/test/unit/utilitarios/validaciones/",
+        "frontend/src/filtros/",
+        "frontend/e2e/filtros/"
+      ]
+    },
+    {
+      "id": "lote-3",
+      "duenio": "Luis",
+      "specs": ["030", "031", "032", "033"],
+      "rutas": [
+        "backend/src/dominios/alertas-gobierno-pmo/",
+        "backend/src/utilitarios/notificaciones/",
+        "backend/src/utilitarios/reportes/",
+        "backend/test/unit/dominios/alertas-gobierno-pmo/",
+        "backend/test/unit/utilitarios/notificaciones/",
+        "backend/test/unit/utilitarios/reportes/",
+        "frontend/src/tablero/",
+        "frontend/src/alertas-reportes/",
+        "frontend/e2e/tablero/",
+        "frontend/e2e/alertas-reportes/"
+      ]
+    }
+  ],
+  "congelado": [
+    "backend/src/dominios/alertas-gobierno-pmo/usuario-gestion",
+    "backend/test/unit/dominios/alertas-gobierno-pmo/usuario-gestion"
+  ]
+}
