@@ -169,6 +169,23 @@ Resuelven ambigüedades de la línea base. Solo el Líder Técnico las modifica.
   Se guardan y no abortan el lote.
 - Un commit sin tipo no respalda avance; un incidente sin responsable no suma carga a ninguna persona.
 
+### D-09. Línea base y datos que el diccionario no cubre
+
+- Se guardan además: por tarea, asunto, horas estimadas, fechas de inicio y fin y predecesoras; por incidente, asunto;
+  por actividad de código, repositorio y si su solicitud de fusión sigue pendiente de revisión; y por fuente, la marca de
+  su última sincronización. Los exigen `RF-002`, `RF-003`, `RF-004`, `RF-012`, `RF-033`, `CU-01` `6a` y `CU-04` `2a`.
+- El asunto se guarda solo después de la compuerta de privacidad.
+- Enlaces al origen: cada proyecto, historia, tarea, incidente, actividad de código y reporte de calidad guarda la
+  dirección que entrega su herramienta (`RF-010`, `CU-06`).
+- Alertas: se guardan su criticidad (`Critica`, `Alta`, `Media`) y su módulo. Qué nivel corresponde a cada motivo lo
+  propone el spec `031` y lo aprueba el Líder.
+- Datos ausentes: la complejidad de una tarea y las horas y la fecha compromiso de una historia son opcionales y se
+  muestran «sin dato». El módulo sigue siendo obligatorio y se hereda del proyecto (`RF-033`).
+- La carga se mide en horas estimadas. Una tarea sin estimación suma 0 h, sigue contando como tarea y se muestra
+  «sin estimación»; las horas no se deducen de la complejidad. Sin complejidad, no suma puntos.
+- No se muestran la especialidad del desarrollador, el diagnóstico con recomendación ni el conteo de datos enmascarados
+  del prototipo: ningún requisito los define.
+
 ## Flujo de Trabajo y Fronteras del Equipo
 
 - **Fase A (Líder):** specs `001` a `005`, implementados e integrados. Ningún lote empieza antes de la
@@ -192,4 +209,4 @@ Resuelven ambigüedades de la línea base. Solo el Líder Técnico las modifica.
   exige justificación escrita y aprobación del Líder.
 - La guía operativa diaria está en `AGENTS.md` y `CLAUDE.md`.
 
-**Version**: 1.1.0 | **Ratified**: 2026-12-23 | **Last Amended**: 2026-12-25
+**Version**: 1.2.0 | **Ratified**: 2026-12-23 | **Last Amended**: 2026-12-25
