@@ -92,11 +92,11 @@
 
 **Independent Test**: `npm run verificar` con un cambio válido y con un error por control
 
-- [ ] T031 [P] [US3] Escribir la prueba `.github/controles/verificar.test.mjs`: con comandos simulados, ejecuta todos aunque uno falle, muestra un resumen por control y devuelve `1` (FR-017)
-- [ ] T032 [US3] Implementar `.github/controles/verificar.mjs`; la prueba T031 pasa
-- [ ] T033 [P] [US3] Crear `.gitleaks.toml` y comprobar el control de secretos con una clave falsa generada en una carpeta temporal, que debe detectarse; copiar los archivos con `docker cp`, sin montar carpetas (R-12); la historia actual debe quedar sin hallazgos
-- [ ] T034 [US3] Crear `.github/workflows/controles.yml` con trabajos paralelos para `estilo`, `tipos`, `pruebas`, `arquitectura`, `compilacion`, `secretos` y `entorno-local`, permisos de solo lectura, límite de 10 minutos y versiones fijas de acciones e imágenes (FR-016)
-- [ ] T035 [US3] Introducir en local un error por control, confirmar que falla solo el esperado y revertirlo; anotar el resultado en `specs/001-monorepo-calidad/quickstart.md`
+- [X] T031 [P] [US3] Escribir la prueba `.github/controles/verificar.test.mjs`: con comandos simulados, ejecuta todos aunque uno falle, muestra un resumen por control y devuelve `1` (FR-017)
+- [X] T032 [US3] Implementar `.github/controles/verificar.mjs`; la prueba T031 pasa
+- [X] T033 [P] [US3] Crear `.gitleaks.toml` y comprobar el control de secretos con una clave falsa generada en una carpeta temporal, que debe detectarse; copiar los archivos con `docker cp`, sin montar carpetas (R-12); la historia actual debe quedar sin hallazgos
+- [X] T034 [US3] Crear `.github/workflows/controles.yml` con trabajos paralelos para `estilo`, `tipos`, `pruebas`, `arquitectura`, `compilacion`, `secretos` y `entorno-local`, permisos de solo lectura, límite de 10 minutos y versiones fijas de acciones e imágenes (FR-016)
+- [X] T035 [US3] Introducir en local un error por control, confirmar que falla solo el esperado y revertirlo; anotar el resultado en `specs/001-monorepo-calidad/quickstart.md`
 
 **Checkpoint**: 7 de los 8 controles activos
 

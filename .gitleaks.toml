@@ -1,0 +1,13 @@
+# Control «secretos» (contracts/controles.md, R-08): reglas por defecto de Gitleaks sobre la historia completa.
+# Cada excepción es puntual (archivo y texto exactos) y la aprueba el Líder.
+title = "trazabilidad-web"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Falso positivo: nombre de una clave de caché en un ejemplo de la skill de PlantUML"
+condition = "AND"
+paths = ['''^\.agents/skills/plantuml/references/troubleshooting/performance_guide\.md$''']
+regexTarget = "line"
+regexes = ['''key: plantuml-jar-v1\.2025\.0''']

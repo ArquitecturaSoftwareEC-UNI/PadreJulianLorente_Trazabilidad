@@ -72,3 +72,20 @@ Detalles en [reglas-capas.md](./contracts/reglas-capas.md), [estado-http.md](./c
 ```text
 docker compose down
 ```
+
+## Resultados: un error por control (T035, 2026-12-25)
+
+Cada error se introdujo solo, se ejecutaron todos los controles y después se restauró el archivo.
+
+| Control | Error introducido | Falla | Los demás |
+|---|---|---|---|
+| `estilo` | Archivo con comillas dobles | Solo `estilo` | En verde |
+| `tipos` | Texto asignado a un número | Solo `tipos` | En verde |
+| `pruebas` | Máximo de reintentos cambiado de 3 a 4 | Solo `pruebas` | En verde |
+| `arquitectura` | Un utilitario que usa un dominio | Solo `arquitectura` | En verde |
+| `compilacion` | Página dinámica en un sitio estático | Solo `compilacion` | En verde |
+| `secretos` | Clave falsa confirmada en un clon temporal | Solo `secretos` | Los 5 locales en verde |
+| `entorno-local` | Nginx escuchando en otro puerto | Solo `entorno-local` | Los 5 locales en verde |
+
+`secretos` tiene una única excepción en `.gitleaks.toml`: el nombre de una clave de caché en la documentación de la skill
+de PlantUML, que no es un secreto. Una clave falsa puesta en ese mismo archivo se sigue detectando.
