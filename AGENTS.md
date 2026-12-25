@@ -168,7 +168,7 @@ Está **estrictamente prohibido** editar, regenerar o sobrescribir los artefacto
 ## 7. Fase de Código: Flujo, Lotes y Fronteras
 
 ### 7.1 Documentos que mandan, en este orden
-1. `docs/especificaciones-casos-de-uso.md` y `docs/vista-*.md`, con las aclaraciones `D-01` a `D-04` de la constitución.
+1. `docs/especificaciones-casos-de-uso.md` y `docs/vista-*.md`, con las aclaraciones `D-01` a `D-08` de la constitución (versión 1.1.0).
 2. `.specify/memory/constitution.md` (principios obligatorios).
 3. `prototipo/trazabilidad-web.html` (solo apariencia).
 
@@ -233,7 +233,7 @@ Si dos fuentes se contradicen, detente y consulta al Líder. No elijas por tu cu
 
 ### 7.7 Lista de cierre de un spec
 - [ ] Matriz completa: cada RF, RNF, paso y flujo asignado tiene requisito y prueba.
-- [ ] Clases, operaciones y retornos idénticos a `vista-logica` §4 y `vista-procesos` §3, salvo `D-03` y `D-04`.
+- [ ] Clases, operaciones y retornos idénticos a `vista-logica` §4 y `vista-procesos` §3, salvo lo que registran `D-03` a `D-08`.
 - [ ] Límites y flujos alternos probados; tiempos del Principio VIII medidos si aplican.
 - [ ] `dependency-cruiser` con 0 violaciones y ninguna carpeta ajena modificada.
 - [ ] Si hay interfaz: capturas en los 3 tamaños comparadas con el prototipo y textos sin códigos técnicos.
