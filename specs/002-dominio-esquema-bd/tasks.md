@@ -10,9 +10,9 @@ Rutas desde la raíz del repositorio. `[P]` = puede hacerse en paralelo. Cada fa
 ## Phase 1: Setup
 
 - [x] T001 Condición previa: registrar D-05 a D-08 en `.specify/memory/constitution.md` con el PR `base/*` descrito en `specs/002-dominio-esquema-bd/enmienda-constitucion.md`, integrarlo y traer `main` a la rama
-- [ ] T002 Agregar `@prisma/client` (dependencia) y `prisma` (desarrollo) 6.19.3 en `backend/package.json` y `package-lock.json`, sin scripts todavía
-- [ ] T003 Agregar el proyecto `integration` (`test/integration/**/*.spec.ts`, en serie) en `backend/jest.config.cjs`
-- [ ] T004 Actualizar primero `backend/test/unit/plataformas/proveedores-externos/ejemplo-entorno.spec.ts` y después `.env.example` con las variables nuevas `URL_BASE_DATOS_MIGRACION` y `CLAVE_BASE_DATOS_APLICACION` (R-09); `URL_BASE_DATOS` cambia en T032
+- [X] T002 Agregar `@prisma/client` (dependencia) y `prisma` (desarrollo) 6.19.3 en `backend/package.json` y `package-lock.json`, sin scripts todavía
+- [X] T003 Agregar el proyecto `integration` (`test/integration/**/*.spec.ts`, en serie) en `backend/jest.config.cjs`
+- [X] T004 Actualizar primero `backend/test/unit/plataformas/proveedores-externos/ejemplo-entorno.spec.ts` y después `.env.example` con las variables nuevas `URL_BASE_DATOS_MIGRACION` y `CLAVE_BASE_DATOS_APLICACION` (R-09); `URL_BASE_DATOS` cambia en T032
 
 ## Phase 2: Foundational
 
