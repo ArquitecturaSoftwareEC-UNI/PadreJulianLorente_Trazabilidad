@@ -25,15 +25,15 @@
 
 **Purpose**: árbol del proyecto y configuración, que usan todas las historias
 
-- [ ] T007 [P] Escribir la prueba `backend/test/architecture/estructura.spec.ts`: existen las 4 carpetas de dominio, `filtrado-tablero`, las 7 de utilitarios, las 3 de plataformas y las 4 áreas web, y el módulo raíz registra los módulos de backend (FR-001)
-- [ ] T008 [P] Escribir la prueba `backend/test/unit/plataformas/proveedores-externos/configuracion.spec.ts` con los valores límite de cada campo de `data-model.md`: puertos 0, 1, 65535 y 65536; espera 10000 y 10001; reintentos 3 y 4; intervalo 5 y 1 en `local`, y 1 en `produccion` (FR-011)
-- [ ] T009 [P] Crear un módulo vacío por dominio en `backend/src/dominios/*/`, con los nombres de `plan.md`, y `backend/src/dominios/alertas-gobierno-pmo/filtrado-tablero/filtrado-tablero.modulo.ts`, ya importado por `ModuloAlertasYGobiernoPMO`
-- [ ] T010 [P] Crear un módulo vacío por utilitario en `backend/src/utilitarios/*/`
-- [ ] T011 [P] Crear un módulo vacío por plataforma en `backend/src/plataformas/*/`
-- [ ] T012 [P] Crear `textos.ts` en `frontend/src/{tablero,filtros,auditoria,alertas-reportes}/` y unirlos en `frontend/src/textos/catalogo.ts`
-- [ ] T013 Crear `backend/src/modulo-raiz.ts`, que registra los módulos de T009 a T011; la prueba T007 pasa
-- [ ] T014 Implementar `backend/src/plataformas/proveedores-externos/configuracion.ts` según `data-model.md` `ConfiguracionEntorno.ENTORNO`, `data-model.md` `ConfiguracionEntorno.PUERTO_API`, `data-model.md` `ConfiguracionEntorno.PUERTO_WORKER`, `data-model.md` `ConfiguracionEntorno.URL_BASE_DATOS`, `data-model.md` `ConfiguracionEntorno.URL_COLAS`, `data-model.md` `ConfiguracionEntorno.INTERVALO_SINCRONIZACION_MINUTOS`, `data-model.md` `ConfiguracionEntorno.LIMITE_ESPERA_EXTERNA_MS` y `data-model.md` `ConfiguracionEntorno.REINTENTOS_EXTERNOS`; la prueba T008 pasa
-- [ ] T015 Crear `.env.example` con todas las variables de `data-model.md`, incluidas las del entorno de contenedores, con `localhost` por defecto, un comentario sobre qué cambiar para un Docker remoto y solo valores ficticios (FR-012, FR-022)
+- [X] T007 [P] Escribir la prueba `backend/test/architecture/estructura.spec.ts`: existen las 4 carpetas de dominio, `filtrado-tablero`, las 7 de utilitarios, las 3 de plataformas y las 4 áreas web, y el módulo raíz registra los módulos de backend (FR-001)
+- [X] T008 [P] Escribir la prueba `backend/test/unit/plataformas/proveedores-externos/configuracion.spec.ts` con los valores límite de cada campo de `data-model.md`: puertos 0, 1, 65535 y 65536; espera 10000 y 10001; reintentos 3 y 4; intervalo 5 y 1 en `local`, y 1 en `produccion` (FR-011)
+- [X] T009 [P] Crear un módulo vacío por dominio en `backend/src/dominios/*/`, con los nombres de `plan.md`, y `backend/src/dominios/alertas-gobierno-pmo/filtrado-tablero/filtrado-tablero.modulo.ts`, ya importado por `ModuloAlertasYGobiernoPMO`
+- [X] T010 [P] Crear un módulo vacío por utilitario en `backend/src/utilitarios/*/`
+- [X] T011 [P] Crear un módulo vacío por plataforma en `backend/src/plataformas/*/`
+- [X] T012 [P] Crear `textos.ts` en `frontend/src/{tablero,filtros,auditoria,alertas-reportes}/` y unirlos en `frontend/src/textos/catalogo.ts`
+- [X] T013 Crear `backend/src/modulo-raiz.ts`, que registra los módulos de T009 a T011; la prueba T007 pasa
+- [X] T014 Implementar `backend/src/plataformas/proveedores-externos/configuracion.ts` según `data-model.md` `ConfiguracionEntorno.ENTORNO`, `data-model.md` `ConfiguracionEntorno.PUERTO_API`, `data-model.md` `ConfiguracionEntorno.PUERTO_WORKER`, `data-model.md` `ConfiguracionEntorno.URL_BASE_DATOS`, `data-model.md` `ConfiguracionEntorno.URL_COLAS`, `data-model.md` `ConfiguracionEntorno.INTERVALO_SINCRONIZACION_MINUTOS`, `data-model.md` `ConfiguracionEntorno.LIMITE_ESPERA_EXTERNA_MS` y `data-model.md` `ConfiguracionEntorno.REINTENTOS_EXTERNOS`; la prueba T008 pasa
+- [X] T015 Crear `.env.example` con todas las variables de `data-model.md`, incluidas las del entorno de contenedores, con `localhost` por defecto, un comentario sobre qué cambiar para un Docker remoto y solo valores ficticios (FR-012, FR-022)
 
 **Checkpoint**: `npm ci` y las pruebas T007 y T008 en verde
 

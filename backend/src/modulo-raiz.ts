@@ -1,0 +1,36 @@
+// Registra una vez todos los módulos, para que ningún lote tenga que editar este archivo (FR-001).
+import { Module } from '@nestjs/common';
+import { ModuloAlertasYGobiernoPMO } from './dominios/alertas-gobierno-pmo/alertas-gobierno-pmo.modulo';
+import { ModuloEjecucionTecnica } from './dominios/ejecucion-tecnica/ejecucion-tecnica.modulo';
+import { ModuloPlanificacionPOA } from './dominios/planificacion-poa/planificacion-poa.modulo';
+import { ModuloTrazabilidadYMetricas } from './dominios/trazabilidad-metricas/trazabilidad-metricas.modulo';
+import { ModuloPostgres } from './plataformas/postgres/postgres.modulo';
+import { ModuloProveedoresExternos } from './plataformas/proveedores-externos/proveedores-externos.modulo';
+import { ModuloValkeyRedis } from './plataformas/valkey-redis/valkey-redis.modulo';
+import { ModuloAuditoria } from './utilitarios/auditoria/auditoria.modulo';
+import { ModuloIntegracionExterna } from './utilitarios/integracion-externa/integracion-externa.modulo';
+import { ModuloNotificaciones } from './utilitarios/notificaciones/notificaciones.modulo';
+import { ModuloPersistencia } from './utilitarios/persistencia/persistencia.modulo';
+import { ModuloReportes } from './utilitarios/reportes/reportes.modulo';
+import { ModuloSeguridad } from './utilitarios/seguridad/seguridad.modulo';
+import { ModuloValidaciones } from './utilitarios/validaciones/validaciones.modulo';
+
+@Module({
+  imports: [
+    ModuloPlanificacionPOA,
+    ModuloEjecucionTecnica,
+    ModuloTrazabilidadYMetricas,
+    ModuloAlertasYGobiernoPMO,
+    ModuloSeguridad,
+    ModuloPersistencia,
+    ModuloAuditoria,
+    ModuloIntegracionExterna,
+    ModuloNotificaciones,
+    ModuloValidaciones,
+    ModuloReportes,
+    ModuloPostgres,
+    ModuloValkeyRedis,
+    ModuloProveedoresExternos,
+  ],
+})
+export class ModuloRaiz {}
