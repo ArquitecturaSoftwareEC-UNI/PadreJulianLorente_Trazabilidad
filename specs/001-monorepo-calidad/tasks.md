@@ -138,7 +138,7 @@
 - [X] T045 [P] Actualizar `AGENTS.md` §7: sitio web estático (R-04), convención de pruebas y de `usuario-gestion`, y `npm run verificar` antes de cada PR
 - [X] T046 Ejecutar `quickstart.md` completo en una copia limpia, contar los comandos y guardar los resultados en ese archivo (SC-001, SC-007)
 - [X] T047 Comprobar que `docs/` y `prototipo/` no cambiaron y que no hay secretos ni datos personales en los archivos nuevos (SC-006)
-- [ ] T048 Con autorización del Líder para subir la rama: abrir el PR, confirmar los 8 controles de `.github/workflows/controles.yml` en verde en menos de 10 minutos y dejar indicados los pasos para proteger `main` (SC-005)
+- [X] T048 Con autorización del Líder para subir la rama: abrir el PR, confirmar los 8 controles de `.github/workflows/controles.yml` en verde en menos de 10 minutos y dejar indicados los pasos para proteger `main` (SC-005)
 
 ---
 

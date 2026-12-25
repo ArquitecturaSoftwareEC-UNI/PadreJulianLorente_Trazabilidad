@@ -110,5 +110,17 @@ Clon nuevo de la rama. El desarrollo fue en Windows 11 con Node 22 y el Docker e
 | SC-007 | Capturas en 1920x1080, 768x1024 y 360x640 px: página completa, en español y sin códigos |
 | SC-006 | `docs/` y `prototipo/` sin cambios respecto de `base/spec-kit`; solo valores ficticios en lo nuevo |
 
-**Pendiente (T048)**: abrir el PR y medir los 8 controles en GitHub (SC-005). Requiere subir la rama. El PR de
-`base/spec-kit` se integra antes. Los pasos para proteger `main` están en el [README](../../README.md).
+**Controles en GitHub (T048, SC-005)**: en el PR #3, sobre `833c204`, los 8 quedaron en verde en **2 min 7 s** (límite 10).
+
+| Control | Duración |
+|---|---|
+| `entorno-local` | 2 min 5 s |
+| `compilacion` | 43 s |
+| `arquitectura` | 31 s |
+| `pruebas` | 31 s |
+| `estilo` | 30 s |
+| `tipos` | 29 s |
+| `secretos` | 13 s |
+| `fronteras` | 6 s |
+
+Falta activar la protección de `main`, con los pasos del [README](../../README.md).
