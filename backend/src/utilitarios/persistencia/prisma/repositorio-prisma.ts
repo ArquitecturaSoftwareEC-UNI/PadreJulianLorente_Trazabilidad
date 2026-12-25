@@ -116,32 +116,57 @@ function traducir(error: unknown, nombre: NombreTabla): unknown {
   return error;
 }
 
+/**
+ * Expedientes de una persona: por la tarea asignada y, si no hay tarea, por ser autora de un commit o responsable de un
+ * ticket. Va como unión de tres consultas: un «o» entre tablas unidas obliga a leer todos los expedientes (FR-012).
+ */
+async function expedientesDe(db: Cliente, codigoDesarrollador: string): Promise<string[]> {
+  const filas = await db.$queryRaw<{ id: string }[]>`SELECT e.id FROM desarrollador d
+    JOIN tarea_issue t ON t.desarrollador_asignado_id = d.id
+    JOIN expediente_trazabilidad e ON e.tarea_issue_id = t.id
+    WHERE d.codigo_desarrollador = ${codigoDesarrollador}
+    UNION
+    SELECT e.id FROM desarrollador d
+    JOIN actividad_desarrollador p ON p.desarrollador_id = d.id AND p.rol = 'autor'
+    JOIN actividad_codigo a ON a.id = p.actividad_codigo_id
+    JOIN expediente_trazabilidad e ON e.id = a.expediente_id AND e.tarea_issue_id IS NULL
+    WHERE d.codigo_desarrollador = ${codigoDesarrollador}
+    UNION
+    SELECT e.id FROM desarrollador d
+    JOIN incidente_soporte i ON i.desarrollador_id = d.id
+    JOIN expediente_trazabilidad e ON e.id = i.expediente_id AND e.tarea_issue_id IS NULL
+    WHERE d.codigo_desarrollador = ${codigoDesarrollador}`;
+  return filas.map((fila) => fila.id);
+}
+
+/**
+ * Expedientes con alguna etapa que toca el periodo. Se buscan antes, desde los hitos: con la condición anidada,
+ * PostgreSQL recorre todos los expedientes (FR-012).
+ */
+async function expedientesEnPeriodo(db: Cliente, { desde, hasta }: { desde?: Date; hasta?: Date }) {
+  const hitos = await db.hitoEtapa.findMany({
+    where: {
+      ...(hasta && { fechaHoraIngreso: { lte: hasta } }),
+      ...(desde && { OR: [{ fechaHoraSalida: null }, { fechaHoraSalida: { gte: desde } }] }),
+    },
+    select: { expedienteId: true },
+  });
+  return [...new Set(hitos.map((hito) => hito.expedienteId))];
+}
+
 /** Filtros de «filtrar»; los reemplazados nunca salen. */
-function filtroDeExpedientes({ codigoDesarrollador, codigoModulo, etapa, periodo }: FiltroExpedientes): Fila {
+async function filtroDeExpedientes(
+  db: Cliente,
+  { codigoDesarrollador, codigoModulo, etapa, periodo }: FiltroExpedientes,
+): Promise<Fila> {
   const condiciones: Fila[] = [{ reemplazadoPorId: null }];
   if (codigoDesarrollador !== undefined) {
-    const persona = { desarrollador: { codigoDesarrollador } };
-    condiciones.push({
-      OR: [
-        { tarea: { desarrolladorAsignado: { codigoDesarrollador } } },
-        {
-          tareaIssueId: null,
-          OR: [
-            { actividades: { some: { participantes: { some: { rol: 'autor', ...persona } } } } },
-            { incidentes: { some: persona } },
-          ],
-        },
-      ],
-    });
+    condiciones.push({ id: { in: await expedientesDe(db, codigoDesarrollador) } });
   }
   if (codigoModulo !== undefined) condiciones.push({ modulo: { codigoModulo } });
   if (etapa !== undefined) condiciones.push({ tarea: { etapaActual: etapa } });
   if (periodo?.desde || periodo?.hasta) {
-    const abierto: Fila[] = [];
-    if (periodo.hasta) abierto.push({ fechaHoraIngreso: { lte: periodo.hasta } });
-    if (periodo.desde)
-      abierto.push({ OR: [{ fechaHoraSalida: null }, { fechaHoraSalida: { gte: periodo.desde } }] });
-    condiciones.push({ hitos: { some: { AND: abierto } } });
+    condiciones.push({ id: { in: await expedientesEnPeriodo(db, periodo) } });
   }
   return { AND: condiciones };
 }
@@ -244,7 +269,7 @@ function crearRepositorio(cliente: () => Cliente, nombre: NombreTabla, alFallar:
     ...(nombre === 'expedientes' && {
       filtrar: async (filtro: FiltroExpedientes, pagina?: Pagina) => {
         exigirRango(filtro.periodo);
-        return operar((db) => listarDonde(db, filtroDeExpedientes(filtro), pagina));
+        return operar(async (db) => listarDonde(db, await filtroDeExpedientes(db, filtro), pagina));
       },
     }),
   };

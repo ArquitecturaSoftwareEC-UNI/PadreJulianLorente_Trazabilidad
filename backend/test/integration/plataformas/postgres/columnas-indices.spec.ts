@@ -47,6 +47,11 @@ const CONSULTAS: [string, string, string][] = [
     `SELECT * FROM hito_etapa WHERE fecha_hora_ingreso BETWEEN '2026-01-01' AND '2026-03-31'`,
   ],
   [
+    'salida de etapa',
+    'hito_etapa_fecha_hora_salida_idx',
+    `SELECT * FROM hito_etapa WHERE fecha_hora_salida >= '2026-10-01'`,
+  ],
+  [
     'actualización incremental',
     'expediente_trazabilidad_actualizado_en_idx',
     `SELECT * FROM expediente_trazabilidad WHERE actualizado_en > '2026-01-01'`,

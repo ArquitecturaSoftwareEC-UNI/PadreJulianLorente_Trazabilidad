@@ -112,7 +112,7 @@ repiten) y además:
 |---|---|
 | `tarea_issue (desarrollador_asignado_id, etapa_actual)`, `tarea_issue (etapa_actual)` | filtros por desarrollador y etapa |
 | `expediente_trazabilidad (modulo_financiero_id)` | filtro por módulo |
-| `hito_etapa (fecha_hora_ingreso)` | filtro por fechas |
+| `hito_etapa (fecha_hora_ingreso)`, `hito_etapa (fecha_hora_salida)` | filtro por fechas |
 | `expediente_trazabilidad (actualizado_en)` | actualización incremental y depuración |
 | parcial único `hito_etapa (expediente_id) WHERE fecha_hora_salida IS NULL` | una sola etapa actual |
 | `alerta_operativa (clave_antispam, emitida_en DESC)` | ventana de 24 h |

@@ -230,6 +230,7 @@ model HitoEtapa {
 
   @@unique([expedienteId, etapaOficial, fechaHoraIngreso])
   @@index([fechaHoraIngreso])
+  @@index([fechaHoraSalida])
   @@map("hito_etapa")
 }
 
