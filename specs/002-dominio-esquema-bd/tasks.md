@@ -85,7 +85,7 @@ Rutas desde la raíz del repositorio. `[P]` = puede hacerse en paralelo. Cada fa
 - [X] T043 [P] Trabajo `base-de-datos` (PostgreSQL 16 de servicio, `pruebas:integracion`) en `.github/workflows/controles.yml`
 - [X] T044 [P] Guía local en `README.md`: actualizar el `.env`, `bd:preparar`, `bd:sembrar` y `pruebas:integracion`
 - [X] T045 Seguir `specs/002-dominio-esquema-bd/quickstart.md` completo, incluido `npm run entorno:probar` (con Docker en la máquina remota) y SC-005
-- [ ] T046 Ejecutar `npm run verificar`, `npm run pruebas:integracion` y `/speckit-converge`
+- [X] T046 Ejecutar `npm run verificar`, `npm run pruebas:integracion` y `/speckit-converge`
 
 ## Dependencies
 
@@ -108,3 +108,9 @@ Setup → Foundational → US1 → US2 → US3 → US4 → US5 → Polish.
 1. **MVP**: Phases 1–3. Los lotes ya tienen nombres y firmas.
 2. Phase 4 y 5: datos íntegros.
 3. Phase 6 y 7: puertos y semilla. Solo entonces `002` queda listo para `base-v1`.
+
+## Phase 9: Convergence
+
+- [ ] T047 [US4] Escribir primero, y ver fallar, una prueba en `backend/test/integration/utilitarios/persistencia/planes-filtrar.spec.ts`: con 5.000 registros e hitos ya cerrados repartidos en el tiempo, los planes de las consultas que `filtrar` emite de verdad, con un desarrollador o un periodo que selecciona pocos, no leen todas las filas de `expediente_trazabilidad`, `tarea_issue` ni `hito_etapa`. La prueba de T019 solo cubre consultas escritas a mano sobre una base vacía per FR-012 (partial)
+- [ ] T048 [US4] Reescribir la condición por desarrollador de `filtrar` en `backend/src/utilitarios/persistencia/prisma/repositorio-prisma.ts`: el «o» entre la tarea asignada, el autor del commit y el responsable del ticket cruza tablas unidas y obliga a leer 5.019 expedientes para devolver 200. Sin cambiar el puerto ni los resultados (la batería del contrato sigue en verde) per FR-012 (partial)
+- [ ] T049 [US4] Antes de `base-v1`, indexar `hito_etapa (fecha_hora_salida)` con una migración nueva y en `backend/src/plataformas/postgres/schema.prisma`, y añadirlo a «Índices» de `data-model.md`: un periodo de una semana que devuelve 84 expedientes lee hoy casi todos los hitos per FR-012 (partial)
