@@ -3,9 +3,16 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "generar": "prisma generate --schema src/plataformas/postgres/schema.prisma",
+    "precompilar": "npm run generar",
     "compilar": "nest build",
+    "pretipos": "npm run generar",
     "tipos": "tsc -p tsconfig.json --noEmit",
+    "prepruebas": "npm run generar",
     "pruebas": "jest --selectProjects unit",
+    "preintegracion": "npm run generar",
+    "integracion": "jest --selectProjects integration --runInBand",
+    "pruebas:integracion": "npm run integracion",
     "arquitectura": "jest --selectProjects architecture"
   },
   "dependencies": {

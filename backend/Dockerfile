@@ -1,5 +1,7 @@
 # Un solo código, dos artefactos: destinos «api» y «worker». El contexto es la raíz del repositorio.
 FROM node:22-alpine AS base
+# Prisma necesita openssl para elegir y ejecutar su motor de consultas.
+RUN apk add --no-cache openssl
 WORKDIR /app
 COPY package.json package-lock.json .npmrc ./
 COPY backend/package.json backend/
@@ -14,9 +16,12 @@ FROM base AS dependencias
 RUN npm ci --workspace backend --omit=dev --no-audit --no-fund && mkdir -p backend/node_modules
 
 FROM node:22-alpine AS ejecucion
+RUN apk add --no-cache openssl
 ENV NODE_ENV=production
 WORKDIR /app/backend
 COPY --from=dependencias /app/node_modules /app/node_modules
+# El cliente generado al compilar (sustituye al vacío que deja la instalación sin desarrollo).
+COPY --from=compilacion /app/node_modules/.prisma /app/node_modules/.prisma
 COPY --from=dependencias /app/backend/node_modules ./node_modules
 COPY --from=compilacion /app/backend/dist ./dist
 USER node
