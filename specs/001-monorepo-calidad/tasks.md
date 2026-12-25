@@ -174,4 +174,4 @@
 
 ## Phase 9: Convergence
 
-- [ ] T049 Indicar en `quickstart.md` que `npm run entorno:probar` necesita antes `npm ci` y `npx playwright install chromium`, para que la prueba independiente de US1 funcione siguiendo solo la guía per US1 / FR-005 (partial)
+- [X] T049 Indicar en `quickstart.md` que `npm run entorno:probar` necesita antes `npm ci` y `npx playwright install chromium`, para que la prueba independiente de US1 funcione siguiendo solo la guía per US1 / FR-005 (partial)

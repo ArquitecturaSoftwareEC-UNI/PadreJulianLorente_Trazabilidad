@@ -56,6 +56,9 @@ npm run dev
 
 ## Validar cada historia
 
+Antes de US1 ejecute, una sola vez por equipo, `npm ci` y `npx playwright install chromium`: `npm run entorno:probar`
+revisa la web con ese navegador. US2 a US5 solo necesitan `npm ci`.
+
 | Historia | Cómo comprobarla | Esperado |
 |---|---|---|
 | US1 | `npm run entorno:probar` | Todas las comprobaciones de [controles.md](./contracts/controles.md) en verde |
