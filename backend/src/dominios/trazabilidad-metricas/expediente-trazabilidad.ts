@@ -12,7 +12,8 @@ export interface DatosExpedienteTrazabilidad {
   codigoExpediente: string;
   llaveNaturalCompuesta: string;
   estadoSincronizacion: EstadoSincronizacion;
-  anonimizadoLOPDP?: boolean;
+  /** Obligatorio: el valor inicial del diccionario no se asume sin verificación. */
+  anonimizadoLOPDP: boolean;
   modulo: ModuloFinanciero;
   tarea?: TareaIssue;
   actividades?: ActividadCodigo[];
@@ -41,7 +42,7 @@ export class ExpedienteTrazabilidad implements ExpedienteConsolidable {
   }
 
   get anonimizadoLOPDP(): boolean {
-    return this.datos.anonimizadoLOPDP ?? true;
+    return this.datos.anonimizadoLOPDP;
   }
 
   get tieneBrechaEvidencia(): boolean | undefined {

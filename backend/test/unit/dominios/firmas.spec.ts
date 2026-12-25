@@ -143,6 +143,7 @@ export function losDerivadosNoSeReciben(): void {
     llaveNaturalCompuesta: 'L',
     estadoSincronizacion: EstadoSincronizacion.ConsolidadoCompleto,
     modulo: new ModuloFinanciero(modulo),
+    anonimizadoLOPDP: true,
     // @ts-expect-error derivado
     tieneBrechaEvidencia: true,
   });
@@ -167,6 +168,19 @@ export function losDerivadosNoSeReciben(): void {
     totalIncidentesGLPI: 0,
     // @ts-expect-error derivado
     certificacionesATiempoVsAtrasadas: '0/0',
+  });
+}
+
+/** Nunca se ejecuta: el valor inicial «verdadero» del diccionario no se asume sin verificación. */
+export function laAnonimizacionSeDeclara(): void {
+  const modulo = new ModuloFinanciero({ codigoModulo: 'M', nombreCore: ModuloCoreFinanciero.SWI });
+
+  // @ts-expect-error obligatorio
+  new ExpedienteTrazabilidad({
+    codigoExpediente: 'E',
+    llaveNaturalCompuesta: 'L',
+    estadoSincronizacion: EstadoSincronizacion.ConsolidadoCompleto,
+    modulo,
   });
 }
 

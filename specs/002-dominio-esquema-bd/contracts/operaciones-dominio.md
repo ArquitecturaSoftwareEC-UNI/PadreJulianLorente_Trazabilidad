@@ -13,6 +13,8 @@ Reglas:
 - En `002` toda operación lanza `ErrorOperacionNoImplementada` (con la clase y la operación).
 - Los atributos son privados con lectura pública; los derivados no se reciben en el constructor.
 - Las asociaciones se entregan en el constructor. Hacia arriba se usan los tipos abstractos de `planificacion-poa`.
+- `ExpedienteTrazabilidad.anonimizadoLOPDP` es obligatorio al construir: el `= verdadero` del diccionario no se asume sin
+  verificación (decisión del Líder, 2026-12-25).
 
 **Columna «Implementa»**: cada operación la implementa el dueño de su carpeta (decisión del Líder, 2026-12-25). Cuando
 el `RF` es de otro spec según `AGENTS.md` §7.3, se indica: ese spec la usa, no la edita. El spec sugerido dentro del lote
