@@ -9,6 +9,8 @@ dist/
 .next/
 out/
 coverage/
+test-results/
+playwright-report/
 package-lock.json
 skills-lock.json
 frontend/next-env.d.ts

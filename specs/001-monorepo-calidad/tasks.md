@@ -47,19 +47,19 @@
 
 ### Tests
 
-- [ ] T016 [P] [US1] Escribir la prueba `backend/test/unit/iniciar.spec.ts`: la API y el worker responden `/estado` según `contracts/estado-http.md`, sin campos extra ni `X-Powered-By`; otra ruta da `404`; cerrar la aplicación libera el puerto (FR-002 a FR-004)
-- [ ] T017 [P] [US1] Crear `frontend/playwright.config.ts` con los 3 tamaños oficiales y la prueba `frontend/e2e/inicio.spec.ts`: título en español, sin desplazamiento horizontal, sin códigos `CU/RF/RNF` ni controles de demostración (FR-005)
+- [X] T016 [P] [US1] Escribir la prueba `backend/test/unit/iniciar.spec.ts`: la API y el worker responden `/estado` según `contracts/estado-http.md`, sin campos extra ni `X-Powered-By`; otra ruta da `404`; cerrar la aplicación libera el puerto (FR-002 a FR-004)
+- [X] T017 [P] [US1] Crear `frontend/playwright.config.ts` con los 3 tamaños oficiales y la prueba `frontend/e2e/inicio.spec.ts`: título en español, sin desplazamiento horizontal, sin códigos `CU/RF/RNF` ni controles de demostración (FR-005)
 
 ### Implementation
 
-- [ ] T018 [US1] Implementar `backend/src/estado.controlador.ts` y `backend/src/iniciar.ts` con cierre ordenado; la prueba T016 pasa
-- [ ] T019 [US1] Crear `backend/src/main-api.ts` y `backend/src/main-worker.ts`, que llaman a `iniciar` con su proceso
-- [ ] T020 [P] [US1] Crear `frontend/src/app/layout.tsx`, `frontend/src/app/page.tsx` y `frontend/src/app/base.css` con una página neutra y textos de `frontend/src/textos/catalogo.ts`
-- [ ] T021 [P] [US1] Crear `backend/Dockerfile` con destinos `api` y `worker`, usuario sin privilegios y arranque directo con `node` para recibir señales; crear `.dockerignore`
-- [ ] T022 [P] [US1] Crear `frontend/Dockerfile` y `frontend/nginx.conf` para servir el sitio estático con Nginx 1.26
-- [ ] T023 [US1] Crear `docker-compose.yml` con `web`, `api`, `worker`, `base-datos` y `colas`, comprobaciones de salud, puertos tomados de `.env` y publicados en `DIRECCION_PUBLICACION`, reemplazo de las dos URL, nombre de proyecto `trazabilidad`, volúmenes con nombre y ninguna carpeta montada (FR-006, FR-007, FR-022)
-- [ ] T024 [US1] Implementar `.github/controles/entorno-local.mjs` con las comprobaciones 1, 2 y 4 de `contracts/controles.md`, incluida la prueba T017 contra la web en contenedor; usa el contexto de Docker activo y `HOST_SERVICIOS` (FR-022)
-- [ ] T025 [US1] Agregar `npm run dev` en `package.json` para la API, el worker y la web con recarga, leyendo `.env`
+- [X] T018 [US1] Implementar `backend/src/estado.controlador.ts` y `backend/src/iniciar.ts` con cierre ordenado; la prueba T016 pasa
+- [X] T019 [US1] Crear `backend/src/main-api.ts` y `backend/src/main-worker.ts`, que llaman a `iniciar` con su proceso
+- [X] T020 [P] [US1] Crear `frontend/src/app/layout.tsx`, `frontend/src/app/page.tsx` y `frontend/src/app/base.css` con una página neutra y textos de `frontend/src/textos/catalogo.ts`
+- [X] T021 [P] [US1] Crear `backend/Dockerfile` con destinos `api` y `worker`, usuario sin privilegios y arranque directo con `node` para recibir señales; crear `.dockerignore`
+- [X] T022 [P] [US1] Crear `frontend/Dockerfile` y `frontend/nginx.conf` para servir el sitio estático con Nginx 1.26
+- [X] T023 [US1] Crear `docker-compose.yml` con `web`, `api`, `worker`, `base-datos` y `colas`, comprobaciones de salud, puertos tomados de `.env` y publicados en `DIRECCION_PUBLICACION`, reemplazo de las dos URL, nombre de proyecto `trazabilidad`, volúmenes con nombre y ninguna carpeta montada (FR-006, FR-007, FR-022)
+- [X] T024 [US1] Implementar `.github/controles/entorno-local.mjs` con las comprobaciones 1, 2 y 4 de `contracts/controles.md`, incluida la prueba T017 contra la web en contenedor; usa el contexto de Docker activo y `HOST_SERVICIOS` (FR-022)
+- [X] T025 [US1] Agregar `npm run dev` en `package.json` para la API, el worker y la web con recarga, leyendo `.env`
 
 **Checkpoint**: MVP. El sistema arranca igual en los tres equipos
 

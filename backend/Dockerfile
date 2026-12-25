@@ -1,0 +1,29 @@
+# Un solo código, dos artefactos: destinos «api» y «worker». El contexto es la raíz del repositorio.
+FROM node:22-alpine AS base
+WORKDIR /app
+COPY package.json package-lock.json .npmrc ./
+COPY backend/package.json backend/
+COPY frontend/package.json frontend/
+
+FROM base AS compilacion
+RUN npm ci --workspace backend --no-audit --no-fund
+COPY backend/ backend/
+RUN npm run compilar --workspace backend
+
+FROM base AS dependencias
+RUN npm ci --workspace backend --omit=dev --no-audit --no-fund && mkdir -p backend/node_modules
+
+FROM node:22-alpine AS ejecucion
+ENV NODE_ENV=production
+WORKDIR /app/backend
+COPY --from=dependencias /app/node_modules /app/node_modules
+COPY --from=dependencias /app/backend/node_modules ./node_modules
+COPY --from=compilacion /app/backend/dist ./dist
+USER node
+
+# Arranque directo con node para que reciba las señales de parada.
+FROM ejecucion AS api
+CMD ["node", "dist/main-api.js"]
+
+FROM ejecucion AS worker
+CMD ["node", "dist/main-worker.js"]

@@ -4,6 +4,7 @@ import { ModuloAlertasYGobiernoPMO } from './dominios/alertas-gobierno-pmo/alert
 import { ModuloEjecucionTecnica } from './dominios/ejecucion-tecnica/ejecucion-tecnica.modulo';
 import { ModuloPlanificacionPOA } from './dominios/planificacion-poa/planificacion-poa.modulo';
 import { ModuloTrazabilidadYMetricas } from './dominios/trazabilidad-metricas/trazabilidad-metricas.modulo';
+import { EstadoControlador } from './estado.controlador';
 import { ModuloPostgres } from './plataformas/postgres/postgres.modulo';
 import { ModuloProveedoresExternos } from './plataformas/proveedores-externos/proveedores-externos.modulo';
 import { ModuloValkeyRedis } from './plataformas/valkey-redis/valkey-redis.modulo';
@@ -32,5 +33,6 @@ import { ModuloValidaciones } from './utilitarios/validaciones/validaciones.modu
     ModuloValkeyRedis,
     ModuloProveedoresExternos,
   ],
+  controllers: [EstadoControlador],
 })
 export class ModuloRaiz {}

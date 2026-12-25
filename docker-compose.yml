@@ -1,0 +1,94 @@
+# Entorno local con los mismos artefactos que producción (docs/vista-fisica-despliegue.md §3.2).
+# Todo sale de .env (copia de .env.example). Sin carpetas montadas: sirve igual con un Docker remoto (R-12).
+name: trazabilidad
+
+x-backend: &backend
+  environment:
+    ENTORNO: ${ENTORNO}
+    PUERTO_API: ${PUERTO_API}
+    PUERTO_WORKER: ${PUERTO_WORKER}
+    # Dentro de Compose las direcciones apuntan a los contenedores.
+    URL_BASE_DATOS: postgresql://trazabilidad:${CLAVE_BASE_DATOS}@base-datos:5432/trazabilidad
+    URL_COLAS: redis://colas:6379
+    INTERVALO_SINCRONIZACION_MINUTOS: ${INTERVALO_SINCRONIZACION_MINUTOS}
+    LIMITE_ESPERA_EXTERNA_MS: ${LIMITE_ESPERA_EXTERNA_MS}
+    REINTENTOS_EXTERNOS: ${REINTENTOS_EXTERNOS}
+  depends_on:
+    base-datos:
+      condition: service_healthy
+    colas:
+      condition: service_healthy
+
+x-salud: &salud
+  interval: 5s
+  timeout: 3s
+  retries: 12
+  start_period: 10s
+
+services:
+  web:
+    image: trazabilidad-web
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    ports:
+      - '${DIRECCION_PUBLICACION:-127.0.0.1}:${PUERTO_WEB:?defina PUERTO_WEB en .env}:80'
+    healthcheck:
+      <<: *salud
+      test: ['CMD', 'wget', '-qO', '/dev/null', 'http://127.0.0.1:80/']
+
+  api:
+    <<: *backend
+    image: trazabilidad-api
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      target: api
+    ports:
+      - '${DIRECCION_PUBLICACION:-127.0.0.1}:${PUERTO_API:?defina PUERTO_API en .env}:${PUERTO_API}'
+    healthcheck:
+      <<: *salud
+      test: ['CMD-SHELL', 'wget -qO /dev/null "http://127.0.0.1:$${PUERTO_API}/estado"']
+
+  worker:
+    <<: *backend
+    image: trazabilidad-etl-worker
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      target: worker
+    ports:
+      - '${DIRECCION_PUBLICACION:-127.0.0.1}:${PUERTO_WORKER:?defina PUERTO_WORKER en .env}:${PUERTO_WORKER}'
+    healthcheck:
+      <<: *salud
+      test: ['CMD-SHELL', 'wget -qO /dev/null "http://127.0.0.1:$${PUERTO_WORKER}/estado"']
+
+  base-datos:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: trazabilidad
+      POSTGRES_PASSWORD: ${CLAVE_BASE_DATOS:?defina CLAVE_BASE_DATOS en .env}
+      POSTGRES_DB: trazabilidad
+    ports:
+      - '${DIRECCION_PUBLICACION:-127.0.0.1}:${PUERTO_BASE_DATOS:?defina PUERTO_BASE_DATOS en .env}:5432'
+    volumes:
+      - datos-base-datos:/var/lib/postgresql/data
+    healthcheck:
+      <<: *salud
+      # Por TCP: durante la inicialización el servidor temporal solo atiende por socket.
+      test: ['CMD', 'pg_isready', '-h', '127.0.0.1', '-U', 'trazabilidad', '-d', 'trazabilidad']
+
+  colas:
+    image: valkey/valkey:8.0-alpine
+    command: ['valkey-server', '--appendonly', 'yes']
+    ports:
+      - '${DIRECCION_PUBLICACION:-127.0.0.1}:${PUERTO_COLAS:?defina PUERTO_COLAS en .env}:6379'
+    volumes:
+      - datos-colas:/data
+    healthcheck:
+      <<: *salud
+      test: ['CMD', 'valkey-cli', 'ping']
+
+volumes:
+  datos-base-datos:
+  datos-colas:

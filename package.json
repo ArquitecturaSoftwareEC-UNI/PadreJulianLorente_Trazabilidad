@@ -10,6 +10,7 @@
     "node": "22.x"
   },
   "scripts": {
+    "dev": "node .github/controles/dev.mjs",
     "estilo": "eslint . && prettier --check .",
     "tipos": "npm run tipos --workspaces --if-present",
     "pruebas": "npm run pruebas --workspace backend && node --test \".github/controles/*.test.mjs\"",

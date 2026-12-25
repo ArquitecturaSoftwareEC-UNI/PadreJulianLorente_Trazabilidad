@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "compilar": "next build",
-    "tipos": "tsc -p tsconfig.json --noEmit",
+    "tipos": "next typegen && tsc -p tsconfig.json --noEmit",
     "e2e": "playwright test"
   },
   "dependencies": {
