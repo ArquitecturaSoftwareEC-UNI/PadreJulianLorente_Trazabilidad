@@ -47,6 +47,8 @@ Sin argumentos usa la rama actual y `main`. En CI recibe los tres datos del PR.
 | Otro nombre | Nada: falla y explica los nombres válidos |
 
 - **Autor**: solo se comprueba en CI. En local el script avisa de que no lo comprobó.
+- **Mapa**: rige el de la rama base, para que una propuesta no pueda darse permisos a sí misma.
+- **Local**: también cuentan los cambios sin confirmar. En `main`, sin `--rama`, no hay rama que evaluar.
 - **Salida**: `0` si todo es correcto, `1` si hay archivos ajenos o nombre inválido, `2` si no pudo comparar las ramas.
 
 ```text

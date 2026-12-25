@@ -84,6 +84,7 @@ Cada error se introdujo solo, se ejecutaron todos los controles y después se re
 | `pruebas` | Máximo de reintentos cambiado de 3 a 4 | Solo `pruebas` | En verde |
 | `arquitectura` | Un utilitario que usa un dominio | Solo `arquitectura` | En verde |
 | `compilacion` | Página dinámica en un sitio estático | Solo `compilacion` | En verde |
+| `fronteras` | Una rama de lote con un archivo de otro lote (43 casos en `fronteras.test.mjs`) | Solo `fronteras` | En verde |
 | `secretos` | Clave falsa confirmada en un clon temporal | Solo `secretos` | Los 5 locales en verde |
 | `entorno-local` | Nginx escuchando en otro puerto | Solo `entorno-local` | Los 5 locales en verde |
 

@@ -6,10 +6,12 @@ import { join } from 'node:path';
 
 const RAIZ = join(import.meta.dirname, '..', '..');
 
-export const CONTROLES = ['estilo', 'tipos', 'pruebas', 'arquitectura', 'compilacion'].map((nombre) => ({
-  nombre,
-  comando: `npm run ${nombre === 'compilacion' ? 'compilar' : nombre}`,
-}));
+export const CONTROLES = ['estilo', 'tipos', 'pruebas', 'arquitectura', 'fronteras', 'compilacion'].map(
+  (nombre) => ({
+    nombre,
+    comando: `npm run ${nombre === 'compilacion' ? 'compilar' : nombre}`,
+  }),
+);
 
 export function ejecutarComando(comando) {
   // Con intérprete de órdenes: en Windows «npm» es un archivo «.cmd».

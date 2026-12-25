@@ -123,10 +123,10 @@
 
 **Independent Test**: `node --test .github/controles/fronteras.test.mjs`
 
-- [ ] T040 [P] [US5] Escribir la prueba `.github/controles/fronteras.test.mjs`: por lote, cambio propio y ajeno; `filtrado-tablero` desde el Lote 3; `usuario-gestion`; `docs/`, `prototipo/` y zona congelada; archivo movido y borrado; cambio llegado desde `main`; autor distinto del Líder; aviso de `docs/` en `base/*`; nombre inválido (FR-018 a FR-021, SC-003)
-- [ ] T041 [US5] Crear `.github/controles/mapa-fronteras.json` según `data-model.md` `MapaFronteras.lider`, `data-model.md` `MapaFronteras.lotes[].id`, `data-model.md` `MapaFronteras.lotes[].duenio`, `data-model.md` `MapaFronteras.lotes[].specs`, `data-model.md` `MapaFronteras.lotes[].rutas` y `data-model.md` `MapaFronteras.congelado`
-- [ ] T042 [US5] Implementar `.github/controles/fronteras.mjs` según `contracts/controles.md`, con la validación del mapa; la prueba T040 pasa
-- [ ] T043 [US5] Agregar el trabajo `fronteras` a `.github/workflows/controles.yml`, con la historia completa y los datos del PR, y a `.github/controles/verificar.mjs`
+- [X] T040 [P] [US5] Escribir la prueba `.github/controles/fronteras.test.mjs`: por lote, cambio propio y ajeno; `filtrado-tablero` desde el Lote 3; `usuario-gestion`; `docs/`, `prototipo/` y zona congelada; archivo movido y borrado; cambio llegado desde `main`; autor distinto del Líder; aviso de `docs/` en `base/*`; nombre inválido (FR-018 a FR-021, SC-003)
+- [X] T041 [US5] Crear `.github/controles/mapa-fronteras.json` según `data-model.md` `MapaFronteras.lider`, `data-model.md` `MapaFronteras.lotes[].id`, `data-model.md` `MapaFronteras.lotes[].duenio`, `data-model.md` `MapaFronteras.lotes[].specs`, `data-model.md` `MapaFronteras.lotes[].rutas` y `data-model.md` `MapaFronteras.congelado`
+- [X] T042 [US5] Implementar `.github/controles/fronteras.mjs` según `contracts/controles.md`, con la validación del mapa; la prueba T040 pasa
+- [X] T043 [US5] Agregar el trabajo `fronteras` a `.github/workflows/controles.yml`, con la historia completa y los datos del PR, y a `.github/controles/verificar.mjs`
 
 **Checkpoint**: los 8 controles activos
 

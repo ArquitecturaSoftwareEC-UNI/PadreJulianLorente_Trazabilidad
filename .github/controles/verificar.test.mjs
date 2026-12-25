@@ -50,6 +50,6 @@ test('ejecuta comandos reales y devuelve su código', () => {
 test('incluye los controles locales del contrato, sin los que requieren contenedores', () => {
   assert.deepEqual(
     CONTROLES.map((control) => control.nombre),
-    ['estilo', 'tipos', 'pruebas', 'arquitectura', 'compilacion'],
+    ['estilo', 'tipos', 'pruebas', 'arquitectura', 'fronteras', 'compilacion'],
   );
 });

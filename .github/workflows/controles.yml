@@ -68,6 +68,28 @@ jobs:
       - run: npm ci
       - run: npm run arquitectura
 
+  fronteras:
+    # Al integrar en «main» ya no hay rama que evaluar.
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      # Los datos de la propuesta van por variables: un nombre de rama no puede inyectar órdenes.
+      - name: Comprobar las fronteras de lote
+        env:
+          RAMA: ${{ github.head_ref }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          AUTOR: ${{ github.event.pull_request.user.login }}
+        run: node .github/controles/fronteras.mjs --rama "$RAMA" --base "$BASE" --autor "$AUTOR"
+
   compilacion:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
