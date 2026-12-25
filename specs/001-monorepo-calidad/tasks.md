@@ -108,10 +108,10 @@
 
 **Independent Test**: arrancar con variables ausentes e inválidas
 
-- [ ] T036 [P] [US4] Escribir la prueba `backend/test/unit/configuracion-invalida.spec.ts`: dos variables ausentes producen un mensaje con ambas; una credencial inválida no aparece en el mensaje ni en los registros; no se abre ningún puerto (FR-010, SC-004)
-- [ ] T037 [P] [US4] Escribir la prueba `backend/test/unit/plataformas/proveedores-externos/ejemplo-entorno.spec.ts`: `.env.example` contiene todas las variables de `data-model.md`, ninguna de más, y supera la validación (FR-012)
-- [ ] T038 [US4] Implementar en `backend/src/iniciar.ts` el mensaje de `contracts/estado-http.md` y la salida con código `1`; las pruebas T036 y T037 pasan
-- [ ] T039 [US4] Agregar a `.github/controles/entorno-local.mjs` la comprobación 3 de `contracts/controles.md`
+- [X] T036 [P] [US4] Escribir la prueba `backend/test/unit/configuracion-invalida.spec.ts`: dos variables ausentes producen un mensaje con ambas; una credencial inválida no aparece en el mensaje ni en los registros; no se abre ningún puerto (FR-010, SC-004)
+- [X] T037 [P] [US4] Escribir la prueba `backend/test/unit/plataformas/proveedores-externos/ejemplo-entorno.spec.ts`: `.env.example` contiene todas las variables de `data-model.md`, ninguna de más, y supera la validación (FR-012)
+- [X] T038 [US4] Implementar en `backend/src/iniciar.ts` el mensaje de `contracts/estado-http.md` y la salida con código `1`; las pruebas T036 y T037 pasan
+- [X] T039 [US4] Agregar a `.github/controles/entorno-local.mjs` la comprobación 3 de `contracts/controles.md`
 
 **Checkpoint**: ningún proceso arranca mal configurado
 

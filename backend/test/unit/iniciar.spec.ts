@@ -1,28 +1,10 @@
 import { type INestApplication, Logger } from '@nestjs/common';
-import { type AddressInfo, createServer } from 'node:net';
 import request from 'supertest';
 import { iniciar } from '../../src/iniciar';
 import type { Proceso } from '../../src/plataformas/proveedores-externos/configuracion';
+import { estaLibre, puertoLibre } from './puertos';
 
 // contracts/estado-http.md (FR-002 a FR-004).
-function puertoLibre(): Promise<number> {
-  return new Promise((resolve, reject) => {
-    const servidor = createServer().once('error', reject);
-    servidor.listen(0, () => {
-      const { port } = servidor.address() as AddressInfo;
-      servidor.close(() => resolve(port));
-    });
-  });
-}
-
-/** Verdadero si nadie escucha en el puerto. */
-function estaLibre(puerto: number): Promise<boolean> {
-  return new Promise((resolve) => {
-    const servidor = createServer().once('error', () => resolve(false));
-    servidor.listen(puerto, () => servidor.close(() => resolve(true)));
-  });
-}
-
 describe.each<Proceso>(['api', 'worker'])('arranque del proceso %s', (proceso) => {
   let aplicacion: INestApplication;
   let puerto: number;

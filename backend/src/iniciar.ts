@@ -7,6 +7,7 @@ import { ModuloRaiz } from './modulo-raiz';
 import {
   cargarConfiguracion,
   type ConfiguracionEntorno,
+  ErrorConfiguracion,
   type Proceso,
 } from './plataformas/proveedores-externos/configuracion';
 
@@ -31,11 +32,26 @@ function detenerOrdenadamente(aplicacion: INestApplication): void {
   process.once('SIGINT', detener);
 }
 
+/** Lee la configuración; si no es válida, nombra todas las variables, sin valores, y termina con código 1. */
+function exigirConfiguracion(
+  variables: Readonly<Record<string, string | undefined>>,
+  proceso: Proceso,
+): ConfiguracionEntorno {
+  try {
+    return cargarConfiguracion(variables, proceso);
+  } catch (error) {
+    if (!(error instanceof ErrorConfiguracion)) throw error;
+    const lineas = error.problemas.map(({ variable, motivo }) => `- ${variable}: ${motivo}\n`);
+    process.stderr.write(`No se puede iniciar: revise estas variables de entorno.\n${lineas.join('')}`);
+    process.exit(1);
+  }
+}
+
 export async function iniciar(
   proceso: Proceso,
   variables: Readonly<Record<string, string | undefined>> = process.env,
 ): Promise<INestApplication> {
-  const configuracion = cargarConfiguracion(variables, proceso);
+  const configuracion = exigirConfiguracion(variables, proceso);
   const aplicacion = await NestFactory.create<NestExpressApplication>(ModuloRaiz);
   aplicacion.disable('x-powered-by');
   detenerOrdenadamente(aplicacion);
