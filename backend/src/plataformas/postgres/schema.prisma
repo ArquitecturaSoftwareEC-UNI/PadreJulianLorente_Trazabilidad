@@ -1,0 +1,402 @@
+// Esquema de specs/002-dominio-esquema-bd/data-model.md. Las reglas CHECK, el índice parcial de hito abierto, los roles,
+// la solo inserción y la depuración se escriben a mano en las migraciones (research R-11).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Esta URL la usan las órdenes de Prisma (migrar y comparar). La aplicación pasa URL_BASE_DATOS al crear el cliente.
+datasource db {
+  provider = "postgresql"
+  url      = env("URL_BASE_DATOS_MIGRACION")
+}
+
+// --- Planificación POA ---
+
+model ModuloFinanciero {
+  id            String   @id @default(uuid(7)) @db.Uuid
+  codigoModulo  String   @unique @map("codigo_modulo")
+  nombreCore    String   @unique @map("nombre_core")
+  creadoEn      DateTime @default(now()) @map("creado_en") @db.Timestamptz(3)
+  actualizadoEn DateTime @updatedAt @map("actualizado_en") @db.Timestamptz(3)
+
+  proyectos   ProyectoPOA[]
+  expedientes ExpedienteTrazabilidad[]
+
+  @@map("modulo_financiero")
+}
+
+model ProyectoPOA {
+  id                      String    @id @default(uuid(7)) @db.Uuid
+  moduloFinancieroId      String    @map("modulo_financiero_id") @db.Uuid
+  codigoPoa               String    @unique @map("codigo_poa")
+  nombreProyecto          String    @map("nombre_proyecto")
+  prioridadEstrategica    Int       @map("prioridad_estrategica")
+  avancePlanificadoVsReal Decimal?  @map("avance_planificado_vs_real") @db.Decimal
+  fechaInicio             DateTime? @map("fecha_inicio") @db.Timestamptz(3)
+  fechaFin                DateTime? @map("fecha_fin") @db.Timestamptz(3)
+  creadoEn                DateTime  @default(now()) @map("creado_en") @db.Timestamptz(3)
+  actualizadoEn           DateTime  @updatedAt @map("actualizado_en") @db.Timestamptz(3)
+
+  modulo    ModuloFinanciero @relation(fields: [moduloFinancieroId], references: [id], onDelete: NoAction)
+  historias HistoriaSpec[]
+
+  @@index([moduloFinancieroId])
+  @@map("proyecto_poa")
+}
+
+model HistoriaSpec {
+  id                     String   @id @default(uuid(7)) @db.Uuid
+  proyectoPoaId          String   @map("proyecto_poa_id") @db.Uuid
+  codigoSpec             String   @unique @map("codigo_spec")
+  tipoRequerimiento      String   @map("tipo_requerimiento")
+  horasEstimadasBase     Decimal  @map("horas_estimadas_base") @db.Decimal
+  fechaCompromiso        DateTime @map("fecha_compromiso") @db.Timestamptz(3)
+  porcentajeCumplimiento Decimal? @map("porcentaje_cumplimiento") @db.Decimal
+  creadoEn               DateTime @default(now()) @map("creado_en") @db.Timestamptz(3)
+  actualizadoEn          DateTime @updatedAt @map("actualizado_en") @db.Timestamptz(3)
+
+  proyecto ProyectoPOA  @relation(fields: [proyectoPoaId], references: [id], onDelete: Cascade)
+  tareas   TareaIssue[]
+
+  @@index([proyectoPoaId])
+  @@map("historia_spec")
+}
+
+model TareaIssue {
+  id                      String   @id @default(uuid(7)) @db.Uuid
+  historiaSpecId          String?  @map("historia_spec_id") @db.Uuid
+  desarrolladorAsignadoId String?  @map("desarrollador_asignado_id") @db.Uuid
+  codigoIssue             String   @unique @map("codigo_issue")
+  complejidad             String
+  etapaActual             String   @map("etapa_actual")
+  porcentajeReportado     Decimal  @map("porcentaje_reportado") @db.Decimal
+  avanceRealVerificado    Decimal? @map("avance_real_verificado") @db.Decimal
+  creadoEn                DateTime @default(now()) @map("creado_en") @db.Timestamptz(3)
+  actualizadoEn           DateTime @updatedAt @map("actualizado_en") @db.Timestamptz(3)
+
+  historia              HistoriaSpec?           @relation(fields: [historiaSpecId], references: [id], onDelete: SetNull)
+  desarrolladorAsignado Desarrollador?          @relation(fields: [desarrolladorAsignadoId], references: [id], onDelete: NoAction)
+  actividades           ActividadCodigo[]
+  incidentes            IncidenteSoporte[]
+  expediente            ExpedienteTrazabilidad?
+
+  @@index([historiaSpecId])
+  @@index([desarrolladorAsignadoId, etapaActual])
+  @@index([etapaActual])
+  @@map("tarea_issue")
+}
+
+// --- Ejecución Técnica ---
+
+model Desarrollador {
+  id                   String   @id @default(uuid(7)) @db.Uuid
+  codigoDesarrollador  String   @unique @map("codigo_desarrollador")
+  nombreCompleto       String   @map("nombre_completo")
+  capacidadBaseSemanal Decimal  @map("capacidad_base_semanal") @db.Decimal
+  horasEfectivasSemana Decimal? @map("horas_efectivas_semana") @db.Decimal
+  semaforo             String?
+  creadoEn             DateTime @default(now()) @map("creado_en") @db.Timestamptz(3)
+  actualizadoEn        DateTime @updatedAt @map("actualizado_en") @db.Timestamptz(3)
+
+  tareas      TareaIssue[]
+  actividades ActividadDesarrollador[]
+  incidentes  IncidenteSoporte[]
+  alertas     AlertaOperativa[]
+
+  @@map("desarrollador")
+}
+
+model ActividadCodigo {
+  id                  String   @id @default(uuid(7)) @db.Uuid
+  tareaIssueId        String?  @map("tarea_issue_id") @db.Uuid
+  expedienteId        String?  @map("expediente_id") @db.Uuid
+  hashCommit          String   @unique @map("hash_commit")
+  ramaActiva          String   @map("rama_activa")
+  codigoMergeRequest  String?  @map("codigo_merge_request")
+  tipoCommit          String?  @map("tipo_commit")
+  mrAprobado          Boolean  @map("mr_aprobado")
+  pipelineCicdExitoso Boolean  @map("pipeline_cicd_exitoso")
+  creadoEn            DateTime @default(now()) @map("creado_en") @db.Timestamptz(3)
+  actualizadoEn       DateTime @updatedAt @map("actualizado_en") @db.Timestamptz(3)
+
+  tarea           TareaIssue?              @relation(fields: [tareaIssueId], references: [id], onDelete: NoAction)
+  expediente      ExpedienteTrazabilidad?  @relation(fields: [expedienteId], references: [id], onDelete: SetNull)
+  participantes   ActividadDesarrollador[]
+  reportesCalidad ReporteCalidad[]
+
+  @@index([tareaIssueId])
+  @@index([expedienteId])
+  @@map("actividad_codigo")
+}
+
+model ActividadDesarrollador {
+  id                String   @id @default(uuid(7)) @db.Uuid
+  actividadCodigoId String   @map("actividad_codigo_id") @db.Uuid
+  desarrolladorId   String   @map("desarrollador_id") @db.Uuid
+  rol               String
+  creadoEn          DateTime @default(now()) @map("creado_en") @db.Timestamptz(3)
+
+  actividad     ActividadCodigo @relation(fields: [actividadCodigoId], references: [id], onDelete: Cascade)
+  desarrollador Desarrollador   @relation(fields: [desarrolladorId], references: [id], onDelete: NoAction)
+
+  @@unique([actividadCodigoId, desarrolladorId, rol])
+  @@index([desarrolladorId])
+  @@map("actividad_desarrollador")
+}
+
+model IncidenteSoporte {
+  id                      String   @id @default(uuid(7)) @db.Uuid
+  tareaIssueId            String?  @map("tarea_issue_id") @db.Uuid
+  expedienteId            String?  @map("expediente_id") @db.Uuid
+  desarrolladorId         String?  @map("desarrollador_id") @db.Uuid
+  codigoGlpi              String   @unique @map("codigo_glpi")
+  esCriticoCoreFinanciero Boolean  @map("es_critico_core_financiero")
+  activo                  Boolean
+  horasEstimadasManual    Decimal? @map("horas_estimadas_manual") @db.Decimal
+  creadoEn                DateTime @default(now()) @map("creado_en") @db.Timestamptz(3)
+  actualizadoEn           DateTime @updatedAt @map("actualizado_en") @db.Timestamptz(3)
+
+  tarea         TareaIssue?             @relation(fields: [tareaIssueId], references: [id], onDelete: NoAction)
+  expediente    ExpedienteTrazabilidad? @relation(fields: [expedienteId], references: [id], onDelete: SetNull)
+  desarrollador Desarrollador?          @relation(fields: [desarrolladorId], references: [id], onDelete: NoAction)
+
+  @@index([tareaIssueId])
+  @@index([expedienteId])
+  @@index([desarrolladorId])
+  @@map("incidente_soporte")
+}
+
+model ReporteCalidad {
+  id                       String   @id @default(uuid(7)) @db.Uuid
+  actividadCodigoId        String   @map("actividad_codigo_id") @db.Uuid
+  codigoAnalisis           String   @unique @map("codigo_analisis")
+  bugsCriticosAbiertos     Int      @map("bugs_criticos_abiertos")
+  vulnerabilidadesAbiertas Int      @map("vulnerabilidades_abiertas")
+  fechaInspeccion          DateTime @map("fecha_inspeccion") @db.Timestamptz(3)
+  creadoEn                 DateTime @default(now()) @map("creado_en") @db.Timestamptz(3)
+  actualizadoEn            DateTime @updatedAt @map("actualizado_en") @db.Timestamptz(3)
+
+  actividad   ActividadCodigo           @relation(fields: [actividadCodigoId], references: [id], onDelete: Cascade)
+  indicadores IndicadorReporteCalidad[]
+
+  @@index([actividadCodigoId])
+  @@map("reporte_calidad")
+}
+
+// --- Trazabilidad y Métricas ---
+
+model ExpedienteTrazabilidad {
+  id                    String   @id @default(uuid(7)) @db.Uuid
+  moduloFinancieroId    String   @map("modulo_financiero_id") @db.Uuid
+  tareaIssueId          String?  @unique @map("tarea_issue_id") @db.Uuid
+  codigoExpediente      String   @unique @map("codigo_expediente")
+  llaveNaturalCompuesta String   @unique @map("llave_natural_compuesta")
+  estadoSincronizacion  String   @map("estado_sincronizacion")
+  anonimizadoLopdp      Boolean  @map("anonimizado_lopdp")
+  tieneBrechaEvidencia  Boolean  @map("tiene_brecha_evidencia")
+  reemplazadoPorId      String?  @map("reemplazado_por_id") @db.Uuid
+  creadoEn              DateTime @default(now()) @map("creado_en") @db.Timestamptz(3)
+  actualizadoEn         DateTime @updatedAt @map("actualizado_en") @db.Timestamptz(3)
+
+  modulo         ModuloFinanciero         @relation(fields: [moduloFinancieroId], references: [id], onDelete: NoAction)
+  tarea          TareaIssue?              @relation(fields: [tareaIssueId], references: [id], onDelete: NoAction)
+  reemplazadoPor ExpedienteTrazabilidad?  @relation("Reemplazo", fields: [reemplazadoPorId], references: [id], onDelete: NoAction)
+  reemplazados   ExpedienteTrazabilidad[] @relation("Reemplazo")
+  hitos          HitoEtapa[]
+  indicadores    IndicadorDesempeno[]
+  actividades    ActividadCodigo[]
+  incidentes     IncidenteSoporte[]
+
+  @@index([moduloFinancieroId])
+  @@index([actualizadoEn])
+  @@index([reemplazadoPorId])
+  @@map("expediente_trazabilidad")
+}
+
+model HitoEtapa {
+  id                     String    @id @default(uuid(7)) @db.Uuid
+  expedienteId           String    @map("expediente_id") @db.Uuid
+  etapaOficial           String    @map("etapa_oficial")
+  fechaHoraIngreso       DateTime  @map("fecha_hora_ingreso") @db.Timestamptz(3)
+  fechaHoraSalida        DateTime? @map("fecha_hora_salida") @db.Timestamptz(3)
+  diasHabilesPermanencia Decimal?  @map("dias_habiles_permanencia") @db.Decimal
+  creadoEn               DateTime  @default(now()) @map("creado_en") @db.Timestamptz(3)
+  actualizadoEn          DateTime  @updatedAt @map("actualizado_en") @db.Timestamptz(3)
+
+  expediente ExpedienteTrazabilidad @relation(fields: [expedienteId], references: [id], onDelete: Cascade)
+  retornos   RetornoFallo[]
+  alertas    AlertaOperativa[]
+
+  @@unique([expedienteId, etapaOficial, fechaHoraIngreso])
+  @@index([fechaHoraIngreso])
+  @@index([fechaHoraSalida])
+  @@map("hito_etapa")
+}
+
+model RetornoFallo {
+  id                  String   @id @default(uuid(7)) @db.Uuid
+  hitoEtapaId         String   @map("hito_etapa_id") @db.Uuid
+  codigoRetorno       String   @unique @map("codigo_retorno")
+  etapaOrigenRechazo  String   @map("etapa_origen_rechazo")
+  motivoRechazo       String   @map("motivo_rechazo")
+  fechaHoraRetorno    DateTime @map("fecha_hora_retorno") @db.Timestamptz(3)
+  penalizacionCalidad Decimal  @map("penalizacion_calidad") @db.Decimal
+  creadoEn            DateTime @default(now()) @map("creado_en") @db.Timestamptz(3)
+  actualizadoEn       DateTime @updatedAt @map("actualizado_en") @db.Timestamptz(3)
+
+  hito        HitoEtapa          @relation(fields: [hitoEtapaId], references: [id], onDelete: Cascade)
+  indicadores IndicadorRetorno[]
+
+  @@unique([hitoEtapaId, fechaHoraRetorno])
+  @@map("retorno_fallo")
+}
+
+// Solo inserción.
+model IndicadorDesempeno {
+  id                 String   @id @default(uuid(7)) @db.Uuid
+  expedienteId       String   @map("expediente_id") @db.Uuid
+  codigoIndicador    String   @unique @map("codigo_indicador")
+  pesoAvanceReal     Decimal  @map("peso_avance_real") @db.Decimal
+  pesoCalidadTecnica Decimal  @map("peso_calidad_tecnica") @db.Decimal
+  puntajeEficiencia  Decimal  @map("puntaje_eficiencia") @db.Decimal
+  huellaInmutable    String   @map("huella_inmutable")
+  versionFormula     String   @map("version_formula")
+  entradas           Json
+  creadoEn           DateTime @default(now()) @map("creado_en") @db.Timestamptz(3)
+
+  expediente      ExpedienteTrazabilidad    @relation(fields: [expedienteId], references: [id], onDelete: Cascade)
+  retornos        IndicadorRetorno[]
+  reportesCalidad IndicadorReporteCalidad[]
+  reportes        ReporteIndicador[]
+
+  @@unique([expedienteId, huellaInmutable])
+  @@map("indicador_desempeno")
+}
+
+// Solo inserción.
+model IndicadorRetorno {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  indicadorId String   @map("indicador_id") @db.Uuid
+  retornoId   String   @map("retorno_id") @db.Uuid
+  creadoEn    DateTime @default(now()) @map("creado_en") @db.Timestamptz(3)
+
+  indicador IndicadorDesempeno @relation(fields: [indicadorId], references: [id], onDelete: Cascade)
+  retorno   RetornoFallo       @relation(fields: [retornoId], references: [id], onDelete: NoAction)
+
+  @@unique([indicadorId, retornoId])
+  @@index([retornoId])
+  @@map("indicador_retorno")
+}
+
+// Solo inserción.
+model IndicadorReporteCalidad {
+  id               String   @id @default(uuid(7)) @db.Uuid
+  indicadorId      String   @map("indicador_id") @db.Uuid
+  reporteCalidadId String   @map("reporte_calidad_id") @db.Uuid
+  creadoEn         DateTime @default(now()) @map("creado_en") @db.Timestamptz(3)
+
+  indicador      IndicadorDesempeno @relation(fields: [indicadorId], references: [id], onDelete: Cascade)
+  reporteCalidad ReporteCalidad     @relation(fields: [reporteCalidadId], references: [id], onDelete: NoAction)
+
+  @@unique([indicadorId, reporteCalidadId])
+  @@index([reporteCalidadId])
+  @@map("indicador_reporte_calidad")
+}
+
+// --- Alertas y Gobierno PMO ---
+
+model AlertaOperativa {
+  id                    String    @id @default(uuid(7)) @db.Uuid
+  hitoEtapaId           String?   @map("hito_etapa_id") @db.Uuid
+  desarrolladorId       String?   @map("desarrollador_id") @db.Uuid
+  gestionadaPorId       String?   @map("gestionada_por_id") @db.Uuid
+  gestionadaEn          DateTime? @map("gestionada_en") @db.Timestamptz(3)
+  codigoAlerta          String    @unique @map("codigo_alerta")
+  motivo                String
+  mensajeEjecutivoClaro String    @map("mensaje_ejecutivo_claro")
+  estado                String
+  emitidaEn             DateTime  @map("emitida_en") @db.Timestamptz(3)
+  claveAntispam         String    @map("clave_antispam")
+  creadoEn              DateTime  @default(now()) @map("creado_en") @db.Timestamptz(3)
+  actualizadoEn         DateTime  @updatedAt @map("actualizado_en") @db.Timestamptz(3)
+
+  hito          HitoEtapa?             @relation(fields: [hitoEtapaId], references: [id], onDelete: SetNull)
+  desarrollador Desarrollador?         @relation(fields: [desarrolladorId], references: [id], onDelete: NoAction)
+  gestionadaPor UsuarioGestion?        @relation(fields: [gestionadaPorId], references: [id], onDelete: NoAction)
+  despachos     DespachoNotificacion[]
+
+  @@index([hitoEtapaId])
+  @@index([desarrolladorId])
+  @@index([gestionadaPorId])
+  @@index([claveAntispam, emitidaEn(sort: Desc)])
+  @@map("alerta_operativa")
+}
+
+// Solo inserción.
+model DespachoNotificacion {
+  id                        String   @id @default(uuid(7)) @db.Uuid
+  alertaId                  String   @map("alerta_id") @db.Uuid
+  codigoDespacho            String   @unique @map("codigo_despacho")
+  canal                     String
+  destinatarioInstitucional String   @map("destinatario_institucional")
+  cifradoTlsMinimo12        Boolean  @map("cifrado_tls_minimo12")
+  resultadoEntrega          String   @map("resultado_entrega")
+  registradoEn              DateTime @map("registrado_en") @db.Timestamptz(3)
+  creadoEn                  DateTime @default(now()) @map("creado_en") @db.Timestamptz(3)
+
+  alerta AlertaOperativa @relation(fields: [alertaId], references: [id], onDelete: Cascade)
+
+  @@index([alertaId])
+  @@map("despacho_notificacion")
+}
+
+model UsuarioGestion {
+  id                       String   @id @default(uuid(7)) @db.Uuid
+  usuarioInstitucional     String   @unique @map("usuario_institucional")
+  rolAutorizado            String   @map("rol_autorizado")
+  filtrosCombinadosActivos String?  @map("filtros_combinados_activos")
+  creadoEn                 DateTime @default(now()) @map("creado_en") @db.Timestamptz(3)
+  actualizadoEn            DateTime @updatedAt @map("actualizado_en") @db.Timestamptz(3)
+
+  alertas  AlertaOperativa[]
+  reportes ReporteTrimestral[]
+
+  @@map("usuario_gestion")
+}
+
+model ReporteTrimestral {
+  id                       String   @id @default(uuid(7)) @db.Uuid
+  usuarioGestionId         String   @map("usuario_gestion_id") @db.Uuid
+  codigoInforme            String   @unique @map("codigo_informe")
+  periodoTrimestre         String   @map("periodo_trimestre")
+  totalProyectosPoa        Int      @map("total_proyectos_poa")
+  totalRequerimientosReq   Int      @map("total_requerimientos_req")
+  totalIniciativasIniTi    Int      @map("total_iniciativas_ini_ti")
+  totalIncidentesGlpi      Int      @map("total_incidentes_glpi")
+  porcentajeCumplimiento   Decimal  @map("porcentaje_cumplimiento") @db.Decimal
+  certificacionesATiempo   Int      @map("certificaciones_a_tiempo")
+  certificacionesAtrasadas Int      @map("certificaciones_atrasadas")
+  creadoEn                 DateTime @default(now()) @map("creado_en") @db.Timestamptz(3)
+  actualizadoEn            DateTime @updatedAt @map("actualizado_en") @db.Timestamptz(3)
+
+  usuario     UsuarioGestion     @relation(fields: [usuarioGestionId], references: [id], onDelete: NoAction)
+  indicadores ReporteIndicador[]
+
+  @@index([usuarioGestionId])
+  @@map("reporte_trimestral")
+}
+
+model ReporteIndicador {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  reporteId   String   @map("reporte_id") @db.Uuid
+  indicadorId String   @map("indicador_id") @db.Uuid
+  creadoEn    DateTime @default(now()) @map("creado_en") @db.Timestamptz(3)
+
+  reporte   ReporteTrimestral  @relation(fields: [reporteId], references: [id], onDelete: Cascade)
+  indicador IndicadorDesempeno @relation(fields: [indicadorId], references: [id], onDelete: NoAction)
+
+  @@unique([reporteId, indicadorId])
+  @@index([indicadorId])
+  @@map("reporte_indicador")
+}

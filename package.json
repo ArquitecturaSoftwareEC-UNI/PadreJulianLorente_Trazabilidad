@@ -10,11 +10,15 @@
     "node": "22.x"
   },
   "scripts": {
+    "predev": "npm run generar --workspace backend",
     "dev": "node .github/controles/dev.mjs",
     "estilo": "eslint . && prettier --check .",
     "tipos": "npm run tipos --workspaces --if-present",
     "pruebas": "npm run pruebas --workspace backend && node --test \".github/controles/*.test.mjs\"",
+    "pruebas:integracion": "npm run pruebas:integracion --workspace backend",
     "arquitectura": "npm run arquitectura --workspace backend",
+    "bd:preparar": "npm run bd:preparar --workspace backend",
+    "bd:sembrar": "npm run bd:sembrar --workspace backend --",
     "fronteras": "node .github/controles/fronteras.mjs",
     "compilar": "npm run compilar --workspaces --if-present",
     "verificar": "node .github/controles/verificar.mjs",

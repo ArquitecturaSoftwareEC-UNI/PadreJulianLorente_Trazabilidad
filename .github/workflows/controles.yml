@@ -137,3 +137,31 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: cp .env.example .env
       - run: npm run entorno:probar
+
+  base-de-datos:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    # La misma imagen que docker-compose.yml, con las credenciales ficticias de .env.example.
+    services:
+      base-datos:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: trazabilidad
+          POSTGRES_PASSWORD: clave-ficticia-local
+          POSTGRES_DB: trazabilidad
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U trazabilidad -d trazabilidad" --health-interval 5s
+          --health-timeout 5s --health-retries 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: cp .env.example .env
+      - run: npm run pruebas:integracion

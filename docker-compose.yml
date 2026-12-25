@@ -8,7 +8,7 @@ x-backend: &backend
     PUERTO_API: ${PUERTO_API}
     PUERTO_WORKER: ${PUERTO_WORKER}
     # Dentro de Compose las direcciones apuntan a los contenedores.
-    URL_BASE_DATOS: postgresql://trazabilidad:${CLAVE_BASE_DATOS}@base-datos:5432/trazabilidad
+    URL_BASE_DATOS: postgresql://trazabilidad_aplicacion:${CLAVE_BASE_DATOS_APLICACION}@base-datos:5432/trazabilidad
     URL_COLAS: redis://colas:6379
     INTERVALO_SINCRONIZACION_MINUTOS: ${INTERVALO_SINCRONIZACION_MINUTOS}
     LIMITE_ESPERA_EXTERNA_MS: ${LIMITE_ESPERA_EXTERNA_MS}

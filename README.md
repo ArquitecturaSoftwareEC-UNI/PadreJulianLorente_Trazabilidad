@@ -11,6 +11,9 @@ Necesita Git, Node.js 22 LTS y Docker con Compose.
 
 ```text
 cp .env.example .env
+docker compose up -d --wait base-datos
+npm ci
+npm run bd:preparar
 docker compose up --build --wait
 ```
 
@@ -23,6 +26,27 @@ docker compose up --build --wait
 Se apaga con `docker compose down`. Para usar un Docker en otra máquina por SSH, o desarrollar sin contenedores para el
 código, vea la [guía completa](specs/001-monorepo-calidad/quickstart.md).
 
+## Base de datos
+
+La aplicación se conecta con un usuario sin privilegios (`URL_BASE_DATOS`); las migraciones usan el propietario
+(`URL_BASE_DATOS_MIGRACION`).
+
+**Si ya tenía un `.env`**, añada desde `.env.example` `URL_BASE_DATOS_MIGRACION` y `CLAVE_BASE_DATOS_APLICACION`, y
+cambie el usuario y la clave de `URL_BASE_DATOS`.
+
+```text
+docker compose up -d --wait base-datos
+npm run bd:preparar     # migraciones y usuario de la aplicación; repetible
+npm run bd:sembrar      # datos ficticios; repetible
+```
+
+| Comando | Qué hace |
+|---|---|
+| `npm run bd:sembrar -- --volumen 5000` | Añade 5.000 expedientes ficticios para medir tiempos |
+| `npm run pruebas:integracion` | Prueba el esquema y la persistencia contra PostgreSQL, en una base propia que borra al terminar |
+
+La semilla solo se carga con `ENTORNO` en `local` o `pruebas`.
+
 ## Comandos
 
 | Comando | Qué hace |
@@ -32,17 +56,17 @@ código, vea la [guía completa](specs/001-monorepo-calidad/quickstart.md).
 | `npm run verificar` | Los 6 controles que no requieren contenedores; ejecútelo antes de cada PR |
 | `npm run entorno:probar` | Levanta los cinco servicios y los comprueba (requiere Docker y `npx playwright install chromium`) |
 
-Cada PR hacia `main` pasa 8 controles: `estilo`, `tipos`, `pruebas`, `arquitectura`, `fronteras`, `compilacion`,
-`secretos` y `entorno-local`.
+Cada PR hacia `main` pasa 9 controles: `estilo`, `tipos`, `pruebas`, `arquitectura`, `fronteras`, `compilacion`,
+`secretos`, `entorno-local` y `base-de-datos`.
 
 ## Proteger `main` (una sola vez, con permisos de administración)
 
 Sin este paso, un control en rojo no impide integrar.
 
-1. Abra un primer PR hacia `main` para que GitHub conozca los 8 controles.
+1. Abra un primer PR hacia `main` para que GitHub conozca los 9 controles.
 2. En GitHub: **Settings → Rules → Rulesets → New branch ruleset**, con destino `main` y estado **Active**.
 3. Active **Require a pull request before merging** con 1 aprobación.
-4. Active **Require status checks to pass**, marque **Require branches to be up to date** y agregue los 8 controles.
+4. Active **Require status checks to pass**, marque **Require branches to be up to date** y agregue los 9 controles.
 5. Active **Block force pushes** y **Restrict deletions**.
 
 En un repositorio privado, GitHub solo aplica estas reglas con un plan de pago.
