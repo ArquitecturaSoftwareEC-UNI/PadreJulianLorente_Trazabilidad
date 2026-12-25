@@ -177,6 +177,7 @@ Si dos fuentes se contradicen, detente y consulta al Líder. No elijas por tu cu
 ### 7.2 Stack y estructura
 - Backend `NestJS 11` con dos arranques (API y worker ETL), `TypeScript 5.7`, `Node.js 22 LTS`, `PostgreSQL 16`, `Prisma 6`, `Valkey 8.0`, `BullMQ 5`. Frontend `React 19` / `Next.js 15`.
 - El árbol de carpetas es el de `docs/vista-desarrollo-componentes.md` §6.1 (`backend/`, `frontend/`), en la raíz de este repositorio.
+- La web se compila como **sitio estático** (`output: 'export'`, servido por Nginx): no hay componentes de servidor con datos en vivo, acciones de servidor ni rutas de API en Next.js. Los datos se piden a la API desde el navegador, así que las reglas `server-*` de la skill de React no aplican.
 
 ### 7.3 Specs y lotes
 **Fase A — Base global (Carlos, Líder):** `001-monorepo-calidad`, `002-dominio-esquema-bd`, `003-contratos-puertos`, `004-acceso-privacidad` (`CU-03`, `RF-030`), `005-ui-base`. Se cierra con la etiqueta `base-v1`; antes no empieza ningún lote.
@@ -209,12 +210,16 @@ Si dos fuentes se contradicen, detente y consulta al Líder. No elijas por tu cu
 - **Cada lote** también es dueño de sus carpetas `specs/NNN-*` y de sus propias pruebas.
 - **Zona congelada (solo el Líder, con PR `base/*`):** esquema y migraciones, contratos OpenAPI y eventos, `UsuarioGestion`, `backend/src/utilitarios/{persistencia,seguridad}/`, `backend/src/plataformas/`, módulo raíz, dependencias y lockfile, UI base, CI, constitución, `AGENTS.md` y `CLAUDE.md`.
 - Si tu spec necesita un cambio en la zona congelada o en otro lote, pídelo a su dueño. No lo edites.
+- Las pruebas repiten la ruta del código: `backend/test/unit/dominios/…`, `backend/test/unit/utilitarios/…` y `frontend/e2e/<área>/`. Así el dueño de una carpeta también lo es de sus pruebas.
+- Todo archivo de `UsuarioGestion` empieza por `usuario-gestion`, porque es zona congelada dentro de una carpeta del Lote 3.
+- Cada área web pone sus textos en su `textos.ts`; no se editan `frontend/src/app/` ni `frontend/src/textos/catalogo.ts`.
+- El control `fronteras` aplica `.github/controles/mapa-fronteras.json`: si cambian estas fronteras, se cambian allí y aquí en el mismo PR.
 
 ### 7.5 Flujo de cada spec
 1. Parte de `main` actualizado y crea la rama con el nombre del spec, por ejemplo `020-jerarquia-linea-base`.
 2. **Sesión de diseño:** `/speckit-specify` → `/speckit-clarify` → `/speckit-plan` → `/speckit-tasks` → `/speckit-analyze`. Commit al aprobarse.
 3. `/clear`.
-4. **Sesión de código:** `/speckit-implement` → pruebas → `/speckit-converge` → PR.
+4. **Sesión de código:** `/speckit-implement` → pruebas → `/speckit-converge` → `npm run verificar` en verde → PR.
 5. `/clear` antes del siguiente spec.
 
 **Numeración reservada:** en `/speckit-specify` indica siempre la carpeta, por ejemplo `SPECIFY_FEATURE_DIRECTORY=specs/020-jerarquia-linea-base`. La numeración automática repetiría números entre ramas. No ejecutes `specify init`: Spec Kit ya viene en el repositorio.

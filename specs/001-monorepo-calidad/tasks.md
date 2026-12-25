@@ -134,8 +134,8 @@
 
 ## Phase 8: Polish
 
-- [ ] T044 [P] Crear `README.md` en la raíz con el inicio rápido y un enlace a `AGENTS.md` y a la constitución
-- [ ] T045 [P] Actualizar `AGENTS.md` §7: sitio web estático (R-04), convención de pruebas y de `usuario-gestion`, y `npm run verificar` antes de cada PR
+- [X] T044 [P] Crear `README.md` en la raíz con el inicio rápido y un enlace a `AGENTS.md` y a la constitución
+- [X] T045 [P] Actualizar `AGENTS.md` §7: sitio web estático (R-04), convención de pruebas y de `usuario-gestion`, y `npm run verificar` antes de cada PR
 - [ ] T046 Ejecutar `quickstart.md` completo en una copia limpia, contar los comandos y guardar los resultados en ese archivo (SC-001, SC-007)
 - [ ] T047 Comprobar que `docs/` y `prototipo/` no cambiaron y que no hay secretos ni datos personales en los archivos nuevos (SC-006)
 - [ ] T048 Con autorización del Líder para subir la rama: abrir el PR, confirmar los 8 controles de `.github/workflows/controles.yml` en verde en menos de 10 minutos y dejar indicados los pasos para proteger `main` (SC-005)
