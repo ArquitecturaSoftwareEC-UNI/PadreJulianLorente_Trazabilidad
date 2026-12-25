@@ -13,7 +13,8 @@ COPY backend/ backend/
 RUN npm run compilar --workspace backend
 
 FROM base AS dependencias
-RUN npm ci --workspace backend --omit=dev --no-audit --no-fund && mkdir -p backend/node_modules
+# Sin «optional»: npm conservaría la CLI de Prisma y TypeScript, pares opcionales del cliente.
+RUN npm ci --workspace backend --omit=dev --omit=optional --no-audit --no-fund && mkdir -p backend/node_modules
 
 FROM node:22-alpine AS ejecucion
 RUN apk add --no-cache openssl

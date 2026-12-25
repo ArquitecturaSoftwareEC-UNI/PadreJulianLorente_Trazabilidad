@@ -82,9 +82,9 @@ Rutas desde la raíz del repositorio. `[P]` = puede hacerse en paralelo. Cada fa
 
 ## Phase 8: Polish
 
-- [ ] T043 [P] Trabajo `base-de-datos` (PostgreSQL 16 de servicio, `pruebas:integracion`) en `.github/workflows/controles.yml`
-- [ ] T044 [P] Guía local en `README.md`: actualizar el `.env`, `bd:preparar`, `bd:sembrar` y `pruebas:integracion`
-- [ ] T045 Seguir `specs/002-dominio-esquema-bd/quickstart.md` completo, incluido `npm run entorno:probar` (con Docker en la máquina remota) y SC-005
+- [X] T043 [P] Trabajo `base-de-datos` (PostgreSQL 16 de servicio, `pruebas:integracion`) en `.github/workflows/controles.yml`
+- [X] T044 [P] Guía local en `README.md`: actualizar el `.env`, `bd:preparar`, `bd:sembrar` y `pruebas:integracion`
+- [X] T045 Seguir `specs/002-dominio-esquema-bd/quickstart.md` completo, incluido `npm run entorno:probar` (con Docker en la máquina remota) y SC-005
 - [ ] T046 Ejecutar `npm run verificar`, `npm run pruebas:integracion` y `/speckit-converge`
 
 ## Dependencies
