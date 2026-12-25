@@ -16,8 +16,8 @@ Rutas desde la raíz del repositorio. `[P]` = puede hacerse en paralelo. Cada fa
 
 ## Phase 2: Foundational
 
-- [ ] T005 [P] Prueba y clase `ErrorOperacionNoImplementada` en `backend/test/unit/utilitarios/validaciones/operacion-no-implementada.spec.ts` y `backend/src/utilitarios/validaciones/operacion-no-implementada.ts`
-- [ ] T006 [P] Tipo `Archivo` en `backend/src/utilitarios/reportes/archivo.ts`
+- [X] T005 [P] Prueba y clase `ErrorOperacionNoImplementada` en `backend/test/unit/utilitarios/validaciones/operacion-no-implementada.spec.ts` y `backend/src/utilitarios/validaciones/operacion-no-implementada.ts`
+- [X] T006 [P] Tipo `Archivo` en `backend/src/utilitarios/reportes/archivo.ts`
 
 ## Phase 3: User Story 1 - Vocabulario de dominio único (P1) — MVP
 
