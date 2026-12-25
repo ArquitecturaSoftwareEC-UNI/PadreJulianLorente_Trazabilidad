@@ -12,12 +12,12 @@
 
 **Purpose**: repositorio instalable con versiones fijas
 
-- [ ] T001 Crear `package.json` raíz con workspaces `backend` y `frontend`, `engines.node` en `22.x` y los comandos de `contracts/controles.md` y `quickstart.md`; crear `.nvmrc` con `22` y `.npmrc` con `engine-strict=true` y `save-exact=true` (FR-008)
-- [ ] T002 [P] Crear `.gitattributes` con `eol=lf` solo para `backend/`, `frontend/`, `.github/` y los archivos nuevos de la raíz (FR-009)
-- [ ] T003 [P] Crear `backend/package.json`, `backend/tsconfig.json` (estricto), `backend/tsconfig.build.json`, `backend/nest-cli.json` y `backend/jest.config.cjs` con las dependencias de `plan.md` y dos proyectos de Jest separados, `unit` y `architecture`, según el reparto de `contracts/controles.md`
-- [ ] T004 [P] Crear `frontend/package.json`, `frontend/tsconfig.json` y `frontend/next.config.ts` con `output: 'export'` (R-04)
-- [ ] T005 Instalar con Node 22 y generar el único `package-lock.json` en la raíz; comprobar que `npm ci` funciona y que otra versión de Node se rechaza (FR-008)
-- [ ] T006 Crear `eslint.config.mjs`, `.prettierrc.json` y `.prettierignore`, sin revisar `docs/`, `prototipo/`, `.claude/`, `.agents/`, `.specify/` ni `specs/`
+- [X] T001 Crear `package.json` raíz con workspaces `backend` y `frontend`, `engines.node` en `22.x` y los comandos de `contracts/controles.md` y `quickstart.md`; crear `.nvmrc` con `22` y `.npmrc` con `engine-strict=true` y `save-exact=true` (FR-008)
+- [X] T002 [P] Crear `.gitattributes` con `eol=lf` solo para `backend/`, `frontend/`, `.github/` y los archivos nuevos de la raíz (FR-009)
+- [X] T003 [P] Crear `backend/package.json`, `backend/tsconfig.json` (estricto), `backend/tsconfig.build.json`, `backend/nest-cli.json` y `backend/jest.config.cjs` con las dependencias de `plan.md` y dos proyectos de Jest separados, `unit` y `architecture`, según el reparto de `contracts/controles.md`
+- [X] T004 [P] Crear `frontend/package.json`, `frontend/tsconfig.json` y `frontend/next.config.ts` con `output: 'export'` (R-04)
+- [X] T005 Instalar con Node 22 y generar el único `package-lock.json` en la raíz; comprobar que `npm ci` funciona y que otra versión de Node se rechaza (FR-008)
+- [X] T006 Crear `eslint.config.mjs`, `.prettierrc.json` y `.prettierignore`, sin revisar `docs/`, `prototipo/`, `.claude/`, `.agents/`, `.specify/` ni `specs/`
 
 ---
 
