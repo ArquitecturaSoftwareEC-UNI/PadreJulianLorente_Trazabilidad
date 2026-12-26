@@ -17,6 +17,24 @@ const VALIDAS: Record<string, string> = {
 
 const con = (cambios: Record<string, string | undefined>) => ({ ...VALIDAS, ...cambios });
 
+// specs/003-contratos-puertos, contracts/puertos-salida.md «Configuración nueva».
+const DIRECCIONES = ['URL_REDMINE', 'URL_GLPI', 'URL_GITLAB', 'URL_SONARQUBE'];
+const CLAVES = ['CLAVE_REDMINE', 'CLAVE_GLPI', 'CLAVE_APLICACION_GLPI', 'CLAVE_GITLAB', 'CLAVE_SONARQUBE'];
+const DE_ALERTAS = [
+  'URL_CANAL_MENSAJERIA',
+  'CLAVE_CANAL_MENSAJERIA',
+  'URL_CORREO',
+  'REMITENTE_CORREO',
+  'DESTINATARIOS_ALERTAS',
+];
+const REALES: Record<string, string> = {
+  FUENTES: 'reales',
+  ...Object.fromEntries(DIRECCIONES.map((nombre) => [nombre, 'https://herramienta.example/api'])),
+  ...Object.fromEntries(CLAVES.map((nombre) => [nombre, 'clave-ficticia'])),
+};
+const enProduccion = (cambios: Record<string, string | undefined> = {}) =>
+  con({ ENTORNO: 'produccion', ...REALES, ...cambios });
+
 /** Variables que se rechazan; lista vacía si la configuración es válida. */
 function rechazadas(variables: Record<string, string | undefined>): string[] {
   try {
@@ -39,6 +57,7 @@ describe('configuración de entorno', () => {
       INTERVALO_SINCRONIZACION_MINUTOS: 5,
       LIMITE_ESPERA_EXTERNA_MS: 10000,
       REINTENTOS_EXTERNOS: 3,
+      FUENTES: 'simuladas',
       proceso: 'worker',
     });
   });
@@ -55,8 +74,12 @@ describe('configuración de entorno', () => {
     expect(rechazadas(con({ [variable]: '' }))).toEqual([variable]);
   });
 
-  it.each(['local', 'pruebas', 'produccion'])('ENTORNO admite %s', (valor) => {
+  it.each(['local', 'pruebas'])('ENTORNO admite %s', (valor) => {
     expect(rechazadas(con({ ENTORNO: valor }))).toEqual([]);
+  });
+
+  it('ENTORNO admite produccion con las fuentes reales', () => {
+    expect(rechazadas(enProduccion())).toEqual([]);
   });
 
   it('ENTORNO rechaza otro valor', () => {
@@ -99,17 +122,64 @@ describe('configuración de entorno', () => {
     });
 
     it('en producción admite 5', () => {
-      expect(rechazadas(con({ ENTORNO: 'produccion', [variable]: '5' }))).toEqual([]);
+      expect(rechazadas(enProduccion({ [variable]: '5' }))).toEqual([]);
     });
 
     it('en producción rechaza 1', () => {
-      expect(rechazadas(con({ ENTORNO: 'produccion', [variable]: '1' }))).toEqual([variable]);
+      expect(rechazadas(enProduccion({ [variable]: '1' }))).toEqual([variable]);
     });
 
     it('la regla de producción se informa junto con los demás errores', () => {
-      expect(
-        rechazadas(con({ ENTORNO: 'produccion', [variable]: '1', REINTENTOS_EXTERNOS: '4' })).sort(),
-      ).toEqual([variable, 'REINTENTOS_EXTERNOS']);
+      expect(rechazadas(enProduccion({ [variable]: '1', REINTENTOS_EXTERNOS: '4' })).sort()).toEqual([
+        variable,
+        'REINTENTOS_EXTERNOS',
+      ]);
+    });
+  });
+
+  describe('fuentes externas (specs/003)', () => {
+    it.each([undefined, ''])('FUENTES sin valor (%j) es «simuladas»', (valor) => {
+      expect(cargarConfiguracion(con({ FUENTES: valor }), 'worker').FUENTES).toBe('simuladas');
+    });
+
+    it('FUENTES rechaza otro valor', () => {
+      expect(rechazadas(con({ FUENTES: 'ambas' }))).toEqual(['FUENTES']);
+    });
+
+    it.each([undefined, 'simuladas'])('en producción rechaza FUENTES = %j', (valor) => {
+      expect(rechazadas(enProduccion({ FUENTES: valor }))).toEqual(['FUENTES']);
+    });
+
+    it('con «reales» nombra a la vez todo lo que falta', () => {
+      expect(rechazadas(con({ FUENTES: 'reales' })).sort()).toEqual([...DIRECCIONES, ...CLAVES].sort());
+    });
+
+    it.each([...DIRECCIONES, ...CLAVES])('con «reales», %s vacía se rechaza', (variable) => {
+      expect(rechazadas(con({ ...REALES, [variable]: '' }))).toEqual([variable]);
+    });
+
+    it.each(DIRECCIONES)('%s exige https, también con las fuentes simuladas', (variable) => {
+      expect(rechazadas(con({ [variable]: 'http://herramienta.example' }))).toEqual([variable]);
+      expect(rechazadas(con({ [variable]: 'herramienta.example' }))).toEqual([variable]);
+    });
+
+    it('lo opcional vacío se entrega ausente', () => {
+      const vacias = Object.fromEntries(
+        [...DIRECCIONES, ...CLAVES, ...DE_ALERTAS, 'SIMULADOR_ESCENARIOS'].map((nombre) => [nombre, '']),
+      );
+      const configuracion = cargarConfiguracion(con(vacias), 'api');
+      for (const nombre of Object.keys(vacias)) {
+        expect(configuracion[nombre as keyof typeof configuracion]).toBeUndefined();
+      }
+    });
+
+    it('conserva lo opcional que sí llega', () => {
+      const configuracion = cargarConfiguracion(
+        con({ SIMULADOR_ESCENARIOS: 'GitLab=vacio', DESTINATARIOS_ALERTAS: 'jefatura@entidad.example' }),
+        'worker',
+      );
+      expect(configuracion.SIMULADOR_ESCENARIOS).toBe('GitLab=vacio');
+      expect(configuracion.DESTINATARIOS_ALERTAS).toBe('jefatura@entidad.example');
     });
   });
 

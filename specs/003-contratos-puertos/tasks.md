@@ -15,10 +15,10 @@ Rutas desde la raíz del repositorio. `[P]` = puede hacerse en paralelo. Cada fa
 
 ## Phase 2: Foundational
 
-- [ ] T004 Actualizar primero `backend/test/unit/plataformas/proveedores-externos/{configuracion,ejemplo-entorno}.spec.ts` y después `backend/src/plataformas/proveedores-externos/configuracion.ts`, `.env.example` y `docker-compose.yml` con las variables de `contracts/puertos-salida.md` «Configuración nueva»
-- [ ] T005 Prueba en `backend/test/unit/plataformas/proveedores-externos/modulo.spec.ts` y proveedor global de la configuración validada y del nombre del proceso en `proveedores-externos.modulo.ts`, `backend/src/modulo-raiz.ts`, `iniciar.ts`, `main-api.ts` y `main-worker.ts`, sin cambiar `GET /estado`
-- [ ] T006 Prueba y fábrica de conexiones a Valkey (una por uso, perezosas, cerradas al apagar) en `backend/test/unit/plataformas/valkey-redis/conexion.spec.ts` y `backend/src/plataformas/valkey-redis/`
-- [ ] T007 Agregar a `congelado` de `.github/controles/mapa-fronteras.json` las rutas de `contracts/puertos-salida.md` «Fronteras», con casos nuevos en `.github/controles/fronteras.test.mjs`, y actualizar `AGENTS.md` §7.4
+- [X] T004 Actualizar primero `backend/test/unit/plataformas/proveedores-externos/{configuracion,ejemplo-entorno}.spec.ts` y después `backend/src/plataformas/proveedores-externos/configuracion.ts`, `.env.example` y `docker-compose.yml` con las variables de `contracts/puertos-salida.md` «Configuración nueva»
+- [X] T005 Prueba en `backend/test/unit/plataformas/proveedores-externos/modulo.spec.ts` y proveedor global de la configuración validada y del nombre del proceso en `proveedores-externos.modulo.ts`, `backend/src/modulo-raiz.ts`, `iniciar.ts`, `main-api.ts` y `main-worker.ts`, sin cambiar `GET /estado`
+- [X] T006 Prueba y fábrica de conexiones a Valkey (una por uso, perezosas, cerradas al apagar) en `backend/test/unit/plataformas/valkey-redis/conexion.spec.ts` y `backend/src/plataformas/valkey-redis/`
+- [X] T007 Agregar a `congelado` de `.github/controles/mapa-fronteras.json` las rutas de `contracts/puertos-salida.md` «Fronteras», con casos nuevos en `.github/controles/fronteras.test.mjs`, y actualizar `AGENTS.md` §7.4
 
 **Checkpoint**: configuración, conexiones y fronteras listas.
 
