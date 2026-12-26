@@ -5,6 +5,8 @@ import { pedirApi } from '../contratos/api';
 const MINUTO_MS = 60_000;
 /** Con el reloj del equipo adelantado, «venceEn» ya pasó: no se vuelve a preguntar sin pausa. */
 const ESPERA_MINIMA_MS = 5_000;
+/** Por aquí se entera del cierre el resto de pestañas del mismo navegador. */
+const CANAL_DE_CIERRE = 'sesion-cerrada';
 const ACTIVIDAD = ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart'] as const;
 
 /** «null» si no hay sesión o no se puede comprobar: ante la duda no se muestran datos. */
@@ -21,7 +23,27 @@ export async function consultarSesion(): Promise<Sesion | null> {
 export async function cerrarSesion(): Promise<CierreSesion> {
   const respuesta = await pedirApi('/api/sesion/cierre', { method: 'POST' });
   if (!respuesta.ok) throw new Error('La sesión no se cerró');
+  const canal = new BroadcastChannel(CANAL_DE_CIERRE);
+  canal.postMessage(null);
+  canal.close();
   return (await respuesta.json()) as CierreSesion;
+}
+
+/**
+ * Para que una pestaña que sigue abierta no conserve datos: avisa si la sesión se cerró en otra y la comprueba al
+ * volver a verla (el equipo pudo suspenderse, o cerrarse sin aviso). Devuelve cómo dejar de vigilar.
+ */
+export function vigilarOtrasPestanas(alCerrar: () => void, comprobar: () => void): () => void {
+  const canal = new BroadcastChannel(CANAL_DE_CIERRE);
+  canal.onmessage = alCerrar;
+  const alVerse = () => {
+    if (document.visibilityState === 'visible') comprobar();
+  };
+  document.addEventListener('visibilitychange', alVerse);
+  return () => {
+    canal.close();
+    document.removeEventListener('visibilitychange', alVerse);
+  };
 }
 
 /** Comprueba la sesión a la hora en que vence. Devuelve cómo dejar de esperar. */

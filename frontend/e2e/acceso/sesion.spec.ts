@@ -146,3 +146,19 @@ test('avisa la actividad como máximo una vez por minuto, incluida la última', 
   await page.clock.runFor(5 * 60_000);
   expect(avisos()).toBe(2);
 });
+
+test('al cerrar en una pestaña, las demás retiran los datos', async ({ context, page }) => {
+  await entrar(page);
+  const otra = await context.newPage();
+  await entrar(otra);
+  await botonCerrar(page).click();
+  await sinSesion(otra);
+});
+
+test('al volver a ver la pestaña comprueba la sesión', async ({ page }) => {
+  const api = await entrar(page);
+  api.consulta = { estado: 401, cuerpo: { codigo: 'sesion-requerida' } };
+  // La pestaña de las pruebas siempre está visible: basta con el aviso del navegador.
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await sinSesion(page);
+});

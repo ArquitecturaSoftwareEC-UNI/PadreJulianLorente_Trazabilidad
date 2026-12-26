@@ -74,7 +74,7 @@ Cada lote avanza con sustitutos, definidos en [`specs/003-contratos-puertos/cont
 
 | Necesita | Use |
 |---|---|
-| La API para la web | `npm run api:ejemplo`: las 10 operaciones con datos ficticios, sin base ni sesión, en `PUERTO_API`. Ponga `NEXT_PUBLIC_URL_API=http://localhost:3000`. `?variante=<nombre>` elige otro caso (`sinSincronizacion`, `sesion-requerida`…); los nombres están en `backend/openapi/openapi.json` (`x-variantes`) |
+| La API para la web | `npm run api:ejemplo`: las 13 operaciones (incluidas las 3 de sesión) con datos ficticios, sin base ni ingreso, en `PUERTO_API`. Ponga `NEXT_PUBLIC_URL_API=http://localhost:3000`. `?variante=<nombre>` elige otro caso (`sinSincronizacion`, `sesion-requerida`…); los nombres están en `backend/openapi/openapi.json` (`x-variantes`) |
 | Redmine, GLPI, GitLab y SonarQube | `FUENTES=simuladas` (defecto). `SIMULADOR_ESCENARIOS=GitLab=esperaAgotada;GLPI=datosPersonales` provoca casos: `normal`, `vacio`, `esperaAgotada`, `indisponible`, `credencialRechazada`, `respuestaInvalida`, `datosPersonales` |
 | El aviso de una consolidación | `BusEnMemoria` (`utilitarios/notificaciones/eventos/`) |
 | Canales, documentos y privacidad | `PasarelaSimulada`, `GeneradorSimulado` y `PrivacidadSimulada`, solo en pruebas. La privacidad real (`IServicioPrivacidad`) la provee `ModuloSeguridad` |

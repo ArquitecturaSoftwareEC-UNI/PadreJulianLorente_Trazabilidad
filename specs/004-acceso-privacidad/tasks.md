@@ -39,7 +39,7 @@ personales de prueba se arman al ejecutar: el repositorio no contiene ninguno.
 - [X] T015 [P] [US1] Pruebas de la pantalla de acceso en los 3 tamaños (un botón, sin campos ni selector, mensaje por cada `?acceso=`, sin códigos, sin desplazamiento horizontal) en `frontend/e2e/acceso/pantalla.spec.ts`; adaptar `frontend/e2e/inicio.spec.ts`, que hoy exige que no haya botones
 - [X] T016 [US1] Pantalla de acceso como en `screen-login` del prototipo en `frontend/src/acceso/{pantalla-acceso.tsx,acceso.css,textos.ts}`, `frontend/src/textos/catalogo.ts` y `frontend/src/app/page.tsx`; guardar capturas y compararlas con el prototipo
 - [X] T017 [US1] En `.github/controles/dev.mjs`, arrancar el proveedor simulado y completar `NEXT_PUBLIC_URL_API` cuando esté vacía (R-10)
-- [ ] T018 [US1] Pruebas en `backend/test/architecture/estructura.spec.ts` (reenvío de `/api/` sin registro de accesos ni de errores en `/api/acceso/`) y en `frontend/e2e/acceso/pantalla.spec.ts` (`/api/acceso/inicio`, pedido a la dirección de la web y sin seguirlo, responde `302`); reenvío en `frontend/nginx.conf`, `frontend/Dockerfile` y `docker-compose.yml` (R-10)
+- [X] T018 [US1] Pruebas en `backend/test/architecture/estructura.spec.ts` (reenvío de `/api/` sin registro de accesos ni de errores en `/api/acceso/`) y en `frontend/e2e/acceso/pantalla.spec.ts` (`/api/acceso/inicio`, pedido a la dirección de la web y sin seguirlo, responde `302`); reenvío en `frontend/nginx.conf`, `frontend/Dockerfile` y `docker-compose.yml` (R-10)
 
 **Checkpoint**: se puede ingresar y el rol se respeta.
 
@@ -87,7 +87,7 @@ personales de prueba se arman al ejecutar: el repositorio no contiene ninguno.
 
 - [X] T037 [P] Prueba en `…/pruebas-seguridad/sin-datos-en-registros.spec.ts`: ingreso, rechazo, cierre e intento con sesión no válida **quedan registrados**, y ni los registros ni los avisos contienen cuenta, nombre, cookie, código ni parámetros (`FR-024`)
 - [X] T038 [P] Documentar en `README.md` las variables nuevas, el proveedor simulado y el uso de la sesión; en `AGENTS.md`: §7.3, que `012` pasa además `referenciaGlpi` y textos de estado por la compuerta, descarta los enlaces alterados y programa la depuración; §7.4, que `frontend/src/acceso/` es zona congelada y que `UsuarioGestion` se implementa con sus puertos
-- [ ] T039 Ejecutar `quickstart.md`, `npm run verificar`, `npm run pruebas:integracion` y `npm run entorno:probar`
+- [X] T039 Ejecutar `quickstart.md`, `npm run verificar`, `npm run pruebas:integracion` y `npm run entorno:probar`
 - [ ] T040 Revisión cruzada de Luis sobre el PR (`AGENTS.md` §7.7)
 
 ## Dependencies
@@ -109,3 +109,9 @@ personales de prueba se arman al ejecutar: el repositorio no contiene ninguno.
 2. US2 pronto: desbloquea `012`.
 3. US3 antes de `base-v1`: sin ella las operaciones de los lotes quedarían abiertas y el dominio, bloqueado.
 4. US4 y cierre. Un commit por fase, con `npm run verificar` en verde.
+
+## Phase 8: Convergence
+
+- [X] T041 Retirar los datos de una pestaña que sigue abierta: avisar el cierre a las demás pestañas y comprobar la sesión al volver a verlas, en `frontend/src/acceso/{puerta-de-acceso.tsx,sesion.ts}`, con pruebas en `frontend/e2e/acceso/sesion.spec.ts` per US4/AC5, FR-013 (partial)
+- [X] T042 Registrar las escuchas de `sesiones:cerradas` una sola vez aunque la suscripción falle y se reintente, en `…/seguridad/sesion/canal.valkey.ts`, con su prueba per FR-012, research R-04 (partial)
+- [X] T043 Corregir en `README.md` la descripción de `npm run api:ejemplo`: 13 operaciones, incluidas las de sesión per FR-017 (partial)

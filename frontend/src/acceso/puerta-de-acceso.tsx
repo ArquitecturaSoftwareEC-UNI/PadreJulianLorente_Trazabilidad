@@ -7,7 +7,7 @@ import { alPerderSesion } from '../contratos/api';
 import { textos } from '../textos/catalogo';
 import './acceso.css';
 import { PantallaAcceso } from './pantalla-acceso';
-import { alVencer, cerrarSesion, consultarSesion, vigilarActividad } from './sesion';
+import { alVencer, cerrarSesion, consultarSesion, vigilarActividad, vigilarOtrasPestanas } from './sesion';
 
 export function PuertaDeAcceso({ children }: { children: ReactNode }) {
   const { acceso } = textos;
@@ -35,6 +35,11 @@ export function PuertaDeAcceso({ children }: { children: ReactNode }) {
   }, [comprobar]);
 
   useEffect(() => (activa ? vigilarActividad(setSesion) : undefined), [activa]);
+
+  useEffect(
+    () => (activa ? vigilarOtrasPestanas(() => setSesion(null), comprobar) : undefined),
+    [activa, comprobar],
+  );
 
   useEffect(() => (sesion ? alVencer(sesion.venceEn, comprobar) : undefined), [sesion, comprobar]);
 

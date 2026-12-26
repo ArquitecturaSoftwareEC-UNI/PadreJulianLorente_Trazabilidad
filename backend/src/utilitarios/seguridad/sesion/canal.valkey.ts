@@ -5,6 +5,8 @@ import type { ICanalDeCierres } from './canal.puerto';
 const CANAL = 'sesiones:cerradas';
 
 export class CanalDeCierresValkey implements ICanalDeCierres {
+  private escuchas = false;
+
   constructor(private readonly conexiones: ConexionesValkey) {}
 
   async publicar(referencia: string): Promise<void> {
@@ -15,6 +17,15 @@ export class CanalDeCierresValkey implements ICanalDeCierres {
 
   async suscribir(alCerrar: (referencia: string) => void, alRecuperar: () => void): Promise<void> {
     const escucha: Redis = this.conexiones.para('sesiones-escucha', { maxRetriesPerRequest: 1 });
+    if (!this.escuchas) {
+      this.escuchas = true;
+      this.atender(escucha, alCerrar, alRecuperar);
+    }
+    await escucha.subscribe(CANAL);
+  }
+
+  /** Una sola vez, aunque la suscripción falle y se reintente. */
+  private atender(escucha: Redis, alCerrar: (referencia: string) => void, alRecuperar: () => void): void {
     let perdida = false;
     escucha.on('close', () => {
       perdida = true;
@@ -26,6 +37,5 @@ export class CanalDeCierresValkey implements ICanalDeCierres {
       void escucha.subscribe(CANAL).then(alRecuperar, () => undefined);
     });
     escucha.on('message', (_, referencia) => alCerrar(referencia));
-    await escucha.subscribe(CANAL);
   }
 }
