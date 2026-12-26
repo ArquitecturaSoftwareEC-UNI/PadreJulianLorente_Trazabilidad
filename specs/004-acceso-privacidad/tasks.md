@@ -11,8 +11,8 @@ personales de prueba se arman al ejecutar: el repositorio no contiene ninguno.
 
 ## Phase 1: Setup
 
-- [ ] T001 Agregar `openid-client` 6.9.1 (versión exacta, aprobada) en `backend/package.json` y `package-lock.json`, y exigir Node `>= 22.12` en `engines` de `package.json`
-- [ ] T002 Prueba en `…/pruebas-seguridad/acceso/biblioteca.spec.ts` que cargue `openid-client`, y ajustar `backend/jest.config.cjs` para transformar `openid-client`, `oauth4webapi` y `jose` (research R-01)
+- [X] T001 Agregar `openid-client` 6.9.1 (versión exacta, aprobada) en `backend/package.json` y `package-lock.json`, y exigir Node `>= 22.12` en `engines` de `package.json`
+- [X] T002 Prueba en `…/pruebas-seguridad/acceso/biblioteca.spec.ts` que cargue `openid-client`, y ajustar `backend/jest.config.cjs` para transformar `openid-client`, `oauth4webapi` y `jose` (research R-01)
 
 ## Phase 2: Foundational
 
