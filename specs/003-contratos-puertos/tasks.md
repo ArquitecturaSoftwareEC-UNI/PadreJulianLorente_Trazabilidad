@@ -65,10 +65,10 @@ Rutas desde la raíz del repositorio. `[P]` = puede hacerse en paralelo. Cada fa
 **Goal**: `CicloConsolidadoEvento` entre procesos, por cola para alertas y por difusión para el tablero.
 **Independent Test**: con dos instancias, las dos reciben el aviso del tablero y una sola procesa el de alertas.
 
-- [ ] T030 [US3] Prueba común de las 7 garantías de `contracts/eventos.md` en `backend/test/unit/utilitarios/notificaciones/eventos/contrato-bus.ts`, ejecutada sobre memoria en `bus-memoria.spec.ts`
-- [ ] T031 [US3] `CicloConsolidadoEvento`, `IBusEventosDominio` y bus en memoria en `backend/src/utilitarios/notificaciones/eventos/`
-- [ ] T032 [US3] La misma prueba contra Valkey (dos instancias, suscriptor caído, conexión perdida y recuperada) en `backend/test/integration/utilitarios/notificaciones/bus-valkey.spec.ts`
-- [ ] T033 [US3] Bus sobre Valkey (cola `alertas`, difusión `tablero`) y `ModuloEventos` en `backend/src/utilitarios/notificaciones/eventos/`, exportado por `notificaciones.modulo.ts`; `backend/test/unit/iniciar.spec.ts` sigue verde sin Valkey
+- [X] T030 [US3] Prueba común de las 7 garantías de `contracts/eventos.md` en `backend/test/unit/utilitarios/notificaciones/eventos/contrato-bus.ts`, ejecutada sobre memoria en `bus-memoria.spec.ts`
+- [X] T031 [US3] `CicloConsolidadoEvento`, `IBusEventosDominio` y bus en memoria en `backend/src/utilitarios/notificaciones/eventos/`
+- [X] T032 [US3] La misma prueba contra Valkey (dos instancias, suscriptor caído, conexión perdida y recuperada) en `backend/test/integration/utilitarios/notificaciones/bus-valkey.spec.ts`
+- [X] T033 [US3] Bus sobre Valkey (cola `alertas`, difusión `tablero`) y `ModuloEventos` en `backend/src/utilitarios/notificaciones/eventos/`, exportado por `notificaciones.modulo.ts`; `backend/test/unit/iniciar.spec.ts` sigue verde sin Valkey
 
 **Checkpoint**: `012`, `030` y `031` pueden trabajar por separado.
 

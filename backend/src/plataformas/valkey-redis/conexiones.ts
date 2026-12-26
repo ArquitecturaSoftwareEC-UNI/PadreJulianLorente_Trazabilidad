@@ -6,8 +6,9 @@ import { CONFIGURACION } from '../proveedores-externos/proveedores-externos.modu
 const ESPERA_AL_CERRAR_MS = 1000;
 
 /**
- * Conexiones a Valkey, una por uso: la difusión y las colas no comparten la suya. Cada una conecta con su primera orden,
- * así los procesos arrancan sin colas, y todas se cierran al apagar, después de quienes las usan.
+ * Conexiones a Valkey, una por uso: la difusión y las colas no comparten la suya. Salvo que se pida otra cosa, cada una
+ * conecta con su primera orden, así los procesos arrancan sin colas, y todas se cierran al apagar, después de quienes
+ * las usan.
  */
 @Injectable()
 export class ConexionesValkey implements OnApplicationShutdown {
@@ -20,7 +21,7 @@ export class ConexionesValkey implements OnApplicationShutdown {
   para(uso: string, opciones: RedisOptions = {}): Redis {
     let conexion = this.abiertas.get(uso);
     if (!conexion) {
-      conexion = new Redis(this.configuracion.URL_COLAS, { ...opciones, lazyConnect: true });
+      conexion = new Redis(this.configuracion.URL_COLAS, { lazyConnect: true, ...opciones });
       this.avisarCaidas(conexion, uso);
       this.abiertas.set(uso, conexion);
     }
