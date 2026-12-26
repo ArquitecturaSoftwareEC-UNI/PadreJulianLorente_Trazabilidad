@@ -220,7 +220,7 @@ Si dos fuentes se contradicen, detente y consulta al Líder. No elijas por tu cu
 - El control `fronteras` aplica `.github/controles/mapa-fronteras.json`: si cambian estas fronteras, se cambian allí y aquí en el mismo PR.
 
 ### 7.5 Flujo de cada spec
-1. Parte de `main` actualizado y crea la rama con el nombre del spec, por ejemplo `020-jerarquia-linea-base`.
+1. Parte de `main` actualizado y crea la rama con el nombre del spec, por ejemplo `020-jerarquia-linea-base`. Única excepción: la dependencia del mismo lote pendiente de fusión (§7.8).
 2. **Sesión de diseño:** `/speckit-specify` → `/speckit-clarify` → `/speckit-plan` → `/speckit-tasks` → `/speckit-analyze`. Commit al aprobarse.
 3. `/clear`.
 4. **Sesión de código:** `/speckit-implement` → pruebas → `/speckit-converge` → `npm run verificar` en verde → PR.
@@ -266,8 +266,10 @@ Cuando tu rama esté terminada y los 9 controles pasen, deja el PR contra `main`
 Antes de iniciar un spec que dependa de otro, del mismo lote o de otro (§7.3; por ejemplo, `023` depende de `030`, y la integración real de `031` depende de `012`), ejecuta `git fetch origin` y comprueba el estado de la dependencia en `origin/main`, y en las ramas remotas y los PRs con `gh` si está disponible:
 
 - **Ya está en `origin/main`:** ejecuta `git merge origin/main` en tu rama y continúa.
-- **Está terminada en una rama o PR (abierto o `[LISTO]`), pero no en `origin/main`:** detente y di literalmente: *«La parte de [Nombre] ([spec NNN]) ya está subida pero falta pasarla a main; avísale al Líder»*.
+- **Está terminada en una rama o PR (abierto o `[LISTO]`), pero no en `origin/main`:** salvo la excepción de abajo, detente y di literalmente: *«La parte de [Nombre] ([spec NNN]) ya está subida pero falta pasarla a main; avísale al Líder»*.
 - **No hay rama terminada ni está en `origin/main`:** detente y di literalmente: *«Necesito que [Nombre] termine su parte ([spec NNN]), avísale al grupo»*.
+
+**Excepción, solo dentro del mismo lote:** si la dependencia es de **tu propio lote** y su PR está abierto con `[LISTO]` y los 9 controles en verde, pero aún sin fusionar, puedes abrir la rama siguiente de tu lote partiendo de esa rama terminada (`git switch -c <rama-nueva> <rama-terminada>`). Si la rama terminada cambia, tráela con `git merge`; los PRs se fusionan en el orden de la cadena. Una dependencia de **otro lote** (como `023` con `030`, o `012` con `020` a `022`) exige siempre que esté en `origin/main`.
 
 El trabajo que §7.3 permite hacer con simulados (como `031` hasta que cierre `012`) no se detiene: la regla aplica a lo que necesita la parte real.
 
