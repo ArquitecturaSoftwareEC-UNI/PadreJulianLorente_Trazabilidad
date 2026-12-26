@@ -20,7 +20,7 @@ del contenido de los archivos reservados (FR-021). No se toca `docs/`, `prototip
 - [X] T004 Banco de pruebas (research R-08): `pageExtensions` en `frontend/next.config.ts`; `…/web/app/banco-ui/page.banco.tsx` dentro de `PuertaDeAcceso`; `ARG`/`ENV BANCO_UI` en `frontend/Dockerfile`; `BANCO_UI ||= 'si'` en `.github/controles/dev.mjs`; en `.github/controles/entorno-local.mjs`, `compose build --build-arg BANCO_UI=si` y después levantar **sin** `--build`, que reconstruiría la web sin el banco
 - [X] T005 Apoyo de pruebas en `…/e2e/apoyo.ts`: `simularApi(page, rutas?)` con sesión ficticia vigente, rol elegible, cierre, rutas propias y el resto de `**/api/**` como `503 servicio-no-disponible`, con las cabeceras de origen cruzado de `frontend/e2e/acceso/sesion.spec.ts`; y un `EventSource` sustituto controlable (abrir, emitir, cortar, rechazar, anotar cierre)
 - [X] T006 Pruebas en `…/e2e/piezas.spec.ts` de estados y formatos (`Cargando`, `Vacio` con y sin acción, `Fallo` para cada código del contrato con reintento; `null` → «sin dato»; horas, porcentajes, fechas en `es-EC`) sobre el banco
-- [ ] T007 Textos comunes en `…/web/ui/textos.ts` (añadidos como `base` a `…/web/textos/catalogo.ts`; quitar `inicio.estado`), iconos del prototipo en `…/web/ui/iconos.tsx`, `…/web/ui/estados.tsx` y `…/web/ui/formato.ts`, mostrados en `…/web/app/banco-ui/piezas.tsx`
+- [X] T007 Textos comunes en `…/web/ui/textos.ts` (añadidos como `base` a `…/web/textos/catalogo.ts`; quitar `inicio.estado`), iconos del prototipo en `…/web/ui/iconos.tsx`, `…/web/ui/estados.tsx` y `…/web/ui/formato.ts`, mostrados en `…/web/app/banco-ui/piezas.tsx`
 
 **Checkpoint**: hay estilos, banco, apoyo y estados.
 
@@ -29,12 +29,12 @@ del contenido de los archivos reservados (FR-021). No se toca `docs/`, `prototip
 **Goal**: cabecera, tres secciones y menú de sesión, sin cambiar el comportamiento de `004`.
 **Independent Test**: con sesión simulada, recorrer las secciones y cerrar la sesión en los 3 tamaños.
 
-- [ ] T008 [P] [US1] Pruebas en `…/e2e/marco.spec.ts`: cabecera y «Resumen» al entrar; cambiar de sección sin recargar y con la activa marcada (`aria-current`); «Módulos» en móvil; Jefatura y PMO ven lo mismo; menú con nombre, rol, «Solo lectura», «TLS 1.3», «Datos de socios: Anonimizados» y «Cerrar sesión», sin cambio de rol; iniciales con nombre largo, de una palabra y con título; el menú se cierra con Esc y al pulsar fuera, y en móvil ocupa el ancho sin salirse; sin desplazamiento horizontal, controles de demostración, códigos técnicos ni peticiones a otro origen
-- [ ] T009 [P] [US1] Adaptar `frontend/e2e/acceso/sesion.spec.ts` (research R-07): usar `simularApi` para interceptar todo `/api/`, abrir el menú antes de «Cerrar sesión» o del nombre, y cambiar `inicio.estado` por la sección visible, sin quitar ningún caso
-- [ ] T010 [US1] Desplegable de cabecera (Esc, pulsación fuera, `cerrar` entregado a su contenido, ancho completo bajo 640 px) en `…/web/ui/desplegable.tsx`
-- [ ] T011 [US1] `…/web/acceso/puerta-de-acceso.tsx` entrega sesión, cierre y fallo de cierre por contexto en `…/web/acceso/contexto-sesion.ts` y deja de dibujar su barra; quitar los estilos `.sesion*` de `…/web/acceso/acceso.css`
-- [ ] T012 [US1] Menú de sesión en `…/web/ui/menu-sesion.tsx` y marco (cabecera de 56 px, marca, pestañas de escritorio y móvil, contenido a 1280 px) en `…/web/ui/marco.tsx`, según `screen-dashboard` del prototipo
-- [ ] T013 [US1] Vistas reservadas `…/web/tablero/{vista-resumen,vista-equipo,vista-modulos}.tsx` («en preparación», `contracts/ui-base.md`), composición en `…/web/app/vista-unica.tsx` y `…/web/app/page.tsx`
+- [X] T008 [P] [US1] Pruebas en `…/e2e/marco.spec.ts`: cabecera y «Resumen» al entrar; cambiar de sección sin recargar y con la activa marcada (`aria-current`); «Módulos» en móvil; Jefatura y PMO ven lo mismo; menú con nombre, rol, «Solo lectura», «TLS 1.3», «Datos de socios: Anonimizados» y «Cerrar sesión», sin cambio de rol; iniciales con nombre largo, de una palabra y con título; el menú se cierra con Esc y al pulsar fuera, y en móvil ocupa el ancho sin salirse; sin desplazamiento horizontal, controles de demostración, códigos técnicos ni peticiones a otro origen
+- [X] T009 [P] [US1] Adaptar `frontend/e2e/acceso/sesion.spec.ts` (research R-07): usar `simularApi` para interceptar todo `/api/`, abrir el menú antes de «Cerrar sesión» o del nombre, y cambiar `inicio.estado` por la sección visible, sin quitar ningún caso
+- [X] T010 [US1] Desplegable de cabecera (Esc, pulsación fuera, `cerrar` entregado a su contenido, ancho completo bajo 640 px) en `…/web/ui/desplegable.tsx`
+- [X] T011 [US1] `…/web/acceso/puerta-de-acceso.tsx` entrega sesión, cierre y fallo de cierre por contexto en `…/web/acceso/contexto-sesion.ts` y deja de dibujar su barra; quitar los estilos `.sesion*` de `…/web/acceso/acceso.css`
+- [X] T012 [US1] Menú de sesión en `…/web/ui/menu-sesion.tsx` y marco (cabecera de 56 px, marca, pestañas de escritorio y móvil, contenido a 1280 px) en `…/web/ui/marco.tsx`, según `screen-dashboard` del prototipo
+- [X] T013 [US1] Vistas reservadas `…/web/tablero/{vista-resumen,vista-equipo,vista-modulos}.tsx` («en preparación», `contracts/ui-base.md`), composición en `…/web/app/vista-unica.tsx` y `…/web/app/page.tsx`
 
 **Checkpoint**: la vista se recorre y se cierra sesión.
 

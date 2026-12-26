@@ -6,6 +6,7 @@ import type { Sesion } from '../contratos';
 import { alPerderSesion } from '../contratos/api';
 import { textos } from '../textos/catalogo';
 import './acceso.css';
+import { ContextoSesion } from './contexto-sesion';
 import { PantallaAcceso } from './pantalla-acceso';
 import { alVencer, cerrarSesion, consultarSesion, vigilarActividad, vigilarOtrasPestanas } from './sesion';
 
@@ -54,28 +55,13 @@ export function PuertaDeAcceso({ children }: { children: ReactNode }) {
     }
   }
 
-  if (sesion === undefined) return <p className="estado">{acceso.comprobando}</p>;
+  if (sesion === undefined)
+    return <p className="p-6 text-center text-sm text-slate-600">{acceso.comprobando}</p>;
   if (!sesion) return <PantallaAcceso />;
 
   return (
-    <div className="sesion">
-      <header className="sesion-barra">
-        <div>
-          <strong>{sesion.nombre}</strong>
-          <span>
-            {sesion.rol} · {acceso.soloLectura}
-          </span>
-        </div>
-        <button type="button" onClick={() => void cerrar()}>
-          {acceso.cerrar}
-        </button>
-      </header>
-      {sinCerrar && (
-        <p className="sesion-aviso" role="alert" data-aviso>
-          {acceso.sinCerrar}
-        </p>
-      )}
+    <ContextoSesion.Provider value={{ sesion, cerrar: () => void cerrar(), sinCerrar }}>
       {children}
-    </div>
+    </ContextoSesion.Provider>
   );
 }

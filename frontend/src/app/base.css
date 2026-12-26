@@ -56,23 +56,3 @@
     background: #94a3b8;
   }
 }
-
-/* La página provisional, hasta que la vista única la reemplace (T013). */
-.inicio {
-  width: min(100%, 36rem);
-  margin-inline: auto;
-  padding: 1.5rem;
-  overflow-wrap: break-word;
-}
-
-.inicio h1 {
-  margin: 0.25rem 0 1rem;
-  font-size: 1.75rem;
-}
-
-.institucion,
-.estado {
-  color: #475569;
-  font-size: 0.875rem;
-  text-align: center;
-}
