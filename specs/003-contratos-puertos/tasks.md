@@ -83,8 +83,8 @@ Rutas desde la raíz del repositorio. `[P]` = puede hacerse en paralelo. Cada fa
 
 ## Phase 7: Polish
 
-- [ ] T038 [P] `README.md`: servidor de ejemplo, simuladores, variables nuevas y cómo regenerar OpenAPI
-- [ ] T039 Recorrer `quickstart.md` y la lista de cierre de `AGENTS.md` §7.7; `npm run verificar` y `npm run pruebas:integracion` en verde
+- [X] T038 [P] `README.md`: servidor de ejemplo, simuladores, variables nuevas y cómo regenerar OpenAPI
+- [X] T039 Recorrer `quickstart.md` y la lista de cierre de `AGENTS.md` §7.7; `npm run verificar` y `npm run pruebas:integracion` en verde
 - [ ] T040 Revisión cruzada de los contratos con Alex y Luis en el PR, antes de etiquetar `base-v1`
 
 ## Dependencias
