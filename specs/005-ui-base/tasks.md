@@ -69,10 +69,10 @@ lo da el almacén de la historia 3 y se prueba en T017.
 **Goal**: datos y canal en vivo únicos sobre `pedirApi` y `abrirEventos`.
 **Independent Test**: en el banco, con API y canal sustituidos.
 
-- [ ] T025 [US4] Pruebas en `…/e2e/datos.spec.ts` de `pedirDatos`, `codigoDeError` y `useConsulta` (`data-model.md` «Consulta»: `datos`, `cargando`, `error`, cada fila): éxito; cada código; sin red, HTML de error y código desconocido → «no disponible»; `POST` con cuerpo; respuesta atrasada ignorada; recarga fallida conserva los datos; `401` vuelve al acceso
-- [ ] T026 [US4] Pruebas en `…/e2e/datos.spec.ts` de `useEnVivo` con reloj controlado (`data-model.md` «Canal en vivo»): avisa en cada apertura; entrega el evento nombrado e ignora uno ilegible; rechazado se reabre a los 5, 10, 20, 40 y 60 s y vuelve a 5; cortado no abre otro; al cerrar sesión, en esta pestaña o en otra, queda cerrado en menos de 200 ms, sin reaperturas pendientes ni peticiones que pinten datos (`RNF-011`)
-- [ ] T027 [US4] `…/web/ui/datos.ts` (research R-04)
-- [ ] T028 [US4] `…/web/ui/en-vivo.ts` (research R-05) y muestra de ambos en `…/web/app/banco-ui/datos.tsx`
+- [X] T025 [US4] Pruebas en `…/e2e/datos.spec.ts` de `pedirDatos`, `codigoDeError` y `useConsulta` (`data-model.md` «Consulta»: `datos`, `cargando`, `error`, cada fila): éxito; cada código; sin red, HTML de error y código desconocido → «no disponible»; `POST` con cuerpo; respuesta atrasada ignorada; recarga fallida conserva los datos; `401` vuelve al acceso
+- [X] T026 [US4] Pruebas en `…/e2e/datos.spec.ts` de `useEnVivo` con reloj controlado (`data-model.md` «Canal en vivo»): avisa en cada apertura; entrega el evento nombrado e ignora uno ilegible; rechazado se reabre a los 5, 10, 20, 40 y 60 s y vuelve a 5; cortado no abre otro; al cerrar sesión, en esta pestaña o en otra, queda cerrado en menos de 200 ms, sin reaperturas pendientes ni peticiones que pinten datos (`RNF-011`)
+- [X] T027 [US4] `…/web/ui/datos.ts` (research R-04)
+- [X] T028 [US4] `…/web/ui/en-vivo.ts` (research R-05) y muestra de ambos en `…/web/app/banco-ui/datos.tsx`
 
 ## Phase 7: Polish
 

@@ -2,6 +2,7 @@
 import { PuertaDeAcceso } from '../../acceso/puerta-de-acceso';
 import { ProveedorBase } from '../../ui/proveedor-base';
 import { Conexiones } from './conexiones';
+import { Datos } from './datos';
 import { Piezas } from './piezas';
 import { Superpuestos } from './superpuestos';
 
@@ -13,6 +14,7 @@ export default function BancoDePruebas() {
         <ProveedorBase>
           <Conexiones />
         </ProveedorBase>
+        <Datos />
         <Superpuestos />
         <Piezas />
       </main>
