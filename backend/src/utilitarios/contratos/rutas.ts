@@ -1,4 +1,4 @@
-// Las 10 operaciones de la web (contracts/api-web.md). De esta lista salen «openapi.json» y el servidor de ejemplo.
+// Las 13 operaciones de la web (specs/003 contracts/api-web.md y specs/004 contracts/acceso.md). De esta lista salen «openapi.json» y el servidor de ejemplo.
 import { z } from 'zod';
 import { Alerta, ConsultaAlertas, GestionAlerta, ListaAlertas } from './alertas';
 import { Auditoria } from './auditoria';
@@ -11,6 +11,7 @@ import {
   ListaPeriodos,
   ReporteTrimestral,
 } from './reportes';
+import { CierreSesion, Sesion } from './sesion';
 import { ActualizacionTablero, Tablero } from './tablero';
 
 export interface Variante {
@@ -151,6 +152,27 @@ export const OPERACIONES: Operacion[] = [
     consulta: ConsultaExportacion,
     respuesta: ArchivoDeEjemplo,
     variantes: { ...validas(), periodoInvalido: error(400, 'periodo-invalido') },
+  }),
+  operacion({
+    id: 'consultarSesion',
+    metodo: 'get',
+    ruta: '/api/sesion',
+    implementa: '004',
+    respuesta: Sesion,
+  }),
+  operacion({
+    id: 'avisarActividad',
+    metodo: 'post',
+    ruta: '/api/sesion/actividad',
+    implementa: '004',
+    respuesta: Sesion,
+  }),
+  operacion({
+    id: 'cerrarSesion',
+    metodo: 'post',
+    ruta: '/api/sesion/cierre',
+    implementa: '004',
+    respuesta: CierreSesion,
   }),
 ];
 

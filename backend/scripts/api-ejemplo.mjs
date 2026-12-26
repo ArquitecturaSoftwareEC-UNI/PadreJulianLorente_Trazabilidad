@@ -1,5 +1,6 @@
 // «npm run api:ejemplo»: atiende las operaciones de «openapi.json» con sus ejemplos, sin base de datos ni sesión.
-// «?variante=<nombre>» elige otro caso. Solo para trabajar en local: permite cualquier origen.
+// «?variante=<nombre>» elige otro caso. Solo para trabajar en local: permite cualquier origen, con las
+// cookies que la web envía.
 import { existsSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
@@ -21,7 +22,13 @@ function enviar(respuesta, estado, cuerpo) {
 }
 
 function atender(peticion, respuesta) {
-  respuesta.setHeader('access-control-allow-origin', '*');
+  // Con credenciales el navegador no admite «*»: se devuelve el origen que pide.
+  const { origin } = peticion.headers;
+  respuesta.setHeader('access-control-allow-origin', origin ?? '*');
+  if (origin) {
+    respuesta.setHeader('access-control-allow-credentials', 'true');
+    respuesta.setHeader('vary', 'origin');
+  }
   if (peticion.method === 'OPTIONS') {
     respuesta.writeHead(204, {
       'access-control-allow-methods': 'GET, POST',

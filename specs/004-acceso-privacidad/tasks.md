@@ -16,13 +16,13 @@ personales de prueba se arman al ejecutar: el repositorio no contiene ninguno.
 
 ## Phase 2: Foundational
 
-- [ ] T003 Pruebas de las variables de `contracts/acceso.md` «Configuración» (límites 1/30 y 1/8, `https` fuera de `local`, valores de rol distintos, el worker sin ninguna, errores sin valores, `NEXT_PUBLIC_URL_API` vacía en el ejemplo) en `backend/test/unit/plataformas/proveedores-externos/{configuracion,ejemplo-entorno}.spec.ts`; completar los juegos de variables de `backend/test/unit/{iniciar,configuracion-invalida}.spec.ts` y de los `modulo.spec.ts` que arrancan la configuración
-- [ ] T004 Implementar esas variables en `backend/src/plataformas/proveedores-externos/configuracion.ts`, `.env.example` (valores ficticios hacia el proveedor simulado; `NEXT_PUBLIC_URL_API` sigue vacía) y `docker-compose.yml`
-- [ ] T005 [P] Pruebas del almacén de sesiones e ingresos, una misma batería para memoria y Valkey, con reloj controlado: 30 min y 8 h justos, renovar no revive, ingreso de un solo uso, llaves con huella (`data-model.md` «Estado temporal en Valkey») en `…/pruebas-seguridad/sesion/almacen.spec.ts` y `backend/test/integration/utilitarios/seguridad/almacen-valkey.spec.ts`
-- [ ] T006 Puerto y las dos implementaciones del almacén (`data-model.md` «Estado temporal en Valkey») en `…/seguridad/sesion/{almacen.puerto,almacen.memoria,almacen.valkey}.ts`
-- [ ] T007 [P] Prueba en `…/pruebas-seguridad/acceso/idp-simulado.spec.ts` y proveedor simulado en `backend/scripts/idp-simulado.mjs` (descubrimiento, autorización con 3 cuentas ficticias, token RS256, claves, cierre y fallos provocables de R-08)
-- [ ] T008 [P] Pruebas de las 3 operaciones nuevas (13 en total, ejemplos válidos, servidor de ejemplo con credenciales desde otro origen) en `backend/test/unit/utilitarios/contratos/{contratos,openapi,api-ejemplo}.spec.ts`
-- [ ] T009 Esquemas en `backend/src/utilitarios/contratos/sesion.ts` y `rutas.ts`, ejemplos en `backend/openapi/ejemplos/`, `backend/openapi/openapi.json` regenerado y CORS con credenciales en `backend/scripts/api-ejemplo.mjs`
+- [X] T003 Pruebas de las variables de `contracts/acceso.md` «Configuración» (límites 1/30 y 1/8, `https` fuera de `local`, valores de rol distintos, el worker sin ninguna, errores sin valores, `NEXT_PUBLIC_URL_API` vacía en el ejemplo) en `backend/test/unit/plataformas/proveedores-externos/{configuracion,ejemplo-entorno}.spec.ts`; completar los juegos de variables de `backend/test/unit/{iniciar,configuracion-invalida}.spec.ts` y de los `modulo.spec.ts` que arrancan la configuración
+- [X] T004 Implementar esas variables en `backend/src/plataformas/proveedores-externos/configuracion.ts`, `.env.example` (valores ficticios hacia el proveedor simulado; `NEXT_PUBLIC_URL_API` sigue vacía) y `docker-compose.yml`
+- [X] T005 [P] Pruebas del almacén de sesiones e ingresos, una misma batería para memoria y Valkey, con reloj controlado: 30 min y 8 h justos, renovar no revive, ingreso de un solo uso, llaves con huella (`data-model.md` «Estado temporal en Valkey») en `…/pruebas-seguridad/sesion/almacen.spec.ts` y `backend/test/integration/utilitarios/seguridad/almacen-valkey.spec.ts`
+- [X] T006 Puerto y las dos implementaciones del almacén (`data-model.md` «Estado temporal en Valkey») en `…/seguridad/sesion/{almacen.puerto,almacen.memoria,almacen.valkey}.ts`
+- [X] T007 [P] Prueba en `…/pruebas-seguridad/acceso/idp-simulado.spec.ts` y proveedor simulado en `backend/scripts/idp-simulado.mjs` (descubrimiento, autorización con 3 cuentas ficticias, token RS256, claves, cierre y fallos provocables de R-08)
+- [X] T008 [P] Pruebas de las 3 operaciones nuevas (13 en total, ejemplos válidos, servidor de ejemplo con credenciales desde otro origen) en `backend/test/unit/utilitarios/contratos/{contratos,openapi,api-ejemplo}.spec.ts`
+- [X] T009 Esquemas en `backend/src/utilitarios/contratos/sesion.ts` y `rutas.ts`, ejemplos en `backend/openapi/ejemplos/`, `backend/openapi/openapi.json` regenerado y CORS con credenciales en `backend/scripts/api-ejemplo.mjs`
 
 **Checkpoint**: configuración, sesiones, proveedor simulado y contratos listos.
 
