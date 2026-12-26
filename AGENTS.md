@@ -2,7 +2,7 @@
 
 > Este archivo define el contexto oficial, la línea base cerrada, las reglas metodológicas y las restricciones de no-regresión para cualquier asistente de IA (**Antigravity**, **Claude Code**, **Cursor**, **GitHub Copilot**) que trabaje en el repositorio **"Sistema de Trazabilidad TI — Reto 2 (COAC Padre Julián Lorente)"**.
 
-> **FASE ACTUAL: CÓDIGO (desde 2026-12-23).** Las cinco vistas están cerradas. Lee primero la [constitución](.specify/memory/constitution.md) y luego la **Sección 7** (flujo, lotes y fronteras). Las Secciones 1 a 4 siguen vigentes; las Secciones 5 y 6 solo aplican si el Líder reabre una vista.
+> **FASE ACTUAL: CÓDIGO (desde 2026-12-23).** Las cinco vistas están cerradas. Lee primero la [constitución](.specify/memory/constitution.md) y luego la **Sección 7** (flujo, lotes y fronteras). **Antes de cualquier tarea, identifica quién opera (§7.8).** Las Secciones 1 a 4 siguen vigentes; las Secciones 5 y 6 solo aplican si el Líder reabre una vista.
 
 ---
 
@@ -242,3 +242,37 @@ Si dos fuentes se contradicen, detente y consulta al Líder. No elijas por tu cu
 - [ ] `dependency-cruiser` con 0 violaciones y ninguna carpeta ajena modificada.
 - [ ] Si hay interfaz: capturas en los 3 tamaños comparadas con el prototipo y textos sin códigos técnicos.
 - [ ] `/speckit-analyze` sin hallazgos críticos y revisión cruzada: Carlos revisa a Alex, Alex revisa a Luis, Luis revisa a Carlos.
+
+### 7.8 Identidad y dependencias entre lotes (obligatorio para cualquier IA)
+
+#### Equipo y autodetección de identidad
+
+| Integrante | Usuario de GitHub | Rol | Lote y specs |
+|---|---|---|---|
+| Carlos | `CarlosValladares215` | Líder. Único autorizado para fusionar a `main`, etiquetar y abrir PRs `base/*` | Lote 1: `010` a `013`, además de la base |
+| Alex | `alexdgutierrezcordova-nila` | Desarrollo | Lote 2: `020` a `023` |
+| Luis | `luiscarrion75` | Desarrollo | Lote 3: `030` a `033` |
+
+Al iniciar una sesión, y antes de empezar cualquier tarea, identifica quién opera con `gh api user --jq .login`; si falla, con `git config user.name` y `git config user.email`. Si coincide con la tabla, confirma sin preguntar: *«Eres [Nombre] (Lote X); te corresponden [specs] y tus carpetas permitidas son [...]»*, con las carpetas de §7.4, y limítate estrictamente a ese lote. Si no puedes identificarlo, pregunta **una sola vez** si es Carlos, Alex o Luis.
+
+#### Señal oficial de spec terminado
+
+Un spec está listo para que otro lote lo use solo cuando se cumple **todo** esto: su rama está subida, sus 9 controles de CI están en verde, todas las tareas de `specs/NNN-*/tasks.md` están cerradas y su PR ha sido **fusionado en `main`** por el Líder. La tarea de revisión cruzada se cierra con la fusión: no cuenta como pendiente.
+
+Cuando tu rama esté terminada y los 9 controles pasen, deja el PR contra `main` con el prefijo `[LISTO]` en el título (con `gh pr create`, o `gh pr edit --title` si ya existe) y avisa: *«Tu rama [NNN] ya está terminada y con PR listo; avísale al Líder para que la pase a main»*. No lo fusiones si no eres el Líder.
+
+#### Verificar las dependencias en GitHub antes de diseñar o implementar
+
+Antes de iniciar un spec que dependa de otro, del mismo lote o de otro (§7.3; por ejemplo, `023` depende de `030`, y la integración real de `031` depende de `012`), ejecuta `git fetch origin` y comprueba el estado de la dependencia en `origin/main`, y en las ramas remotas y los PRs con `gh` si está disponible:
+
+- **Ya está en `origin/main`:** ejecuta `git merge origin/main` en tu rama y continúa.
+- **Está terminada en una rama o PR (abierto o `[LISTO]`), pero no en `origin/main`:** detente y di literalmente: *«La parte de [Nombre] ([spec NNN]) ya está subida pero falta pasarla a main; avísale al Líder»*.
+- **No hay rama terminada ni está en `origin/main`:** detente y di literalmente: *«Necesito que [Nombre] termine su parte ([spec NNN]), avísale al grupo»*.
+
+El trabajo que §7.3 permite hacer con simulados (como `031` hasta que cierre `012`) no se detiene: la regla aplica a lo que necesita la parte real.
+
+#### Ritual de toda sesión (Claude Code, Cursor, Copilot u otra)
+
+1. Antes de tocar código lee `CLAUDE.md`, `AGENTS.md`, `.specify/memory/constitution.md` y `specs/005-ui-base/contracts/ui-base.md`.
+2. Respeta estrictamente las carpetas de tu lote (§7.4).
+3. Separa siempre el diseño (`specify → clarify → plan → tasks → analyze → commit`) de la implementación (`implement → converge → npm run verificar → PR`) con un `/clear` obligatorio antes de `implement`; en otras herramientas, una conversación nueva. Los pasos de Spec Kit están en `.claude/skills/speckit-*/SKILL.md`.

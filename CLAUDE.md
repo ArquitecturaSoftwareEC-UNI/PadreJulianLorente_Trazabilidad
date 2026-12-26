@@ -6,6 +6,8 @@
 
 ## Antes de escribir código
 
+**Primero identifica quién opera** (`gh api user --jq .login`), limítate a su lote y verifica en GitHub las dependencias del spec: `AGENTS.md` §7.8.
+
 1. Lee la [constitución](.specify/memory/constitution.md). Sus principios y las decisiones `D-01` a `D-09` (versión 1.2.0) son obligatorios.
 2. Confirma qué spec se trabaja y quién es su dueño (`AGENTS.md` §7.3). Toca solo las carpetas de ese lote (`AGENTS.md` §7.4).
 3. Lee solo las secciones de `docs/` de ese caso de uso (`AGENTS.md` §7.6), nunca los documentos completos.
