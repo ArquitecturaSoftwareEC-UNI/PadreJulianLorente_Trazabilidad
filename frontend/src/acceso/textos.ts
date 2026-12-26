@@ -8,6 +8,10 @@ export const textosAcceso = {
   cifrado: 'Conexión cifrada TLS 1.3',
   proteccion: 'Solo lectura · Datos protegidos',
   pie: 'Cooperativa de Ahorro y Crédito Padre Julián Lorente · Loja, Ecuador',
+  comprobando: 'Comprobando la sesión…',
+  soloLectura: 'Solo lectura',
+  cerrar: 'Cerrar sesión',
+  sinCerrar: 'No se pudo cerrar la sesión. Intente de nuevo.',
   /** Por el resultado que devuelve el servidor en «?acceso=». */
   avisos: {
     'no-autorizado': {

@@ -131,6 +131,7 @@ describe('rutas públicas', () => {
     expect(marcas.sort()).toEqual([
       'estado.controlador.ts:EstadoControlador',
       'utilitarios/seguridad/acceso/acceso.controlador.ts:AccesoControlador',
+      'utilitarios/seguridad/acceso/sesion.controlador.ts:cerrar',
     ]);
   });
 });

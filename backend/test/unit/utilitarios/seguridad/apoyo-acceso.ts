@@ -10,9 +10,12 @@ import { AccesoControlador } from '../../../../src/utilitarios/seguridad/acceso/
 import { ProveedorIdentidad } from '../../../../src/utilitarios/seguridad/acceso/proveedor-identidad';
 import { PROTECCION } from '../../../../src/utilitarios/seguridad/seguridad.modulo';
 import { AlmacenSesionesMemoria } from '../../../../src/utilitarios/seguridad/sesion/almacen.memoria';
+import { ICanalDeCierres } from '../../../../src/utilitarios/seguridad/sesion/canal.puerto';
+import { ConexionesAbiertas } from '../../../../src/utilitarios/seguridad/sesion/conexiones-abiertas';
 import { IAlmacenSesiones } from '../../../../src/utilitarios/seguridad/sesion/almacen.puerto';
 import { puertoLibre } from '../../puertos';
 import { VALOR_JEFE, VALOR_PMO } from './apoyo-idp';
+import { CanalDeCierresMemoria } from './sesion/canal-memoria';
 
 export const URL_WEB = 'http://localhost:3001';
 export const URL_RETORNO = 'http://localhost:3000/api/acceso/retorno';
@@ -44,7 +47,7 @@ export function configuracionDeAcceso(
 export interface Aplicacion {
   base: string;
   aplicacion: INestApplication;
-  almacen: AlmacenSesionesMemoria;
+  almacen: IAlmacenSesiones;
   repositorio: RepositorioConsolidadoMemoria;
   cerrar: () => Promise<void>;
 }
@@ -54,13 +57,16 @@ export interface Extras {
   proveedores?: ModuleMetadata['providers'];
   /** Para probar el vencimiento. */
   ahora?: () => number;
+  /** En lugar del de memoria. */
+  almacen?: IAlmacenSesiones;
 }
 
 export async function crearAplicacion(
   configuracion: ConfiguracionEntorno,
-  { controladores = [], proveedores = [], ahora = Date.now }: Extras = {},
+  { controladores = [], proveedores = [], ahora = Date.now, ...extras }: Extras = {},
 ): Promise<Aplicacion> {
-  const almacen = new AlmacenSesionesMemoria({ inactividadMinutos: 30, maximaHoras: 8 }, ahora);
+  const almacen =
+    extras.almacen ?? new AlmacenSesionesMemoria({ inactividadMinutos: 30, maximaHoras: 8 }, ahora);
   const repositorio = new RepositorioConsolidadoMemoria();
 
   @Module({
@@ -70,6 +76,8 @@ export async function crearAplicacion(
       { provide: CONFIGURACION, useValue: configuracion },
       { provide: IAlmacenSesiones, useValue: almacen },
       { provide: IRepositorioConsolidado, useValue: repositorio },
+      { provide: ICanalDeCierres, useValue: new CanalDeCierresMemoria() },
+      ConexionesAbiertas,
       // La misma protección global que registra «ModuloSeguridad».
       ...PROTECCION,
       ...proveedores,

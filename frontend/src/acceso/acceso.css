@@ -155,3 +155,68 @@
   font-size: 13px;
   color: #64748b;
 }
+
+/* Con sesión: quién ingresó y cómo salir, como el menú «Sesión institucional» del prototipo. */
+.sesion {
+  align-self: stretch;
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.sesion-barra {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem 1rem;
+  padding: 0.75rem 1rem;
+  background: #fff;
+  border-bottom: 1px solid #e2e8f0;
+  font-size: 13px;
+}
+
+.sesion-barra div {
+  display: flex;
+  flex-direction: column;
+  text-align: right;
+}
+
+.sesion-barra strong {
+  font-weight: 600;
+  color: #020617;
+}
+
+.sesion-barra span {
+  color: #475569;
+}
+
+.sesion-barra button {
+  min-height: 2.5rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #dc2626;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.sesion-barra button:hover {
+  background: #fef2f2;
+}
+
+.sesion-barra button:focus-visible {
+  outline: 2px solid #d97706;
+  outline-offset: 2px;
+}
+
+.sesion-aviso {
+  margin: 1rem 1rem 0;
+  font-size: 13px;
+  color: #b91c1c;
+}

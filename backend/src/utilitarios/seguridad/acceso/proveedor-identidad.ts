@@ -26,6 +26,9 @@ function noResponde(error: unknown): boolean {
   return typeof estado === 'number' && estado >= 500;
 }
 
+/** Al cerrar, la persona no espera a un proveedor lento. */
+const LIMITE_AL_CERRAR_MS = 1000;
+
 @Injectable()
 export class ProveedorIdentidad {
   private readonly acceso: ConfiguracionAcceso;
@@ -78,6 +81,27 @@ export class ProveedorIdentidad {
     } catch (error) {
       if (noResponde(error)) throw new ErrorProveedorNoDisponible();
       throw new ErrorIngresoRechazado();
+    }
+  }
+
+  /**
+   * Dónde cerrar también la sesión del proveedor, sin enviarle la credencial de identidad; «null» si no lo ofrece o no
+   * responde a tiempo: la sesión de la plataforma ya quedó cerrada.
+   */
+  async urlCierre(): Promise<string | null> {
+    let limite: NodeJS.Timeout | undefined;
+    const sinEspera = new Promise<never>((_, rechazar) => {
+      limite = setTimeout(() => rechazar(new ErrorProveedorNoDisponible()), LIMITE_AL_CERRAR_MS);
+    });
+    try {
+      const configuracion = await Promise.race([this.descubrir(), sinEspera]);
+      if (!configuracion.serverMetadata().end_session_endpoint) return null;
+      const retorno = { post_logout_redirect_uri: this.acceso.urlWeb };
+      return oidc.buildEndSessionUrl(configuracion, retorno).toString();
+    } catch {
+      return null;
+    } finally {
+      clearTimeout(limite);
     }
   }
 

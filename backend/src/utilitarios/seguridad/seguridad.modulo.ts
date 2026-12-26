@@ -8,6 +8,9 @@ import { IServicioPrivacidad } from './privacidad.puerto';
 import { ServicioPrivacidad } from './privacidad.servicio';
 import { IAlmacenSesiones } from './sesion/almacen.puerto';
 import { AlmacenSesionesValkey } from './sesion/almacen.valkey';
+import { ICanalDeCierres } from './sesion/canal.puerto';
+import { CanalDeCierresValkey } from './sesion/canal.valkey';
+import { ConexionesAbiertas } from './sesion/conexiones-abiertas';
 import { FiltroErrores } from './sesion/filtro-errores';
 import { GuardiaSesion } from './sesion/guardia';
 
@@ -32,7 +35,13 @@ export const PROTECCION: Provider[] = [
           maximaHoras: acceso?.maximaHoras ?? 8,
         }),
     },
+    {
+      provide: ICanalDeCierres,
+      inject: [ConexionesValkey],
+      useFactory: (conexiones: ConexionesValkey) => new CanalDeCierresValkey(conexiones),
+    },
+    ConexionesAbiertas,
   ],
-  exports: [IAlmacenSesiones, IServicioPrivacidad],
+  exports: [IAlmacenSesiones, IServicioPrivacidad, ConexionesAbiertas],
 })
 export class ModuloSeguridad {}

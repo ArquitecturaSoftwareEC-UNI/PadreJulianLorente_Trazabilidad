@@ -76,12 +76,12 @@ personales de prueba se arman al ejecutar: el repositorio no contiene ninguno.
 **Goal**: cierre y vencimiento cortan todo en menos de 200 ms y la web retira los datos.
 **Independent Test**: dos instancias con un flujo abierto y la misma sesión; cerrar.
 
-- [ ] T031 [P] [US4] Pruebas en `…/pruebas-seguridad/sesion/conexiones.spec.ts`: cierre destruye, vencimiento corta y queda registrado, renovada no se corta, suscripción recuperada revisa, almacén caído corta, sin conexiones no se abre ninguna a las colas
-- [ ] T032 [P] [US4] Prueba en `backend/test/integration/utilitarios/seguridad/cierre.spec.ts`: dos instancias y un flujo de prueba; tras `POST /api/sesion/cierre`, 0 abiertas y el flujo soltado en `< 200 ms` medidos; repetir el cierre no falla; otra sesión de la misma cuenta sigue
-- [ ] T033 [US4] Registro de conexiones por sesión, canal `sesiones:cerradas` y temporizadores (R-04) en `…/seguridad/sesion/conexiones-abiertas.ts`, alimentado por la guardia
-- [ ] T034 [US4] Pruebas en `…/pruebas-seguridad/sesion/controlador.spec.ts` (con y sin cierre en el proveedor, sin sesión, origen ajeno) y `POST /api/sesion/cierre` público con control de origen y `urlCierreProveedor` en `…/seguridad/acceso/sesion.controlador.ts`
-- [ ] T035 [P] [US4] Pruebas en `frontend/e2e/acceso/sesion.spec.ts` con la API interceptada: cierre (que va a `urlCierreProveedor` si llega) y `401` vuelven al acceso sin datos, «atrás» no los muestra, a la hora `venceEn` se comprueba, el aviso de actividad sale al interactuar, como máximo uno por minuto y con el último
-- [ ] T036 [US4] Puerta de acceso, sesión, actividad (R-03), textos y botón «Cerrar sesión» en `frontend/src/acceso/{puerta-de-acceso.tsx,sesion.ts,textos.ts}` y `frontend/src/app/page.tsx`
+- [X] T031 [P] [US4] Pruebas en `…/pruebas-seguridad/sesion/conexiones.spec.ts`: cierre destruye, vencimiento corta y queda registrado, renovada no se corta, suscripción recuperada revisa, almacén caído corta, sin conexiones no se abre ninguna a las colas
+- [X] T032 [P] [US4] Prueba en `backend/test/integration/utilitarios/seguridad/cierre.spec.ts`: dos instancias y un flujo de prueba; tras `POST /api/sesion/cierre`, 0 abiertas y el flujo soltado en `< 200 ms` medidos; repetir el cierre no falla; otra sesión de la misma cuenta sigue
+- [X] T033 [US4] Registro de conexiones por sesión, canal `sesiones:cerradas` y temporizadores (R-04) en `…/seguridad/sesion/conexiones-abiertas.ts`, alimentado por la guardia
+- [X] T034 [US4] Pruebas en `…/pruebas-seguridad/sesion/controlador.spec.ts` (con y sin cierre en el proveedor, sin sesión, origen ajeno) y `POST /api/sesion/cierre` público con control de origen y `urlCierreProveedor` en `…/seguridad/acceso/sesion.controlador.ts`
+- [X] T035 [P] [US4] Pruebas en `frontend/e2e/acceso/sesion.spec.ts` con la API interceptada: cierre (que va a `urlCierreProveedor` si llega) y `401` vuelven al acceso sin datos, «atrás» no los muestra, a la hora `venceEn` se comprueba, el aviso de actividad sale al interactuar, como máximo uno por minuto y con el último
+- [X] T036 [US4] Puerta de acceso, sesión, actividad (R-03), textos y botón «Cerrar sesión» en `frontend/src/acceso/{puerta-de-acceso.tsx,sesion.ts,textos.ts}` y `frontend/src/app/page.tsx`
 
 ## Phase 7: Polish
 

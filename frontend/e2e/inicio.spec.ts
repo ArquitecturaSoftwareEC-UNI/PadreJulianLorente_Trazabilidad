@@ -6,6 +6,7 @@ import { textos } from '../src/textos/catalogo';
 test.beforeEach(async ({ page }) => {
   const respuesta = await page.goto('/');
   expect(respuesta?.status()).toBe(200);
+  await expect(page.getByRole('button', { name: textos.acceso.boton })).toBeVisible();
 });
 
 test('muestra la página inicial en español', async ({ page }) => {
