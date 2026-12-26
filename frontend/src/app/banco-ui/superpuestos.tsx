@@ -3,6 +3,7 @@
 // Muestras del panel, la ventana y el aviso breve.
 import { useState } from 'react';
 import { ProveedorAviso, useAviso } from '../../ui/aviso';
+import { Desplegable } from '../../ui/desplegable';
 import { PanelLateral, Ventana } from '../../ui/panel';
 
 const BOTON = 'cursor-pointer rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-[13px]';
@@ -43,12 +44,22 @@ function Botones() {
       <button type="button" className={BOTON} onClick={() => mostrar('Segundo aviso')}>
         Mostrar otro aviso
       </button>
+      <Desplegable boton="Desplegar a la izquierda" etiqueta="Muestra izquierda" alineado="izquierda">
+        {() => <p>Contenido</p>}
+      </Desplegable>
+      <div className="ml-auto">
+        <Desplegable boton="Desplegar a la derecha" etiqueta="Muestra derecha">
+          {() => <p>Contenido</p>}
+        </Desplegable>
+      </div>
 
       {(abierta === 'auditoria' || abierta === 'alertas') && (
         <PanelLateral
           titulo={`Muestra de panel de ${abierta === 'auditoria' ? 'auditoría' : 'alertas'}`}
           ancho={abierta}
           alCerrar={cerrar}
+          antetitulo="Antetítulo de muestra"
+          subtitulo="Subtítulo de muestra"
           encabezado={<p className="border-b border-slate-200/70 px-6 py-2">Encabezado de muestra</p>}
           pie={<p>Pie de muestra</p>}
         >
@@ -56,7 +67,12 @@ function Botones() {
         </PanelLateral>
       )}
       {abierta === 'ventana' && (
-        <Ventana titulo="Muestra de ventana" alCerrar={cerrar} pie={<p>Pie de muestra</p>}>
+        <Ventana
+          titulo="Muestra de ventana"
+          subtitulo="Subtítulo de muestra"
+          alCerrar={cerrar}
+          pie={<p>Pie de muestra</p>}
+        >
           <Contenido />
         </Ventana>
       )}

@@ -83,12 +83,17 @@ export function PanelLateral({
   titulo,
   ancho,
   alCerrar,
+  antetitulo,
+  subtitulo,
   encabezado,
   pie,
   children,
 }: Comunes & {
   ancho: keyof typeof ANCHOS;
-  /** Zona fija bajo el título: subtítulo o barra propia del panel. */
+  /** Línea sobre el título. */
+  antetitulo?: ReactNode;
+  subtitulo?: ReactNode;
+  /** Zona fija bajo la cabecera: barra propia del panel. */
   encabezado?: ReactNode;
 }) {
   const idTitulo = useId();
@@ -99,12 +104,13 @@ export function PanelLateral({
       clase={`fixed inset-y-0 right-0 left-auto m-0 h-full max-h-none w-full max-w-full border-l border-slate-200 ${ANCHOS[ancho]}`}
     >
       <div className="flex shrink-0 items-start justify-between gap-4 border-b border-slate-200/80 px-6 py-4">
-        <h2
-          id={idTitulo}
-          className="min-w-0 text-base leading-snug font-semibold tracking-tight text-slate-950"
-        >
-          {titulo}
-        </h2>
+        <div className="min-w-0">
+          {antetitulo && <div className="mb-1 text-[13px] text-slate-600">{antetitulo}</div>}
+          <h2 id={idTitulo} className="text-base leading-snug font-semibold tracking-tight text-slate-950">
+            {titulo}
+          </h2>
+          {subtitulo && <p className="mt-0.5 text-[13px] text-slate-600">{subtitulo}</p>}
+        </div>
         <BotonCerrar alCerrar={alCerrar} />
       </div>
       {encabezado && <div className="shrink-0">{encabezado}</div>}
@@ -114,7 +120,7 @@ export function PanelLateral({
   );
 }
 
-export function Ventana({ titulo, alCerrar, pie, children }: Comunes) {
+export function Ventana({ titulo, subtitulo, alCerrar, pie, children }: Comunes & { subtitulo?: ReactNode }) {
   const idTitulo = useId();
   return (
     <Dialogo
@@ -123,9 +129,12 @@ export function Ventana({ titulo, alCerrar, pie, children }: Comunes) {
       clase="fixed inset-0 m-auto h-fit max-h-[88vh] w-[calc(100%-2rem)] max-w-3xl rounded-2xl border border-slate-200"
     >
       <div className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-200/80 px-6 py-4">
-        <h2 id={idTitulo} className="text-base font-semibold tracking-tight text-slate-950">
-          {titulo}
-        </h2>
+        <div className="min-w-0">
+          <h2 id={idTitulo} className="text-base font-semibold tracking-tight text-slate-950">
+            {titulo}
+          </h2>
+          {subtitulo && <p className="mt-0.5 text-[13px] text-slate-600">{subtitulo}</p>}
+        </div>
         <BotonCerrar alCerrar={alCerrar} />
       </div>
       <div className="overflow-y-auto p-6 text-sm">{children}</div>

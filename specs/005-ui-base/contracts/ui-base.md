@@ -88,9 +88,9 @@ useEnVivo(ruta: string | null, { evento, alAbrir, alRecibir }): void
 
 | Pieza | Uso |
 |---|---|
-| `PanelLateral({ titulo, ancho, alCerrar, encabezado?, pie?, children })` | `ancho`: `auditoria` (650/580 px) o `alertas` (560/500 px); en móvil, todo el ancho |
-| `Ventana({ titulo, alCerrar, pie?, children })` | ventana centrada (hasta 768 px de ancho) |
-| `Desplegable({ boton, etiqueta, children: (cerrar) => … })` | se cierra con Esc, al pulsar fuera o con `cerrar()` desde dentro (el «Listo» de los filtros) |
+| `PanelLateral({ titulo, ancho, alCerrar, antetitulo?, subtitulo?, encabezado?, pie?, children })` | `ancho`: `auditoria` (650/580 px) o `alertas` (560/500 px); en móvil, todo el ancho. `antetitulo` y `subtitulo`: líneas sobre y bajo el título; `encabezado`: zona fija bajo la cabecera |
+| `Ventana({ titulo, subtitulo?, alCerrar, pie?, children })` | ventana centrada (hasta 768 px de ancho) |
+| `Desplegable({ boton, etiqueta, claseBoton?, clase?, alineado?, children: (cerrar) => … })` | `boton`: contenido del botón; `etiqueta`: su nombre; `clase`: ancho desde 640 px; `alineado`: `derecha` (por defecto) o `izquierda`. Se cierra con Esc, al pulsar fuera o con `cerrar()` desde dentro (el «Listo» de los filtros) |
 | `useAviso()` → `mostrar(texto)` | aviso breve, uno a la vez |
 | `Cargando()`, `Vacio({ titulo, detalle?, accion? })`, `Fallo({ codigo, reintentar? })` | estados |
 | `formato.ts`: `sinDato`, `horas`, `porcentaje`, `fecha`, `fechaHora`, `hora` | un valor `null` se escribe «sin dato» |

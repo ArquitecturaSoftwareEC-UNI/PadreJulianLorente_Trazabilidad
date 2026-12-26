@@ -157,3 +157,34 @@ test('el aviso breve es uno solo, se reemplaza y desaparece a los 4,2 s', async 
   await page.clock.runFor(200);
   await expect(avisoBreve(page)).toHaveCount(0);
 });
+
+test('el panel y la ventana admiten antetítulo y subtítulo, y se nombran por su título', async ({ page }) => {
+  await abrirBanco(page);
+  await page.getByRole('button', { name: 'Abrir panel de auditoría' }).click();
+  const panel = page.getByRole('dialog');
+  await expect(panel).toHaveAccessibleName('Muestra de panel de auditoría');
+  await expect(panel.getByText('Antetítulo de muestra')).toBeVisible();
+  await expect(panel.getByText('Subtítulo de muestra')).toBeVisible();
+  await page.keyboard.press('Escape');
+
+  await page.getByRole('button', { name: 'Abrir ventana' }).click();
+  await expect(page.getByRole('dialog').getByText('Subtítulo de muestra')).toBeVisible();
+});
+
+test('el desplegable se alinea al lado que se pida y no se sale de la pantalla', async ({ page }) => {
+  await abrirBanco(page);
+  const { width } = page.viewportSize()!;
+  for (const lado of ['izquierda', 'derecha'] as const) {
+    const boton = page.getByRole('button', { name: `Muestra ${lado}` });
+    await boton.click();
+    const origen = (await boton.boundingBox())!;
+    const caja = (await page.getByRole('group', { name: `Muestra ${lado}` }).boundingBox())!;
+    expect(caja.x).toBeGreaterThanOrEqual(0);
+    expect(caja.x + caja.width).toBeLessThanOrEqual(width);
+    if (width >= 640) {
+      const borde = (c: typeof caja) => (lado === 'izquierda' ? c.x : c.x + c.width);
+      expect(Math.abs(borde(caja) - borde(origen))).toBeLessThanOrEqual(1);
+    }
+    await page.keyboard.press('Escape');
+  }
+});

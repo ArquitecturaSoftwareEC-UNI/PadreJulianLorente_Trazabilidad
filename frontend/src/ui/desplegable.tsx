@@ -11,6 +11,7 @@ export function Desplegable({
   etiqueta,
   claseBoton = BOTON,
   clase = 'w-80',
+  alineado = 'derecha',
   children,
 }: {
   /** Lo que se ve dentro del botón. */
@@ -20,6 +21,8 @@ export function Desplegable({
   claseBoton?: string;
   /** Ancho desde 640 px; por debajo ocupa la pantalla. */
   clase?: string;
+  /** Borde del botón con el que se alinea lo que abre. */
+  alineado?: 'izquierda' | 'derecha';
   children: (cerrar: () => void) => ReactNode;
 }) {
   const [abierto, setAbierto] = useState(false);
@@ -61,7 +64,7 @@ export function Desplegable({
         <div
           role="group"
           aria-label={etiqueta}
-          className={`absolute top-10 right-0 z-40 rounded-xl border border-slate-200 bg-white p-4 text-[13px] shadow-xl max-sm:fixed max-sm:inset-x-3 max-sm:top-14 max-sm:w-auto ${clase}`}
+          className={`absolute top-10 ${alineado === 'izquierda' ? 'left-0' : 'right-0'} z-40 rounded-xl border border-slate-200 bg-white p-4 text-[13px] shadow-xl max-sm:fixed max-sm:inset-x-3 max-sm:top-14 max-sm:w-auto ${clase}`}
         >
           {children(() => setAbierto(false))}
         </div>
