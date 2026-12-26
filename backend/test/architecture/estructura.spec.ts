@@ -79,3 +79,23 @@ describe('estructura del repositorio', () => {
     expect(catalogo).toContain(`../${area}/textos`);
   });
 });
+
+// specs/004, research R-10: en contenedores, web y API comparten origen.
+describe('reenvío de «/api/» en la web', () => {
+  const nginx = readFileSync(join(FRONTEND, 'nginx.conf'), 'utf8');
+  const bloque = (ruta: string) => new RegExp(`location ${ruta} \\{([^}]*)\\}`).exec(nginx)?.[1] ?? '';
+
+  it('reenvía a la API, que se resuelve al atender y con el puerto de la configuración', () => {
+    expect(nginx).toContain('resolver 127.0.0.11');
+    expect(nginx).toContain('set $api http://api:${PUERTO_API};');
+    expect(bloque('/api/')).toContain('proxy_pass $api;');
+    expect(bloque('/api/')).toContain('proxy_buffering off;');
+  });
+
+  // Los parámetros del retorno llevan el código de ingreso (FR-024).
+  it('del ingreso no registra accesos ni errores', () => {
+    expect(bloque('/api/acceso/')).toContain('proxy_pass $api;');
+    expect(bloque('/api/acceso/')).toContain('access_log off;');
+    expect(bloque('/api/acceso/')).toContain('error_log /dev/null;');
+  });
+});

@@ -1,0 +1,157 @@
+/* Medidas y colores de «screen-login» del prototipo. */
+.acceso {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2rem;
+  padding: 3rem 1rem;
+  background: #fafafa;
+  color: #0f172a;
+  font-family:
+    Inter,
+    'Plus Jakarta Sans',
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.acceso-centro {
+  width: 100%;
+  max-width: 420px;
+  margin: auto;
+}
+
+.acceso-marca {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-bottom: 2rem;
+  line-height: 1.25;
+}
+
+.acceso-escudo {
+  position: relative;
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  display: grid;
+  place-items: center;
+  border-radius: 0.5rem;
+  background: #1e3a8a;
+  color: #fff;
+}
+
+.acceso-escudo svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.acceso-escudo span {
+  position: absolute;
+  top: -0.125rem;
+  right: -0.125rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: #d97706;
+  box-shadow: 0 0 0 2px #fafafa;
+}
+
+.acceso-entidad {
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  color: #020617;
+}
+
+.acceso-sistema {
+  font-size: 13px;
+  color: #475569;
+}
+
+.acceso-tarjeta {
+  background: #fff;
+  border: 1px solid rgb(226 232 240 / 80%);
+  border-radius: 1rem;
+  padding: 1.75rem;
+  box-shadow: 0 1px 3px rgb(15 23 42 / 4%);
+}
+
+.acceso-tarjeta h1 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  color: #020617;
+}
+
+.acceso-descripcion {
+  margin: 0.25rem 0 1.25rem;
+  font-size: 13px;
+  color: #475569;
+}
+
+.acceso-aviso {
+  margin-bottom: 1.25rem;
+  padding: 0.25rem 0 0.25rem 0.875rem;
+  border-left: 3px solid #ef4444;
+  font-size: 13px;
+}
+
+.acceso-aviso strong {
+  font-weight: 600;
+  color: #b91c1c;
+}
+
+.acceso-aviso p {
+  margin: 0.125rem 0 0;
+  color: #475569;
+}
+
+.acceso-tarjeta button {
+  width: 100%;
+  min-height: 2.5rem;
+  padding: 0.5rem 1rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: #1e3a8a;
+  color: #fff;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.acceso-tarjeta button:hover {
+  background: #172e6e;
+}
+
+.acceso-tarjeta button:focus-visible {
+  outline: 2px solid #d97706;
+  outline-offset: 2px;
+}
+
+.acceso-garantias {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid #f1f5f9;
+  font-size: 13px;
+  color: #64748b;
+}
+
+.acceso footer {
+  text-align: center;
+  font-size: 13px;
+  color: #64748b;
+}

@@ -51,6 +51,9 @@ services:
       dockerfile: frontend/Dockerfile
       args:
         NEXT_PUBLIC_URL_API: ${NEXT_PUBLIC_URL_API:-}
+    environment:
+      # Adonde Nginx reenvía «/api/».
+      PUERTO_API: ${PUERTO_API}
     ports:
       - '${DIRECCION_PUBLICACION:-127.0.0.1}:${PUERTO_WEB:?defina PUERTO_WEB en .env}:80'
     healthcheck:

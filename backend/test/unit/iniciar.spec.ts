@@ -53,6 +53,14 @@ describe.each<Proceso>(['api', 'worker'])('arranque del proceso %s', (proceso) =
     expect(respuesta.headers).not.toHaveProperty('x-powered-by');
   });
 
+  it('atiende el ingreso solo en la API', async () => {
+    const respuesta = await servidor().get('/api/acceso/inicio');
+    // El proveedor ficticio de estas pruebas no existe: la API lo dice volviendo a la web.
+    const esperado =
+      proceso === 'api' ? [302, 'https://trazabilidad.example?acceso=no-disponible'] : [404, undefined];
+    expect([respuesta.status, respuesta.headers.location]).toEqual(esperado);
+  });
+
   it('escucha únicamente en su propio puerto', async () => {
     expect(await estaLibre(puertoDelOtro)).toBe(true);
   });
