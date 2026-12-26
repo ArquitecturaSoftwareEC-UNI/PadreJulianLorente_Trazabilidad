@@ -76,10 +76,10 @@ Rutas desde la raíz del repositorio. `[P]` = puede hacerse en paralelo. Cada fa
 
 **Goal**: 3 puertos sin proveedor. **Independent Test**: cada flujo alterno se provoca con el sustituto.
 
-- [ ] T034 [P] [US4] Prueba, `IPasarelaNotificaciones` y sustituto de `contracts/puertos-salida.md` en `backend/test/unit/utilitarios/notificaciones/pasarela.spec.ts` y `backend/src/utilitarios/notificaciones/`
-- [ ] T035 [P] [US4] Prueba, `IGeneradorReportes` y sustituto en `backend/test/unit/utilitarios/reportes/generador.spec.ts` y `backend/src/utilitarios/reportes/`
-- [ ] T036 [P] [US4] Prueba, `IServicioPrivacidad` y sustituto (incluido «no garantizado») en `backend/test/unit/utilitarios/seguridad/privacidad.spec.ts` y `backend/src/utilitarios/seguridad/`
-- [ ] T037 [US4] Prueba en `backend/test/architecture/estructura.spec.ts`: ningún módulo de la aplicación enlaza el sustituto de privacidad
+- [X] T034 [P] [US4] Prueba, `IPasarelaNotificaciones` y sustituto de `contracts/puertos-salida.md` en `backend/test/unit/utilitarios/notificaciones/pasarela.spec.ts` y `backend/src/utilitarios/notificaciones/`
+- [X] T035 [P] [US4] Prueba, `IGeneradorReportes` y sustituto en `backend/test/unit/utilitarios/reportes/generador.spec.ts` y `backend/src/utilitarios/reportes/`
+- [X] T036 [P] [US4] Prueba, `IServicioPrivacidad` y sustituto (incluido «no garantizado») en `backend/test/unit/utilitarios/seguridad/privacidad.spec.ts` y `backend/src/utilitarios/seguridad/`
+- [X] T037 [US4] Prueba en `backend/test/architecture/estructura.spec.ts`: ningún módulo de la aplicación enlaza el sustituto de privacidad
 
 ## Phase 7: Polish
 
