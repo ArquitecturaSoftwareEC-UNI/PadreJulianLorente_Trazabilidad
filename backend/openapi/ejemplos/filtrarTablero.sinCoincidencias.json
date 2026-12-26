@@ -1,0 +1,155 @@
+{
+  "estado": "disponible",
+  "generadoEn": "2026-12-18T17:00:00.000Z",
+  "fuentes": [
+    {
+      "fuente": "Redmine",
+      "ultimaConsolidacion": "2026-12-18T17:00:00.000Z",
+      "conRespaldo": false
+    },
+    {
+      "fuente": "GLPI",
+      "ultimaConsolidacion": "2026-12-18T17:00:00.000Z",
+      "conRespaldo": false
+    },
+    {
+      "fuente": "GitLab",
+      "ultimaConsolidacion": "2026-12-18T17:00:00.000Z",
+      "conRespaldo": false
+    },
+    {
+      "fuente": "SonarQube",
+      "ultimaConsolidacion": "2026-12-18T17:00:00.000Z",
+      "conRespaldo": false
+    }
+  ],
+  "resumen": {
+    "capacidad": {
+      "horas": 0,
+      "horasBase": 0,
+      "porcentaje": 0,
+      "sobre40h": 0
+    },
+    "avance": {
+      "verificado": 0,
+      "reportado": 0,
+      "entregasAjustadas": 0
+    },
+    "eficienciaPromedio": null,
+    "bloqueos": 0,
+    "sinVinculo": 0
+  },
+  "embudo": [
+    {
+      "etapa": "1_Analisis",
+      "total": 0,
+      "porcentaje": 0,
+      "maxDiasHabiles": 0,
+      "plazoSuperado": false,
+      "concentracion": false,
+      "expedienteDestacado": null
+    },
+    {
+      "etapa": "2_Desarrollo",
+      "total": 0,
+      "porcentaje": 0,
+      "maxDiasHabiles": 0,
+      "plazoSuperado": false,
+      "concentracion": false,
+      "expedienteDestacado": null
+    },
+    {
+      "etapa": "3_Certificacion",
+      "total": 0,
+      "porcentaje": 0,
+      "maxDiasHabiles": 0,
+      "plazoSuperado": false,
+      "concentracion": false,
+      "expedienteDestacado": null
+    },
+    {
+      "etapa": "4_Despliegue",
+      "total": 0,
+      "porcentaje": 0,
+      "maxDiasHabiles": 0,
+      "plazoSuperado": false,
+      "concentracion": false,
+      "expedienteDestacado": null
+    },
+    {
+      "etapa": "5_Estabilizacion",
+      "total": 0,
+      "porcentaje": 0,
+      "maxDiasHabiles": 0,
+      "plazoSuperado": false,
+      "concentracion": false,
+      "expedienteDestacado": null
+    }
+  ],
+  "atencion": [],
+  "desarrolladores": [],
+  "modulos": [
+    {
+      "modulo": "FitSwitch",
+      "horas": 0,
+      "expedientes": 0,
+      "incidentes": 0,
+      "hallazgosCalidad": 0,
+      "estado": "sin-actividad",
+      "expedienteDestacado": null
+    },
+    {
+      "modulo": "SWI",
+      "horas": 0,
+      "expedientes": 0,
+      "incidentes": 0,
+      "hallazgosCalidad": 0,
+      "estado": "sin-actividad",
+      "expedienteDestacado": null
+    },
+    {
+      "modulo": "CanalesElectronicos",
+      "horas": 0,
+      "expedientes": 0,
+      "incidentes": 0,
+      "hallazgosCalidad": 0,
+      "estado": "sin-actividad",
+      "expedienteDestacado": null
+    },
+    {
+      "modulo": "Credito",
+      "horas": 0,
+      "expedientes": 0,
+      "incidentes": 0,
+      "hallazgosCalidad": 0,
+      "estado": "sin-actividad",
+      "expedienteDestacado": null
+    },
+    {
+      "modulo": "Antifraude",
+      "horas": 0,
+      "expedientes": 0,
+      "incidentes": 0,
+      "hallazgosCalidad": 0,
+      "estado": "sin-actividad",
+      "expedienteDestacado": null
+    },
+    {
+      "modulo": "Nomina",
+      "horas": 0,
+      "expedientes": 0,
+      "incidentes": 0,
+      "hallazgosCalidad": 0,
+      "estado": "sin-actividad",
+      "expedienteDestacado": null
+    }
+  ],
+  "proyectos": [],
+  "sinVinculo": [],
+  "alertasPendientes": 2,
+  "filtros": {
+    "etapa": "5_Estabilizacion",
+    "modulo": "Antifraude"
+  },
+  "sinCoincidencias": true
+}

@@ -1,0 +1,101 @@
+{
+  "codigoInforme": "INF-2026-T4",
+  "periodo": "2026-T4",
+  "totales": {
+    "proyectosPoa": 6,
+    "requerimientos": 4,
+    "iniciativas": 2,
+    "incidentes": 9
+  },
+  "cumplimiento": 62.5,
+  "certificaciones": {
+    "aTiempo": 1,
+    "atrasadas": 1
+  },
+  "porModulo": [
+    {
+      "modulo": "FitSwitch",
+      "totales": {
+        "proyectosPoa": 1,
+        "requerimientos": 0,
+        "iniciativas": 1,
+        "incidentes": 2
+      },
+      "cumplimiento": 75,
+      "certificaciones": {
+        "aTiempo": 0,
+        "atrasadas": 0
+      }
+    },
+    {
+      "modulo": "SWI",
+      "totales": {
+        "proyectosPoa": 1,
+        "requerimientos": 1,
+        "iniciativas": 0,
+        "incidentes": 3
+      },
+      "cumplimiento": 33.3,
+      "certificaciones": {
+        "aTiempo": 0,
+        "atrasadas": 0
+      }
+    },
+    {
+      "modulo": "CanalesElectronicos",
+      "totales": {
+        "proyectosPoa": 1,
+        "requerimientos": 0,
+        "iniciativas": 1,
+        "incidentes": 2
+      },
+      "cumplimiento": 50,
+      "certificaciones": {
+        "aTiempo": 0,
+        "atrasadas": 0
+      }
+    },
+    {
+      "modulo": "Credito",
+      "totales": {
+        "proyectosPoa": 1,
+        "requerimientos": 1,
+        "iniciativas": 0,
+        "incidentes": 2
+      },
+      "cumplimiento": 10,
+      "certificaciones": {
+        "aTiempo": 0,
+        "atrasadas": 0
+      }
+    },
+    {
+      "modulo": "Antifraude",
+      "totales": {
+        "proyectosPoa": 1,
+        "requerimientos": 1,
+        "iniciativas": 0,
+        "incidentes": 0
+      },
+      "cumplimiento": 85,
+      "certificaciones": {
+        "aTiempo": 0,
+        "atrasadas": 1
+      }
+    },
+    {
+      "modulo": "Nomina",
+      "totales": {
+        "proyectosPoa": 1,
+        "requerimientos": 1,
+        "iniciativas": 0,
+        "incidentes": 0
+      },
+      "cumplimiento": 60,
+      "certificaciones": {
+        "aTiempo": 1,
+        "atrasadas": 0
+      }
+    }
+  ]
+}

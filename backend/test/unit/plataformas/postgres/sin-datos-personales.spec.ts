@@ -2,9 +2,17 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { casos, volumen } from '../../../../src/plataformas/postgres/semilla/casos';
 
-// SC-006: ni la semilla ni las pruebas contienen cédulas, números de cuenta o correos particulares de socios.
+// SC-006: ni la semilla, los simuladores, los ejemplos de la API o las pruebas contienen cédulas, números de cuenta o
+// correos particulares de socios.
 const RAIZ = join(__dirname, '..', '..', '..', '..', '..');
-const CARPETAS = ['backend/src/plataformas/postgres/semilla', 'backend/test', 'frontend/e2e'];
+const CARPETAS = [
+  'backend/src/plataformas/postgres/semilla',
+  // El escenario «datosPersonales» arma sus datos ficticios al ejecutarse: en el código no queda ninguno.
+  'backend/src/utilitarios/integracion-externa/simuladores',
+  'backend/openapi',
+  'backend/test',
+  'frontend/e2e',
+];
 
 // Cédulas y cuentas: 10 o más dígitos seguidos (o cédula con guion). Los tramos de un UUID no cuentan.
 const NUMERO = /(?<![\w-])(\d{10,}|\d{9}-\d)(?![\w-])/g;

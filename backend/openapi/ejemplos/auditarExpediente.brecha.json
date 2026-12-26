@@ -1,0 +1,108 @@
+{
+  "expediente": {
+    "codigo": "EXP-104",
+    "modulo": "CanalesElectronicos",
+    "etapa": "2_Desarrollo",
+    "diasHabiles": 8,
+    "estadoSincronizacion": "ConsolidadoCompleto"
+  },
+  "responsable": {
+    "codigo": "DEV-05",
+    "nombre": "Persona Ficticia Cinco"
+  },
+  "cadena": {
+    "proyecto": {
+      "codigoPoa": "PETI-2026-03",
+      "nombre": "Renovación de la banca móvil",
+      "prioridad": 3
+    },
+    "especificacion": {
+      "codigoSpec": "INI.TI-201",
+      "tipo": "INI_TI_Iniciativa",
+      "horasEstimadas": 80,
+      "fechaCompromiso": "2026-12-31T14:00:00.000Z"
+    },
+    "tarea": {
+      "codigoIssue": "#104",
+      "asunto": "Inicio de sesión de la banca móvil",
+      "complejidad": "Media_5pts",
+      "puntos": 5,
+      "horasEstimadas": 24,
+      "fechaInicio": "2026-12-08T14:00:00.000Z",
+      "fechaFin": null,
+      "predecesoras": [],
+      "porcentajeReportado": 100,
+      "avanceVerificado": 75
+    },
+    "incidentes": [
+      {
+        "codigoGlpi": "9102",
+        "asunto": "La banca móvil no muestra saldos",
+        "critico": false,
+        "activo": true,
+        "horas": 4
+      }
+    ],
+    "codigo": {
+      "repositorios": ["canales/movil"],
+      "ramas": ["feature/104"],
+      "solicitudes": [
+        {
+          "codigo": "MR-104",
+          "aprobada": false,
+          "revisionPendiente": false
+        }
+      ],
+      "commits": {
+        "feat": 1,
+        "fix": 0,
+        "test": 0,
+        "refactor": 0,
+        "sinTipo": 0
+      },
+      "revisoresQa": [
+        {
+          "codigo": "DEV-03",
+          "nombre": "Persona Ficticia Tres"
+        }
+      ]
+    },
+    "calidad": null
+  },
+  "eslabonesFaltantes": ["calidad"],
+  "brecha": {
+    "porcentajeReportado": 100,
+    "avanceVerificado": 75,
+    "falta": ["solicitud-aprobada", "validaciones-exitosas"]
+  },
+  "divergencia": null,
+  "historial": [
+    {
+      "etapa": "2_Desarrollo",
+      "ingreso": "2026-12-08T14:00:00.000Z",
+      "salida": null,
+      "diasHabiles": 8,
+      "retorno": null,
+      "cuelloDeBotella": false
+    }
+  ],
+  "eficiencia": null,
+  "puntosBloqueo": [
+    {
+      "tipo": "brecha-evidencia",
+      "criticidad": "Media"
+    }
+  ],
+  "enlaces": [
+    {
+      "herramienta": "Redmine",
+      "referencia": "#104",
+      "url": "https://redmine.example/issues/104"
+    },
+    {
+      "herramienta": "GitLab",
+      "referencia": "c0de104",
+      "url": "https://gitlab.example/canales/movil/-/commit/c0de104"
+    }
+  ]
+}

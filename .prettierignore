@@ -16,3 +16,5 @@ skills-lock.json
 backend/test/architecture/casos/
 frontend/next-env.d.ts
 *.md
+# Lo escribe «npm run openapi:generar»; una prueba lo compara con los contratos.
+backend/openapi/openapi.json

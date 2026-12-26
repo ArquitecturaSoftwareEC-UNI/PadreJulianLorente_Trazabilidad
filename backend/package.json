@@ -14,6 +14,7 @@
     "integracion": "jest --selectProjects integration --runInBand",
     "pruebas:integracion": "npm run integracion",
     "arquitectura": "jest --selectProjects architecture",
+    "openapi:generar": "npm run compilar && node scripts/generar-openapi.mjs",
     "bd:preparar": "npm run compilar && node dist/plataformas/postgres/preparar.js",
     "bd:sembrar": "npm run compilar && node dist/plataformas/postgres/semilla/sembrar.js"
   },

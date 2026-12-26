@@ -1,0 +1,46 @@
+{
+  "expediente": {
+    "codigo": "EXP-RAMA-1",
+    "modulo": "CanalesElectronicos",
+    "etapa": null,
+    "diasHabiles": null,
+    "estadoSincronizacion": "TrabajoSinTrazabilidad"
+  },
+  "responsable": {
+    "codigo": "DEV-06",
+    "nombre": "Persona Ficticia Seis"
+  },
+  "cadena": {
+    "proyecto": null,
+    "especificacion": null,
+    "tarea": null,
+    "incidentes": [],
+    "codigo": {
+      "repositorios": ["canales/movil"],
+      "ramas": ["hotfix/conciliacion-ficticia"],
+      "solicitudes": [],
+      "commits": {
+        "feat": 0,
+        "fix": 1,
+        "test": 0,
+        "refactor": 0,
+        "sinTipo": 0
+      },
+      "revisoresQa": []
+    },
+    "calidad": null
+  },
+  "eslabonesFaltantes": ["proyecto", "especificacion", "tarea", "incidente", "calidad"],
+  "brecha": null,
+  "divergencia": null,
+  "historial": [],
+  "eficiencia": null,
+  "puntosBloqueo": [],
+  "enlaces": [
+    {
+      "herramienta": "GitLab",
+      "referencia": "c0de201",
+      "url": "https://gitlab.example/canales/movil/-/commit/c0de201"
+    }
+  ]
+}

@@ -46,17 +46,17 @@ Rutas desde la raíz del repositorio. `[P]` = puede hacerse en paralelo. Cada fa
 **Goal**: esquemas, tipos, OpenAPI, ejemplos y servidor de ejemplo de `contracts/api-web.md`.
 **Independent Test**: cada operación responde en el servidor de ejemplo y sus ejemplos cumplen el contrato.
 
-- [ ] T019 [US2] Prueba en `backend/test/unit/utilitarios/contratos/contratos.spec.ts`: las 10 operaciones; **cada respuesta declarada** (válida, vacía y error, incluidos los 3 errores comunes) tiene ejemplo válido contra su esquema; errores solo con `codigo`; códigos de catálogo iguales a las enumeraciones del dominio; `enlaces` solo `http(s)`; sin nombres de tabla ni campos internos
-- [ ] T020 [US2] Envoltorio de error, códigos de catálogo, lista de operaciones y ejemplos de errores comunes en `backend/src/utilitarios/contratos/{comun,rutas}.ts` y `backend/openapi/ejemplos/`
-- [ ] T021 [P] [US2] Esquemas y todas las variantes del tablero, su actualización y el filtrado en `backend/src/utilitarios/contratos/{tablero,filtrado}.ts` y `backend/openapi/ejemplos/`
-- [ ] T022 [P] [US2] Esquemas y todas las variantes de la auditoría en `backend/src/utilitarios/contratos/auditoria.ts` y `backend/openapi/ejemplos/`
-- [ ] T023 [P] [US2] Esquemas y todas las variantes de alertas en `backend/src/utilitarios/contratos/alertas.ts` y `backend/openapi/ejemplos/`
-- [ ] T024 [P] [US2] Esquemas y todas las variantes del reporte en `backend/src/utilitarios/contratos/reportes.ts` y `backend/openapi/ejemplos/`
-- [ ] T025 [US2] Prueba de desvío en `backend/test/unit/utilitarios/contratos/openapi.spec.ts`; armado del documento en `backend/src/utilitarios/contratos/openapi.ts`; `backend/scripts/generar-openapi.mjs` (sobre lo compilado en `dist/`) y script `openapi:generar` en `backend/package.json`; versionar `backend/openapi/openapi.json`
-- [ ] T026 [P] [US2] Prueba y `flujoDeEventos(suscribir)` (libera la suscripción al cerrar) en `backend/test/unit/utilitarios/contratos/flujo.spec.ts` y `backend/src/utilitarios/contratos/flujo.ts`
-- [ ] T027 [US2] Prueba y servidor de ejemplo con `node:http` en `backend/test/unit/utilitarios/contratos/api-ejemplo.spec.ts` y `backend/scripts/api-ejemplo.mjs`; script `api:ejemplo` en `package.json`
-- [ ] T028 [US2] Tipos para la web (`import type`) en `frontend/src/contratos/index.ts`, `urlApi` en `frontend/src/contratos/api.ts` y traducción de cada código en `frontend/src/textos/dominio.ts`; pruebas en `backend/test/unit/utilitarios/contratos/{textos-dominio,url-api}.spec.ts` (ningún código sin texto) y compilación de la imagen web comprobada
-- [ ] T029 [US2] Ampliar `backend/test/unit/plataformas/postgres/sin-datos-personales.spec.ts` para revisar también `backend/openapi` y `backend/src/utilitarios/integracion-externa/simuladores` (SC-006)
+- [X] T019 [US2] Prueba en `backend/test/unit/utilitarios/contratos/contratos.spec.ts`: las 10 operaciones; **cada respuesta declarada** (válida, vacía y error, incluidos los 3 errores comunes) tiene ejemplo válido contra su esquema; errores solo con `codigo`; códigos de catálogo iguales a las enumeraciones del dominio; `enlaces` solo `http(s)`; sin nombres de tabla ni campos internos
+- [X] T020 [US2] Envoltorio de error, códigos de catálogo, lista de operaciones y ejemplos de errores comunes en `backend/src/utilitarios/contratos/{comun,rutas}.ts` y `backend/openapi/ejemplos/`
+- [X] T021 [P] [US2] Esquemas y todas las variantes del tablero, su actualización y el filtrado en `backend/src/utilitarios/contratos/{tablero,filtrado}.ts` y `backend/openapi/ejemplos/`
+- [X] T022 [P] [US2] Esquemas y todas las variantes de la auditoría en `backend/src/utilitarios/contratos/auditoria.ts` y `backend/openapi/ejemplos/`
+- [X] T023 [P] [US2] Esquemas y todas las variantes de alertas en `backend/src/utilitarios/contratos/alertas.ts` y `backend/openapi/ejemplos/`
+- [X] T024 [P] [US2] Esquemas y todas las variantes del reporte en `backend/src/utilitarios/contratos/reportes.ts` y `backend/openapi/ejemplos/`
+- [X] T025 [US2] Prueba de desvío en `backend/test/unit/utilitarios/contratos/openapi.spec.ts`; armado del documento en `backend/src/utilitarios/contratos/openapi.ts`; `backend/scripts/generar-openapi.mjs` (sobre lo compilado en `dist/`) y script `openapi:generar` en `backend/package.json`; versionar `backend/openapi/openapi.json`
+- [X] T026 [P] [US2] Prueba y `flujoDeEventos(suscribir)` (libera la suscripción al cerrar) en `backend/test/unit/utilitarios/contratos/flujo.spec.ts` y `backend/src/utilitarios/contratos/flujo.ts`
+- [X] T027 [US2] Prueba y servidor de ejemplo con `node:http` en `backend/test/unit/utilitarios/contratos/api-ejemplo.spec.ts` y `backend/scripts/api-ejemplo.mjs`; script `api:ejemplo` en `package.json`
+- [X] T028 [US2] Tipos para la web (`import type`) en `frontend/src/contratos/index.ts`, `urlApi` en `frontend/src/contratos/api.ts` y traducción de cada código en `frontend/src/textos/dominio.ts`; pruebas en `backend/test/unit/utilitarios/contratos/{textos-dominio,url-api}.spec.ts` (ningún código sin texto) y compilación de la imagen web comprobada
+- [X] T029 [US2] Ampliar `backend/test/unit/plataformas/postgres/sin-datos-personales.spec.ts` para revisar también `backend/openapi` y `backend/src/utilitarios/integracion-externa/simuladores` (SC-006)
 
 **Checkpoint**: `023`, `030`, `013`, `032` y `033` pueden construir su pantalla sin esperar datos.
 

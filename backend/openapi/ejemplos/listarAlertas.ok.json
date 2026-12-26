@@ -1,0 +1,68 @@
+{
+  "alertas": [
+    {
+      "codigo": "ALT-001",
+      "motivo": "SobrecargaMayor40h",
+      "criticidad": "Alta",
+      "modulo": null,
+      "mensaje": "Persona Ficticia Cuatro registra 41 horas esta semana y supera las 40 disponibles.",
+      "emitidaEn": "2026-12-18T14:00:00.000Z",
+      "estado": "Emitida",
+      "entregas": [
+        {
+          "canal": "CanalMensajeriaCorporativo",
+          "resultado": "Enviada",
+          "fecha": "2026-12-18T14:00:00.000Z"
+        }
+      ],
+      "gestionadaPor": null,
+      "gestionadaEn": null,
+      "codigoExpediente": null
+    },
+    {
+      "codigo": "ALT-002",
+      "motivo": "CertificacionMayor5Dias",
+      "criticidad": "Critica",
+      "modulo": "Antifraude",
+      "mensaje": "Antifraude: un trabajo de Persona Ficticia Seis lleva 6 días hábiles en Certificación.",
+      "emitidaEn": "2026-12-18T14:00:00.000Z",
+      "estado": "EnSeguimiento",
+      "entregas": [
+        {
+          "canal": "CanalMensajeriaCorporativo",
+          "resultado": "Enviada",
+          "fecha": "2026-12-18T14:00:00.000Z"
+        },
+        {
+          "canal": "ServicioCorreoCorporativo",
+          "resultado": "Enviada",
+          "fecha": "2026-12-18T14:00:00.000Z"
+        }
+      ],
+      "gestionadaPor": "pmo.ficticia",
+      "gestionadaEn": "2026-12-18T15:00:00.000Z",
+      "codigoExpediente": "EXP-106"
+    },
+    {
+      "codigo": "ALT-003",
+      "motivo": "RetornoPorFallo",
+      "criticidad": "Media",
+      "modulo": "Nomina",
+      "mensaje": "Nómina: un trabajo de Persona Ficticia Cinco volvió a Desarrollo porque falló su certificación.",
+      "emitidaEn": "2026-12-02T14:00:00.000Z",
+      "estado": "Atendida",
+      "entregas": [
+        {
+          "canal": "CanalMensajeriaCorporativo",
+          "resultado": "Enviada",
+          "fecha": "2026-12-02T14:00:00.000Z"
+        }
+      ],
+      "gestionadaPor": "jefatura.ficticia",
+      "gestionadaEn": "2026-12-03T14:00:00.000Z",
+      "codigoExpediente": "EXP-107"
+    }
+  ],
+  "pendientes": 2,
+  "suprimidas24h": 1
+}
