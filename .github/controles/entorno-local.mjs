@@ -109,7 +109,11 @@ async function comprobar(nombre, accion) {
 process.on('SIGINT', () => {});
 
 try {
-  await comprobar('Los cinco servicios levantan y quedan operativos', () => levantar('--build'));
+  await comprobar('Los cinco servicios levantan y quedan operativos', async () => {
+    // La web se construye con el banco de pruebas (specs/005): levantar con «--build» la rehacería sin él.
+    await compose(['build', '--build-arg', 'BANCO_UI=si']);
+    await levantar();
+  });
   if (resultados.every((resultado) => resultado.correcto)) {
     await comprobar('La API responde /estado', () => operativo(URL_API));
     await comprobar('El worker responde /estado', () => operativo(URL_WORKER));

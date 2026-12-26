@@ -1,6 +1,7 @@
 import 'reflect-metadata';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
+import { transpileModule, ModuleKind } from 'typescript';
 
 // FR-001: árbol de docs/vista-desarrollo-componentes.md §6.1.
 const BACKEND = join(__dirname, '..', '..');
@@ -133,5 +134,68 @@ describe('rutas públicas', () => {
       'utilitarios/seguridad/acceso/acceso.controlador.ts:AccesoControlador',
       'utilitarios/seguridad/acceso/sesion.controlador.ts:cerrar',
     ]);
+  });
+});
+
+// specs/005: la base no conoce a los lotes y los lotes solo se cruzan por un punto (FR-016, FR-019).
+describe('imports de la web', () => {
+  const SRC = join(FRONTEND, 'src');
+  const archivos = (existsSync(SRC) ? (readdirSync(SRC, { recursive: true }) as string[]) : [])
+    .map((archivo) => archivo.replaceAll('\\', '/'))
+    .filter((archivo) => /\.tsx?$/.test(archivo));
+
+  /** Lo que importa cada archivo, como ruta dentro de «src/» y sin extensión. */
+  const imports = archivos.flatMap((archivo) =>
+    [...readFileSync(join(SRC, archivo), 'utf8').matchAll(/(?:from|import)\s*\(?\s*['"](\.[^'"]+)['"]/g)].map(
+      ([, ruta]) => ({
+        origen: archivo,
+        destino: relative(SRC, resolve(SRC, dirname(archivo), ruta)).replaceAll('\\', '/'),
+      }),
+    ),
+  );
+  const carpeta = (ruta: string) => ruta.split('/')[0];
+
+  it('la base de la interfaz no importa ningún área ni «app/»', () => {
+    expect(archivos.some((archivo) => archivo.startsWith('ui/'))).toBe(true);
+    const prohibidos = imports.filter(
+      ({ origen, destino }) => carpeta(origen) === 'ui' && [...AREAS_WEB, 'app'].includes(carpeta(destino)),
+    );
+    expect(prohibidos).toEqual([]);
+  });
+
+  it('entre áreas solo «tablero» usa «filtros/use-tablero-filtrado»', () => {
+    const cruces = imports.filter(
+      ({ origen, destino }) =>
+        AREAS_WEB.includes(carpeta(origen)) &&
+        AREAS_WEB.includes(carpeta(destino)) &&
+        carpeta(origen) !== carpeta(destino) &&
+        !(carpeta(origen) === 'tablero' && destino === 'filtros/use-tablero-filtrado'),
+    );
+    expect(cruces).toEqual([]);
+  });
+});
+
+// specs/005, research R-08: el banco de pruebas no existe en producción (FR-022).
+describe('banco de pruebas de la web', () => {
+  const extensiones = (banco?: string): string[] => {
+    const fuente = readFileSync(join(FRONTEND, 'next.config.ts'), 'utf8');
+    const { outputText } = transpileModule(fuente, { compilerOptions: { module: ModuleKind.CommonJS } });
+    const modulo = { exports: {} as { default?: { pageExtensions?: string[] } } };
+    new Function('module', 'exports', 'process', outputText)(modulo, modulo.exports, {
+      env: { BANCO_UI: banco },
+    });
+    return modulo.exports.default?.pageExtensions ?? [];
+  };
+
+  it('solo se compila con «BANCO_UI=si»', () => {
+    expect(extensiones('si')).toContain('banco.tsx');
+    for (const valor of [undefined, '', 'no']) expect(extensiones(valor)).not.toContain('banco.tsx');
+  });
+
+  it('la imagen no lo incluye salvo que se pida', () => {
+    const dockerfile = readFileSync(join(FRONTEND, 'Dockerfile'), 'utf8').replaceAll('\r', '');
+    expect(dockerfile).toMatch(/^ARG BANCO_UI=$/m);
+    expect(dockerfile).toMatch(/^ENV BANCO_UI=\$BANCO_UI$/m);
+    expect(readFileSync(join(BACKEND, '..', 'docker-compose.yml'), 'utf8')).not.toContain('BANCO_UI');
   });
 });

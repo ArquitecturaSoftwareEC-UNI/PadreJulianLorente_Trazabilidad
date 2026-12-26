@@ -4,6 +4,7 @@ import { textosAlertasReportes } from '../alertas-reportes/textos';
 import { textosAuditoria } from '../auditoria/textos';
 import { textosFiltros } from '../filtros/textos';
 import { textosTablero } from '../tablero/textos';
+import { textosBase } from '../ui/textos';
 
 export const textos = {
   inicio: {
@@ -13,6 +14,7 @@ export const textos = {
     estado: 'La plataforma está en preparación. Las vistas estarán disponibles próximamente.',
   },
   acceso: textosAcceso,
+  base: textosBase,
   tablero: textosTablero,
   filtros: textosFiltros,
   auditoria: textosAuditoria,

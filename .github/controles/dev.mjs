@@ -16,6 +16,8 @@ process.loadEnvFile(join(RAIZ, '.env'));
 
 // En desarrollo la web y la API van en puertos distintos (specs/004, research R-10).
 process.env.NEXT_PUBLIC_URL_API ||= `http://localhost:${process.env.PUERTO_API}`;
+// El banco de pruebas de la interfaz, que las pruebas del navegador necesitan (specs/005).
+process.env.BANCO_UI ||= 'si';
 // El proveedor de identidad simulado, salvo que la configuración apunte a uno real.
 const simulado = ['localhost', '127.0.0.1'].includes(URL.parse(process.env.OIDC_EMISOR ?? '')?.hostname);
 
