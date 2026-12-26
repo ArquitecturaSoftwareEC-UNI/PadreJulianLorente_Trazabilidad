@@ -11,6 +11,12 @@ const VALIDAS = {
   INTERVALO_SINCRONIZACION_MINUTOS: '5',
   LIMITE_ESPERA_EXTERNA_MS: '10000',
   REINTENTOS_EXTERNOS: '3',
+  OIDC_EMISOR: 'https://identidad.example',
+  OIDC_URL_RETORNO: 'https://trazabilidad.example/api/acceso/retorno',
+  URL_WEB: 'https://trazabilidad.example',
+  OIDC_ID_CLIENTE: 'trazabilidad-web',
+  OIDC_VALOR_JEFE: 'jefatura',
+  OIDC_VALOR_PMO: 'pmo',
 };
 const ENCABEZADO = 'No se puede iniciar: revise estas variables de entorno.\n';
 

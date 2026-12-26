@@ -13,5 +13,7 @@ COPY frontend/ frontend/
 RUN npm run compilar --workspace frontend
 
 FROM nginx:1.26-alpine
-COPY frontend/nginx.conf /etc/nginx/conf.d/default.conf
+# Como plantilla: el puerto de la API se toma del entorno al arrancar.
+ENV PUERTO_API=3000
+COPY frontend/nginx.conf /etc/nginx/templates/default.conf.template
 COPY --from=compilacion /app/frontend/out /usr/share/nginx/html

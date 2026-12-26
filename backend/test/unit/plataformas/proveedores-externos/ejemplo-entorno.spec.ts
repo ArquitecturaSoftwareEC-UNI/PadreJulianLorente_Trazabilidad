@@ -37,6 +37,20 @@ const DE_LAS_FUENTES = [
   'DESTINATARIOS_ALERTAS',
   'NEXT_PUBLIC_URL_API',
 ];
+// specs/004-acceso-privacidad: ingreso institucional y sesión.
+const DEL_ACCESO = [
+  'OIDC_EMISOR',
+  'OIDC_URL_RETORNO',
+  'URL_WEB',
+  'OIDC_ID_CLIENTE',
+  'OIDC_SECRETO_CLIENTE',
+  'OIDC_ATRIBUTO_ROL',
+  'OIDC_ATRIBUTO_CUENTA',
+  'OIDC_VALOR_JEFE',
+  'OIDC_VALOR_PMO',
+  'SESION_INACTIVIDAD_MINUTOS',
+  'SESION_MAXIMA_HORAS',
+];
 const DE_LOS_CONTENEDORES = [
   'DIRECCION_PUBLICACION',
   'HOST_SERVICIOS',
@@ -54,13 +68,35 @@ describe('.env.example', () => {
 
   it('contiene exactamente las variables de data-model.md', () => {
     expect(Object.keys(variables).sort()).toEqual(
-      [...DE_LOS_PROCESOS, ...DE_LAS_FUENTES, ...DE_LOS_CONTENEDORES, ...DE_LA_BASE_DE_DATOS].sort(),
+      [
+        ...DE_LOS_PROCESOS,
+        ...DE_LAS_FUENTES,
+        ...DEL_ACCESO,
+        ...DE_LOS_CONTENEDORES,
+        ...DE_LA_BASE_DE_DATOS,
+      ].sort(),
     );
   });
 
   it('no trae ninguna clave de las herramientas externas', () => {
     for (const nombre of DE_LAS_FUENTES.filter((variable) => variable.startsWith('CLAVE_'))) {
       expect(variables[nombre]).toBe('');
+    }
+  });
+
+  it('el proveedor del ejemplo es el simulado, en la propia máquina y sin secreto', () => {
+    expect(new URL(variables.OIDC_EMISOR).hostname).toBe('localhost');
+    expect(variables.OIDC_SECRETO_CLIENTE).toBe('');
+    // «npm run dev» la completa (research R-10).
+    expect(variables.NEXT_PUBLIC_URL_API).toBe('');
+  });
+
+  it('en Compose, el worker no recibe ninguna variable del acceso', () => {
+    const compose = leer('docker-compose.yml');
+    const comunes = compose.slice(compose.indexOf('x-entorno:'), compose.indexOf('x-backend:'));
+    for (const nombre of DEL_ACCESO) {
+      expect(comunes).not.toContain(nombre);
+      expect(compose).toContain(`${nombre}: \${${nombre}`);
     }
   });
 

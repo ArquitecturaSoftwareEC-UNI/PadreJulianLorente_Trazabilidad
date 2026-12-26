@@ -1,6 +1,7 @@
 import type { AlertaOperativa } from './alerta-operativa';
 import type { ExpedienteTrazabilidad } from '../trazabilidad-metricas/expediente-trazabilidad';
 import type { ReporteTrimestral } from './reporte-trimestral';
+import type { IVerificadorSesion } from '../../utilitarios/seguridad/sesion/verificador.puerto';
 import { ErrorOperacionNoImplementada } from '../../utilitarios/validaciones/operacion-no-implementada';
 
 export interface DatosUsuarioGestion {
@@ -12,9 +13,32 @@ export interface DatosUsuarioGestion {
   reportes?: ReporteTrimestral[];
 }
 
+/** Lo implementa «030», con «023»: recibe al usuario y sus filtros. */
+export interface IConsultaTableroUsuario {
+  consultarYFiltrarTablero(usuario: UsuarioGestion): Promise<ExpedienteTrazabilidad[]>;
+}
+
+/** Lo implementa «032». */
+export interface IGestionAlertasUsuario {
+  gestionarAlertaOperativa(usuario: UsuarioGestion): Promise<boolean>;
+}
+
+/**
+ * Con qué se ejecutan las operaciones (specs/004, research R-11). Se declaran aquí porque usan tipos del dominio, que un
+ * utilitario no puede importar.
+ */
+export interface PuertosUsuarioGestion {
+  sesion?: IVerificadorSesion;
+  tablero?: IConsultaTableroUsuario;
+  alertas?: IGestionAlertasUsuario;
+}
+
 /** Sesión del Jefe de Desarrollo o PMO sobre la vista única de solo lectura. Sin contraseñas (D-02). */
 export class UsuarioGestion {
-  constructor(private readonly datos: DatosUsuarioGestion) {}
+  constructor(
+    private readonly datos: DatosUsuarioGestion,
+    private readonly puertos: PuertosUsuarioGestion = {},
+  ) {}
 
   get usuarioInstitucional(): string {
     return this.datos.usuarioInstitucional;
@@ -48,15 +72,22 @@ export class UsuarioGestion {
     return this.datos.reportes ?? [];
   }
 
+  /** «true» si la sesión sigue vigente y autorizada; sin verificador, no la hay. */
   async autenticarSesionTLS13(): Promise<boolean> {
-    throw new ErrorOperacionNoImplementada('UsuarioGestion', 'autenticarSesionTLS13');
+    return this.puertos.sesion?.vigenteYAutorizada() ?? false;
   }
 
   async consultarYFiltrarTablero(): Promise<ExpedienteTrazabilidad[]> {
-    throw new ErrorOperacionNoImplementada('UsuarioGestion', 'consultarYFiltrarTablero');
+    if (!this.puertos.tablero) {
+      throw new ErrorOperacionNoImplementada('UsuarioGestion', 'consultarYFiltrarTablero');
+    }
+    return this.puertos.tablero.consultarYFiltrarTablero(this);
   }
 
   async gestionarAlertaOperativa(): Promise<boolean> {
-    throw new ErrorOperacionNoImplementada('UsuarioGestion', 'gestionarAlertaOperativa');
+    if (!this.puertos.alertas) {
+      throw new ErrorOperacionNoImplementada('UsuarioGestion', 'gestionarAlertaOperativa');
+    }
+    return this.puertos.alertas.gestionarAlertaOperativa(this);
   }
 }

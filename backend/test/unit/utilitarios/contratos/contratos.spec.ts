@@ -15,6 +15,7 @@ import {
 import { EstadoSincronizacion } from '../../../../src/dominios/trazabilidad-metricas/enumeraciones';
 import { Auditoria } from '../../../../src/utilitarios/contratos/auditoria';
 import * as catalogo from '../../../../src/utilitarios/contratos/comun';
+import { CierreSesion, Sesion } from '../../../../src/utilitarios/contratos/sesion';
 import { archivoDeEjemplo, OPERACIONES } from '../../../../src/utilitarios/contratos/rutas';
 
 // specs/003-contratos-puertos, contracts/api-web.md (FR-014, FR-015, FR-016, FR-019).
@@ -32,7 +33,7 @@ const CASOS = OPERACIONES.flatMap((operacion) =>
   })),
 );
 
-it('publica las 10 operaciones de la web, cada una con su ruta y su dueño', () => {
+it('publica las 13 operaciones de la web, cada una con su ruta y su dueño', () => {
   expect(OPERACIONES.map((o) => [o.id, o.metodo, o.ruta, o.implementa])).toEqual([
     ['consultarTablero', 'get', '/api/tablero', '030'],
     ['seguirTablero', 'get', '/api/tablero/actualizaciones', '030'],
@@ -44,6 +45,9 @@ it('publica las 10 operaciones de la web, cada una con su ruta y su dueño', () 
     ['listarPeriodos', 'get', '/api/reportes/periodos', '033'],
     ['previsualizarReporte', 'get', '/api/reportes/trimestral', '033'],
     ['exportarReporte', 'get', '/api/reportes/trimestral/archivo', '033'],
+    ['consultarSesion', 'get', '/api/sesion', '004'],
+    ['avisarActividad', 'post', '/api/sesion/actividad', '004'],
+    ['cerrarSesion', 'post', '/api/sesion/cierre', '004'],
   ]);
 });
 
@@ -87,6 +91,18 @@ it.each([
   ['los tipos de commit', catalogo.TIPOS_COMMIT, TipoCommit],
 ])('%s son las del dominio', (_nombre, codigos, enumeracion) => {
   expect([...codigos]).toEqual(Object.values(enumeracion));
+});
+
+it('el cierre admite no tener proveedor donde cerrar, pero no un enlace inseguro', () => {
+  expect(CierreSesion.parse({ urlCierreProveedor: null })).toEqual({ urlCierreProveedor: null });
+  expect(CierreSesion.safeParse({ urlCierreProveedor: 'javascript:alert(1)' }).success).toBe(false);
+  expect(CierreSesion.safeParse({}).success).toBe(false);
+});
+
+it('la sesión solo admite los dos roles autorizados', () => {
+  const sesion = { nombre: 'Jefatura Ficticia', rol: 'PMO', venceEn: '2026-12-25T10:00:00Z' };
+  expect(Sesion.safeParse(sesion).success).toBe(true);
+  expect(Sesion.safeParse({ ...sesion, rol: 'Desarrollador' }).success).toBe(false);
 });
 
 it.each(['javascript:alert(1)', 'ftp://origen.example/1', 'sin-direccion'])(

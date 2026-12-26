@@ -4,7 +4,7 @@ import { get } from 'node:http';
 import { join } from 'node:path';
 import { OPERACIONES, archivoDeEjemplo } from '../../../../src/utilitarios/contratos/rutas';
 
-// «npm run api:ejemplo»: las 10 operaciones con sus ejemplos, sin base de datos ni sesión (FR-016, SC-004).
+// «npm run api:ejemplo»: las 13 operaciones con sus ejemplos, sin base de datos ni sesión (FR-016, SC-004).
 const BACKEND = join(__dirname, '..', '..', '..', '..');
 const ejemplo = (archivo: string): unknown =>
   JSON.parse(readFileSync(join(BACKEND, 'openapi', 'ejemplos', archivo), 'utf8'));
@@ -63,6 +63,17 @@ it('sin «variante» responde la válida, y permite a la web de otro puerto leer
   const previa = await fetch(`${base}/api/alertas/ALT-001/gestion`, { method: 'OPTIONS' });
   expect(previa.status).toBe(204);
   expect(previa.headers.get('access-control-allow-headers')).toBe('content-type');
+});
+
+it('a la web de otro origen le permite enviar la sesión', async () => {
+  const origin = 'http://localhost:3001';
+  const respuesta = await fetch(`${base}/api/sesion`, { headers: { origin } });
+  expect(respuesta.headers.get('access-control-allow-origin')).toBe(origin);
+  expect(respuesta.headers.get('access-control-allow-credentials')).toBe('true');
+  const previa = await fetch(`${base}/api/sesion/cierre`, { method: 'OPTIONS', headers: { origin } });
+  expect(previa.status).toBe(204);
+  expect(previa.headers.get('access-control-allow-origin')).toBe(origin);
+  expect(previa.headers.get('access-control-allow-credentials')).toBe('true');
 });
 
 it('el flujo de eventos emite la lista en orden y sigue abierto', async () => {

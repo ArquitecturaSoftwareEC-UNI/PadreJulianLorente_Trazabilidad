@@ -75,9 +75,51 @@ const esquema = z.object({
   DESTINATARIOS_ALERTAS: texto,
 });
 
-export type ConfiguracionEntorno = z.infer<typeof esquema> & { readonly proceso: Proceso };
+const obligatorio = z.string().min(1);
+const web = url(['https:', 'http:']);
 
-const MOTIVOS: Record<keyof z.infer<typeof esquema>, string> = {
+/** Acceso institucional (specs/004-acceso-privacidad, contracts/acceso.md). Solo lo exige la API. */
+const esquemaAcceso = z.object({
+  OIDC_EMISOR: web,
+  OIDC_URL_RETORNO: web,
+  URL_WEB: web,
+  OIDC_ID_CLIENTE: obligatorio,
+  OIDC_SECRETO_CLIENTE: texto,
+  OIDC_ATRIBUTO_ROL: texto,
+  OIDC_ATRIBUTO_CUENTA: texto,
+  OIDC_VALOR_JEFE: obligatorio,
+  OIDC_VALOR_PMO: obligatorio,
+  SESION_INACTIVIDAD_MINUTOS: opcional(entero(1, 30)),
+  SESION_MAXIMA_HORAS: opcional(entero(1, 8)),
+});
+
+/** Fuera de «local», el proveedor, el retorno y la web solo se admiten cifrados. */
+const SOLO_CIFRADAS_FUERA_DE_LOCAL = ['OIDC_EMISOR', 'OIDC_URL_RETORNO', 'URL_WEB'] as const;
+
+export interface ConfiguracionAcceso {
+  readonly emisor: string;
+  readonly urlRetorno: string;
+  readonly urlWeb: string;
+  readonly idCliente: string;
+  /** Ausente en un cliente público (solo PKCE). */
+  readonly secretoCliente?: string;
+  readonly atributoRol: string;
+  readonly atributoCuenta: string;
+  readonly valorJefe: string;
+  readonly valorPmo: string;
+  readonly inactividadMinutos: number;
+  readonly maximaHoras: number;
+}
+
+export type ConfiguracionEntorno = z.infer<typeof esquema> & {
+  readonly proceso: Proceso;
+  /** Solo en la API. */
+  readonly acceso?: ConfiguracionAcceso;
+};
+
+type Variable = keyof z.infer<typeof esquema> | keyof z.infer<typeof esquemaAcceso>;
+
+const MOTIVOS: Record<Variable, string> = {
   ENTORNO: 'debe ser local, pruebas o produccion',
   PUERTO_API: 'debe ser un entero de 1 a 65535',
   PUERTO_WORKER: 'debe ser un entero de 1 a 65535',
@@ -102,7 +144,34 @@ const MOTIVOS: Record<keyof z.infer<typeof esquema>, string> = {
   URL_CORREO: 'no es un texto válido',
   REMITENTE_CORREO: 'no es un texto válido',
   DESTINATARIOS_ALERTAS: 'no es un texto válido',
+  OIDC_EMISOR: 'falta o no es una dirección web válida; fuera de local, https',
+  OIDC_URL_RETORNO: 'falta o no es una dirección web válida; fuera de local, https',
+  URL_WEB: 'falta o no es una dirección web válida; fuera de local, https',
+  OIDC_ID_CLIENTE: 'es obligatoria',
+  OIDC_SECRETO_CLIENTE: 'no es un texto válido',
+  OIDC_ATRIBUTO_ROL: 'no es un texto válido',
+  OIDC_ATRIBUTO_CUENTA: 'no es un texto válido',
+  OIDC_VALOR_JEFE: 'es obligatoria',
+  OIDC_VALOR_PMO: 'es obligatoria y distinta de OIDC_VALOR_JEFE',
+  SESION_INACTIVIDAD_MINUTOS: 'debe ser un entero de 1 a 30',
+  SESION_MAXIMA_HORAS: 'debe ser un entero de 1 a 8',
 };
+
+function accesoDesde(valores: z.infer<typeof esquemaAcceso>): ConfiguracionAcceso {
+  return {
+    emisor: valores.OIDC_EMISOR,
+    urlRetorno: valores.OIDC_URL_RETORNO,
+    urlWeb: valores.URL_WEB,
+    idCliente: valores.OIDC_ID_CLIENTE,
+    secretoCliente: valores.OIDC_SECRETO_CLIENTE,
+    atributoRol: valores.OIDC_ATRIBUTO_ROL ?? 'groups',
+    atributoCuenta: valores.OIDC_ATRIBUTO_CUENTA ?? 'preferred_username',
+    valorJefe: valores.OIDC_VALOR_JEFE,
+    valorPmo: valores.OIDC_VALOR_PMO,
+    inactividadMinutos: valores.SESION_INACTIVIDAD_MINUTOS ?? 30,
+    maximaHoras: valores.SESION_MAXIMA_HORAS ?? 8,
+  };
+}
 
 /** Valida todas las variables a la vez; si alguna falla, informa todas en un solo error (FR-010). */
 export function cargarConfiguracion(
@@ -124,6 +193,19 @@ export function cargarConfiguracion(
     for (const nombre of PARA_FUENTES_REALES) if (!variables[nombre]) afectadas.add(nombre);
   }
 
+  const acceso = proceso === 'api' ? esquemaAcceso.safeParse(variables) : undefined;
+  if (acceso) {
+    for (const problema of acceso.error?.issues ?? []) afectadas.add(String(problema.path[0]));
+    if (variables.ENTORNO !== 'local') {
+      for (const nombre of SOLO_CIFRADAS_FUERA_DE_LOCAL) {
+        if (variables[nombre]?.startsWith('http:')) afectadas.add(nombre);
+      }
+    }
+    if (variables.OIDC_VALOR_JEFE && variables.OIDC_VALOR_JEFE === variables.OIDC_VALOR_PMO) {
+      afectadas.add('OIDC_VALOR_PMO');
+    }
+  }
+
   if (!resultado.success || afectadas.size > 0) {
     throw new ErrorConfiguracion(
       Object.entries(MOTIVOS)
@@ -132,5 +214,5 @@ export function cargarConfiguracion(
     );
   }
 
-  return { ...resultado.data, proceso };
+  return { ...resultado.data, proceso, ...(acceso?.data && { acceso: accesoDesde(acceso.data) }) };
 }

@@ -5567,6 +5567,413 @@
           "servicio-no-disponible": 503
         }
       }
+    },
+    "/api/sesion": {
+      "get": {
+        "operationId": "consultarSesion",
+        "summary": "Lo implementa el spec 004",
+        "responses": {
+          "200": {
+            "description": "Respuesta válida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "nombre": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "rol": {
+                      "type": "string",
+                      "enum": [
+                        "Jefe de Desarrollo",
+                        "PMO"
+                      ]
+                    },
+                    "venceEn": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                    }
+                  },
+                  "required": [
+                    "nombre",
+                    "rol",
+                    "venceEn"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "sesion-requerida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "codigo": {
+                      "type": "string",
+                      "enum": [
+                        "sesion-requerida",
+                        "acceso-no-autorizado",
+                        "servicio-no-disponible",
+                        "rango-fechas-invalido",
+                        "expediente-no-disponible",
+                        "rastro-no-verificable",
+                        "solicitud-invalida",
+                        "alerta-no-encontrada",
+                        "periodo-invalido"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "codigo"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "acceso-no-autorizado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "codigo": {
+                      "type": "string",
+                      "enum": [
+                        "sesion-requerida",
+                        "acceso-no-autorizado",
+                        "servicio-no-disponible",
+                        "rango-fechas-invalido",
+                        "expediente-no-disponible",
+                        "rastro-no-verificable",
+                        "solicitud-invalida",
+                        "alerta-no-encontrada",
+                        "periodo-invalido"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "codigo"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "servicio-no-disponible",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "codigo": {
+                      "type": "string",
+                      "enum": [
+                        "sesion-requerida",
+                        "acceso-no-autorizado",
+                        "servicio-no-disponible",
+                        "rango-fechas-invalido",
+                        "expediente-no-disponible",
+                        "rastro-no-verificable",
+                        "solicitud-invalida",
+                        "alerta-no-encontrada",
+                        "periodo-invalido"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "codigo"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "x-variantes": {
+          "ok": 200,
+          "sesion-requerida": 401,
+          "acceso-no-autorizado": 403,
+          "servicio-no-disponible": 503
+        }
+      }
+    },
+    "/api/sesion/actividad": {
+      "post": {
+        "operationId": "avisarActividad",
+        "summary": "Lo implementa el spec 004",
+        "responses": {
+          "200": {
+            "description": "Respuesta válida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "nombre": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "rol": {
+                      "type": "string",
+                      "enum": [
+                        "Jefe de Desarrollo",
+                        "PMO"
+                      ]
+                    },
+                    "venceEn": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                    }
+                  },
+                  "required": [
+                    "nombre",
+                    "rol",
+                    "venceEn"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "sesion-requerida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "codigo": {
+                      "type": "string",
+                      "enum": [
+                        "sesion-requerida",
+                        "acceso-no-autorizado",
+                        "servicio-no-disponible",
+                        "rango-fechas-invalido",
+                        "expediente-no-disponible",
+                        "rastro-no-verificable",
+                        "solicitud-invalida",
+                        "alerta-no-encontrada",
+                        "periodo-invalido"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "codigo"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "acceso-no-autorizado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "codigo": {
+                      "type": "string",
+                      "enum": [
+                        "sesion-requerida",
+                        "acceso-no-autorizado",
+                        "servicio-no-disponible",
+                        "rango-fechas-invalido",
+                        "expediente-no-disponible",
+                        "rastro-no-verificable",
+                        "solicitud-invalida",
+                        "alerta-no-encontrada",
+                        "periodo-invalido"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "codigo"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "servicio-no-disponible",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "codigo": {
+                      "type": "string",
+                      "enum": [
+                        "sesion-requerida",
+                        "acceso-no-autorizado",
+                        "servicio-no-disponible",
+                        "rango-fechas-invalido",
+                        "expediente-no-disponible",
+                        "rastro-no-verificable",
+                        "solicitud-invalida",
+                        "alerta-no-encontrada",
+                        "periodo-invalido"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "codigo"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "x-variantes": {
+          "ok": 200,
+          "sesion-requerida": 401,
+          "acceso-no-autorizado": 403,
+          "servicio-no-disponible": 503
+        }
+      }
+    },
+    "/api/sesion/cierre": {
+      "post": {
+        "operationId": "cerrarSesion",
+        "summary": "Lo implementa el spec 004",
+        "responses": {
+          "200": {
+            "description": "Respuesta válida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "urlCierreProveedor": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "uri"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "urlCierreProveedor"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "sesion-requerida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "codigo": {
+                      "type": "string",
+                      "enum": [
+                        "sesion-requerida",
+                        "acceso-no-autorizado",
+                        "servicio-no-disponible",
+                        "rango-fechas-invalido",
+                        "expediente-no-disponible",
+                        "rastro-no-verificable",
+                        "solicitud-invalida",
+                        "alerta-no-encontrada",
+                        "periodo-invalido"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "codigo"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "acceso-no-autorizado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "codigo": {
+                      "type": "string",
+                      "enum": [
+                        "sesion-requerida",
+                        "acceso-no-autorizado",
+                        "servicio-no-disponible",
+                        "rango-fechas-invalido",
+                        "expediente-no-disponible",
+                        "rastro-no-verificable",
+                        "solicitud-invalida",
+                        "alerta-no-encontrada",
+                        "periodo-invalido"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "codigo"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "servicio-no-disponible",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "codigo": {
+                      "type": "string",
+                      "enum": [
+                        "sesion-requerida",
+                        "acceso-no-autorizado",
+                        "servicio-no-disponible",
+                        "rango-fechas-invalido",
+                        "expediente-no-disponible",
+                        "rastro-no-verificable",
+                        "solicitud-invalida",
+                        "alerta-no-encontrada",
+                        "periodo-invalido"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "codigo"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "x-variantes": {
+          "ok": 200,
+          "sesion-requerida": 401,
+          "acceso-no-autorizado": 403,
+          "servicio-no-disponible": 503
+        }
+      }
     }
   }
 }

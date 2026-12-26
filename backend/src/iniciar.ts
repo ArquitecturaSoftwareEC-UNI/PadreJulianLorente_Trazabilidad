@@ -1,5 +1,6 @@
 // Arranque común de la API y del worker (R-02).
 import 'reflect-metadata';
+import type { ServerResponse } from 'node:http';
 import { type INestApplication, Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
@@ -18,6 +19,23 @@ const NOMBRES: Record<Proceso, string> = {
 
 function puerto(configuracion: ConfiguracionEntorno): number {
   return configuracion.proceso === 'api' ? configuracion.PUERTO_API : configuracion.PUERTO_WORKER;
+}
+
+/**
+ * Solo la web puede llamar con la sesión de la persona; fuera de «local», el navegador queda obligado a usar canal
+ * cifrado (specs/004, research R-06). El worker no tiene web que lo llame.
+ */
+function protegerNavegador(
+  aplicacion: NestExpressApplication,
+  { acceso, ENTORNO }: ConfiguracionEntorno,
+): void {
+  if (!acceso) return;
+  aplicacion.enableCors({ origin: [new URL(acceso.urlWeb).origin], credentials: true });
+  if (ENTORNO === 'local') return;
+  aplicacion.use((_: unknown, respuesta: ServerResponse, siguiente: () => void) => {
+    respuesta.setHeader('Strict-Transport-Security', 'max-age=31536000');
+    siguiente();
+  });
 }
 
 /** Deja de aceptar peticiones, cierra y termina con código 0 (FR-004). */
@@ -54,6 +72,7 @@ export async function iniciar(
   const configuracion = exigirConfiguracion(variables, proceso);
   const aplicacion = await NestFactory.create<NestExpressApplication>(ModuloRaiz.registrar(configuracion));
   aplicacion.disable('x-powered-by');
+  protegerNavegador(aplicacion, configuracion);
   detenerOrdenadamente(aplicacion);
   await aplicacion.listen(puerto(configuracion));
   new Logger(NOMBRES[proceso]).log('Proceso operativo');

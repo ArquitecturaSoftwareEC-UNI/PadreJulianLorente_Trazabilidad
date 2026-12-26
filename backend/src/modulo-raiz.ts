@@ -14,6 +14,7 @@ import { ModuloIntegracionExterna } from './utilitarios/integracion-externa/inte
 import { ModuloNotificaciones } from './utilitarios/notificaciones/notificaciones.modulo';
 import { ModuloPersistencia } from './utilitarios/persistencia/persistencia.modulo';
 import { ModuloReportes } from './utilitarios/reportes/reportes.modulo';
+import { ModuloAcceso } from './utilitarios/seguridad/acceso/acceso.modulo';
 import { ModuloSeguridad } from './utilitarios/seguridad/seguridad.modulo';
 import { ModuloValidaciones } from './utilitarios/validaciones/validaciones.modulo';
 
@@ -37,8 +38,12 @@ import { ModuloValidaciones } from './utilitarios/validaciones/validaciones.modu
   controllers: [EstadoControlador],
 })
 export class ModuloRaiz {
-  /** La raíz con la configuración validada del proceso que arranca. */
+  /** La raíz con la configuración validada del proceso que arranca. El ingreso solo existe en la API. */
   static registrar(configuracion: ConfiguracionEntorno): DynamicModule {
-    return { module: ModuloRaiz, imports: [ModuloProveedoresExternos.registrar(configuracion)] };
+    const acceso = configuracion.proceso === 'api' ? [ModuloAcceso] : [];
+    return {
+      module: ModuloRaiz,
+      imports: [ModuloProveedoresExternos.registrar(configuracion), ...acceso],
+    };
   }
 }
