@@ -11,8 +11,8 @@ del contenido de los archivos reservados (FR-021). No se toca `docs/`, `prototip
 
 ## Phase 1: Setup
 
-- [ ] T001 Agregar `tailwindcss` 4.3.5 y `@tailwindcss/postcss` 4.3.5 (versiones exactas, aprobadas) como `devDependencies` en `frontend/package.json` y `package-lock.json`, con `frontend/postcss.config.mjs`
-- [ ] T002 Estilos base en `…/web/app/base.css` (research R-01): importar Tailwind; colores del prototipo (`canvas`, `navy`, `navy-hover`, `gold`, tinta) y sus listas de fuentes en `@theme`; utilidad `font-code`; `animate-delta`; barras de desplazamiento; quitar el `body` centrado. Comprobar con `frontend/e2e/acceso/pantalla.spec.ts` y las capturas de `specs/004-acceso-privacidad/capturas/` que la pantalla de acceso no cambió
+- [X] T001 Agregar `tailwindcss` 4.3.5 y `@tailwindcss/postcss` 4.3.5 (versiones exactas, aprobadas) como `devDependencies` en `frontend/package.json` y `package-lock.json`, con `frontend/postcss.config.mjs`
+- [X] T002 Estilos base en `…/web/app/base.css` (research R-01): importar Tailwind; colores del prototipo (`canvas`, `navy`, `navy-hover`, `gold`, tinta) y sus listas de fuentes en `@theme`; utilidad `font-code`; `animate-delta`; barras de desplazamiento; quitar el `body` centrado. Comprobar con `frontend/e2e/acceso/pantalla.spec.ts` y las capturas de `specs/004-acceso-privacidad/capturas/` que la pantalla de acceso no cambió
 
 ## Phase 2: Foundational
 
