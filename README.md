@@ -88,6 +88,20 @@ fuentes reales (`URL_*`, `CLAVE_*`, obligatorias con `FUENTES=reales`), las de l
 fallan si no coinciden. En la web, importe los tipos con `import type` desde `src/contratos/`, arme las direcciones con
 `urlApi` y muestre cada código con su texto de `src/textos/dominio.ts`.
 
+## Base de la interfaz web
+
+La vista única, su sesión y las piezas comunes están en `frontend/src/ui/`. Cada lote reemplaza sus archivos
+reservados sin tocar la base: el detalle está en el
+[contrato de la base](specs/005-ui-base/contracts/ui-base.md).
+
+`/banco-ui` es el banco donde se prueban las piezas comunes. Solo existe si la web se compila con `BANCO_UI=si`: lo
+activan `npm run dev` y `npm run entorno:probar`; `npm run compilar` y la imagen por defecto no lo incluyen. La imagen
+que deja `entorno:probar` sí lo tiene: para quitarlo, `docker compose up --build`.
+
+`npm run e2e --workspace frontend` necesita la web arriba. Contra `npm run dev` no pasan las pruebas de `004` que
+cuentan los controles de la página (Next agrega los suyos) ni la del reenvío de `/api/`: se comprueban con
+`npm run entorno:probar`.
+
 ## Comandos
 
 | Comando | Qué hace |

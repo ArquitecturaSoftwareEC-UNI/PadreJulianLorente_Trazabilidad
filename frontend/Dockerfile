@@ -4,6 +4,9 @@ ENV NEXT_TELEMETRY_DISABLED=1
 # Dirección de la API que queda escrita en el sitio; vacía = el mismo origen.
 ARG NEXT_PUBLIC_URL_API=
 ENV NEXT_PUBLIC_URL_API=$NEXT_PUBLIC_URL_API
+# Con «si», incluye el banco de pruebas de la interfaz; nunca en producción (specs/005).
+ARG BANCO_UI=
+ENV BANCO_UI=$BANCO_UI
 WORKDIR /app
 COPY package.json package-lock.json .npmrc ./
 COPY backend/package.json backend/
