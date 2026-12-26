@@ -204,8 +204,9 @@ async function cargar(db: Prisma.TransactionClient, datos: Datos): Promise<void>
 
   await insertar(
     db.alertaOperativa,
-    datos.alertas.map(({ hito: origen, codigoDesarrollador, gestionadaPor, ...a }) => ({
+    datos.alertas.map(({ hito: origen, codigoModulo, codigoDesarrollador, gestionadaPor, ...a }) => ({
       ...a,
+      moduloFinancieroId: codigoModulo === null ? null : modulo(codigoModulo),
       hitoEtapaId: origen
         ? hito(claveHito(expediente(origen.codigoExpediente), origen.etapaOficial, origen.fechaHoraIngreso))
         : null,
@@ -225,6 +226,7 @@ async function cargar(db: Prisma.TransactionClient, datos: Datos): Promise<void>
       cifradoTlsMinimo12: true,
     })),
   );
+  await insertar(db.sincronizacionFuente, datos.sincronizaciones);
 }
 
 /** Carga los casos límite y, si se pide, el volumen. Todo o nada. */

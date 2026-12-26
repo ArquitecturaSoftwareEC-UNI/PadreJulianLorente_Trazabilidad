@@ -26,7 +26,7 @@ formas de intercambio están en [contracts/](./contracts/).
 | Tabla | Columna | Motivo |
 |---|---|---|
 | `tarea_issue` | `complejidad` | El origen puede no traerla; sus valores permitidos no cambian |
-| `historia_spec` | `horas_estimadas_base` | Ídem; sigue `>= 0` |
+| `historia_spec` | `horas_estimadas_base` | Ídem; sigue `> 0`, como en `002` |
 | `historia_spec` | `fecha_compromiso` | Ídem |
 
 El módulo sigue obligatorio en proyectos y expedientes (`RF-033`): una tarea toma el de su proyecto.

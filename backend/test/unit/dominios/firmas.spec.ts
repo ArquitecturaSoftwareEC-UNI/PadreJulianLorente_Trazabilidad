@@ -83,6 +83,14 @@ const gobierno: [
   Firma<ReporteTrimestral['exportarInformeEjecutivo'], () => Promise<Archivo>>,
 ] = [true, true, true, true, true, true, true, true, true, true, true];
 
+// D-09: datos que el origen puede no traer; quien los use debe contemplar la ausencia.
+const opcionales: [
+  Firma<TareaIssue['complejidad'], NivelComplejidad | undefined>,
+  Firma<TareaIssue['horasEstimadas'], number | undefined>,
+  Firma<HistoriaSpec['horasEstimadasBase'], number | undefined>,
+  Firma<HistoriaSpec['fechaCompromiso'], Date | undefined>,
+] = [true, true, true, true];
+
 /** Nunca se ejecuta: cada línea marcada debe ser un error de tipos. */
 export function losDerivadosNoSeReciben(): void {
   const fecha = new Date();
@@ -187,5 +195,9 @@ export function laAnonimizacionSeDeclara(): void {
 describe('firmas del dominio', () => {
   it('cubre las 40 operaciones', () => {
     expect([...planificacion, ...ejecucion, ...metricas, ...gobierno]).toHaveLength(40);
+  });
+
+  it('declara opcionales los datos que el origen puede no traer (D-09)', () => {
+    expect(opcionales).toHaveLength(4);
   });
 });

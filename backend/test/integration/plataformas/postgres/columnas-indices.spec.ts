@@ -14,6 +14,7 @@ const MUTABLES = [
   'reporte_calidad',
   'reporte_trimestral',
   'retorno_fallo',
+  'sincronizacion_fuente',
   'tarea_issue',
   'usuario_gestion',
 ];
@@ -81,7 +82,7 @@ async function columnas() {
 }
 
 describe('columnas', () => {
-  it('son 20 tablas, todas con identificador y fecha de creación, y las mutables con la de cambio', async () => {
+  it('son 21 tablas, todas con identificador y fecha de creación, y las mutables con la de cambio', async () => {
     const filas = await columnas();
     const tablas = [...new Set(filas.map((f) => f.tabla))].sort();
     expect(tablas).toEqual([...MUTABLES, ...SIN_ACTUALIZACION].sort());

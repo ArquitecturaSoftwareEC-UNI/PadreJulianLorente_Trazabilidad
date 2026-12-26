@@ -137,6 +137,12 @@ const CASOS: Caso[] = [
       complejidad: planificacion.NivelComplejidad.Media_5pts,
       etapaActual: planificacion.EtapaOficial['2_Desarrollo'],
       porcentajeReportado: 40,
+      // D-09: línea base y asunto.
+      asunto: 'Trabajo ficticio',
+      horasEstimadas: 12,
+      fechaInicio: FECHA,
+      fechaFin: FECHA,
+      predecesoras: ['#100'],
     },
     {
       derivados: ['avanceRealVerificado'],
@@ -162,6 +168,9 @@ const CASOS: Caso[] = [
       tipoCommit: ejecucion.TipoCommit.feat,
       mrAprobado: true,
       pipelineCICDExitoso: false,
+      // D-09.
+      repositorio: 'core/ficticio',
+      revisionPendiente: true,
     },
     {
       asociaciones: ['tarea', 'reportesCalidad'],
@@ -174,7 +183,7 @@ const CASOS: Caso[] = [
   ),
   caso(
     IncidenteSoporte,
-    { codigoGLPI: 'GLPI #104', esCriticoCoreFinanciero: true },
+    { codigoGLPI: 'GLPI #104', esCriticoCoreFinanciero: true, asunto: 'Falla ficticia' },
     {
       derivados: ['horasCargaEstandar', 'puntosFibonacci', 'tieneTareaEspejoRedmine'],
       asociaciones: ['tarea'],
@@ -327,6 +336,23 @@ describe('inventario del dominio (SC-001)', () => {
     expect(ENUMERACIONES).toHaveLength(10);
     expect(new Set(CASOS.map((c) => c.clase)).size).toBe(16);
     expect(CASOS.flatMap((c) => c.operaciones)).toHaveLength(40);
+  });
+
+  it('lo que el origen no trae queda ausente, sin valores de relleno (D-09)', () => {
+    const historia = new HistoriaSpec({
+      codigoSpec: 'REQ-002',
+      tipoRequerimiento: planificacion.TipoEspecificacion.REQ_Requerimiento,
+    });
+    const tarea = new TareaIssue({
+      codigoIssue: '#102',
+      etapaActual: planificacion.EtapaOficial['1_Analisis'],
+      porcentajeReportado: 0,
+    });
+    expect([historia.horasEstimadasBase, historia.fechaCompromiso]).toEqual([undefined, undefined]);
+    expect([tarea.complejidad, tarea.horasEstimadas, tarea.fechaInicio, tarea.fechaFin]).toEqual(
+      Array(4).fill(undefined),
+    );
+    expect(tarea.predecesoras).toEqual([]);
   });
 
   describe.each(CASOS.map((c) => [c.clase, c] as const))('%s', (clase, datos) => {

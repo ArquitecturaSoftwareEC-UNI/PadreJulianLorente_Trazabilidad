@@ -33,22 +33,29 @@ export interface Datos {
     codigoModulo: string;
     nombreProyecto: string;
     prioridadEstrategica: number;
+    enlaceOrigen?: string;
   }[];
   historias: {
     codigoSpec: string;
     codigoPoa: string;
     tipoRequerimiento: string;
-    horasEstimadasBase: number;
-    fechaCompromiso: Date;
+    horasEstimadasBase: number | null;
+    fechaCompromiso: Date | null;
+    enlaceOrigen?: string;
   }[];
   tareas: {
     codigoIssue: string;
     codigoSpec: string;
     codigoDesarrollador: string;
-    complejidad: Complejidad;
+    complejidad: Complejidad | null;
     etapaActual: Etapa;
     porcentajeReportado: number;
     avanceRealVerificado: number | null;
+    asunto?: string;
+    horasEstimadas?: number | null;
+    fechaInicio?: Date;
+    predecesoras?: string[];
+    enlaceOrigen?: string;
   }[];
   expedientes: {
     llaveNaturalCompuesta: string;
@@ -67,6 +74,9 @@ export interface Datos {
     tipoCommit: string;
     mrAprobado: boolean;
     pipelineCicdExitoso: boolean;
+    repositorio: string;
+    revisionPendiente: boolean;
+    enlaceOrigen: string;
   }[];
   participantes: { hashCommit: string; codigoDesarrollador: string; rol: 'autor' | 'revisor' }[];
   incidentes: {
@@ -75,6 +85,8 @@ export interface Datos {
     codigoDesarrollador: string;
     esCriticoCoreFinanciero: boolean;
     horasEstimadasManual: number | null;
+    asunto: string;
+    enlaceOrigen: string;
   }[];
   reportesCalidad: {
     codigoAnalisis: string;
@@ -82,6 +94,7 @@ export interface Datos {
     bugsCriticosAbiertos: number;
     vulnerabilidadesAbiertas: number;
     fechaInspeccion: Date;
+    enlaceOrigen: string;
   }[];
   /** Como máximo una visita a cada etapa por fecha de ingreso; sin salida es la etapa actual. */
   hitos: {
@@ -123,6 +136,8 @@ export interface Datos {
     estado: string;
     emitidaEn: Date;
     claveAntispam: string;
+    criticidad: 'Critica' | 'Alta' | 'Media';
+    codigoModulo: string | null;
   }[];
   despachos: {
     codigoDespacho: string;
@@ -131,6 +146,13 @@ export interface Datos {
     destinatarioInstitucional: string;
     resultadoEntrega: string;
     registradoEn: Date;
+  }[];
+  sincronizaciones: {
+    fuente: string;
+    ultimaConsolidacion: Date;
+    ultimoIntento: Date;
+    resultadoUltimoIntento: string;
+    usaRespaldo: boolean;
   }[];
 }
 
@@ -151,6 +173,7 @@ const vacios = (): Datos => ({
   indicadores: [],
   alertas: [],
   despachos: [],
+  sincronizaciones: [],
 });
 
 const persona = (
@@ -165,20 +188,24 @@ const persona = (
   semaforo,
 });
 
-// Una historia por proyecto: épica POA/PETI, especificación REQ o INI.TI y módulo.
+// Una historia por proyecto: épica POA/PETI, especificación REQ o INI.TI, módulo y repositorio.
 const HISTORIAS = [
-  ['REQ-101', 'POA-2026-01', 'MOD-SWI', 'Interoperabilidad de pagos'],
-  ['REQ-102', 'POA-2026-02', 'MOD-CRE', 'Originación de crédito en línea'],
-  ['INI.TI-201', 'PETI-2026-03', 'MOD-CAN', 'Renovación de la banca móvil'],
-  ['REQ-103', 'POA-2026-04', 'MOD-ANT', 'Reglas de detección de fraude'],
-  ['REQ-104', 'POA-2026-05', 'MOD-NOM', 'Acreditación de nómina'],
-  ['INI.TI-202', 'PETI-2026-06', 'MOD-FIT', 'Actualización del conmutador'],
+  ['REQ-101', 'POA-2026-01', 'MOD-SWI', 'Interoperabilidad de pagos', 'core/swi'],
+  ['REQ-102', 'POA-2026-02', 'MOD-CRE', 'Originación de crédito en línea', 'core/credito'],
+  ['INI.TI-201', 'PETI-2026-03', 'MOD-CAN', 'Renovación de la banca móvil', 'canales/movil'],
+  ['REQ-103', 'POA-2026-04', 'MOD-ANT', 'Reglas de detección de fraude', 'core/antifraude'],
+  ['REQ-104', 'POA-2026-05', 'MOD-NOM', 'Acreditación de nómina', 'core/nomina'],
+  ['INI.TI-202', 'PETI-2026-06', 'MOD-FIT', 'Actualización del conmutador', 'core/fitswitch'],
 ] as const;
+/** La historia que el origen entrega sin horas ni fecha compromiso. */
+const SIN_LINEA_BASE = 'INI.TI-202';
 
 /** Tarea, especificación, asignado, complejidad, % reportado, % verificado y sus visitas a etapas. */
+type FilaTarea = [string, string, string, Complejidad | null, number, number | null, Visita[]];
 type Visita = [etapa: Etapa, ingreso: string, salida: string | null, dias: number];
-const TAREAS: [string, string, string, Complejidad, number, number | null, Visita[]][] = [
-  ['#101', 'REQ-101', 'DEV-05', 'Baja_2pts', 10, null, [['1_Analisis', '12-16', null, 2]]],
+const TAREAS: FilaTarea[] = [
+  // Sin complejidad.
+  ['#101', 'REQ-101', 'DEV-05', null, 10, null, [['1_Analisis', '12-16', null, 2]]],
   // 25 % sin evidencia: aún no la exige.
   [
     '#102',
@@ -251,37 +278,64 @@ const TAREAS: [string, string, string, Complejidad, number, number | null, Visit
     ],
   ],
   ['#109', 'INI.TI-202', 'DEV-06', 'Media_5pts', 50, 50, [['2_Desarrollo', '12-14', null, 4]]],
+  // Trabajo en curso de las personas con las cargas límite.
+  ['#110', 'REQ-101', 'DEV-01', 'Media_5pts', 20, 20, [['2_Desarrollo', '12-14', null, 4]]],
+  ['#111', 'REQ-102', 'DEV-02', 'Media_5pts', 20, 20, [['2_Desarrollo', '12-14', null, 4]]],
+  ['#112', 'INI.TI-201', 'DEV-03', 'Media_5pts', 20, 20, [['2_Desarrollo', '12-14', null, 4]]],
+  ['#113', 'REQ-104', 'DEV-04', 'Media_5pts', 20, 20, [['2_Desarrollo', '12-14', null, 4]]],
 ];
+
+/** Asunto, horas estimadas (la de #103 no viene del origen) y predecesoras. */
+const DETALLE: Record<string, [asunto: string, horas: number | null, predecesoras?: string[]]> = {
+  '#101': ['Catálogo de instituciones', 8],
+  '#102': ['Conciliación de transferencias', 16],
+  '#103': ['Simulador de cuotas', null],
+  '#104': ['Inicio de sesión de la banca móvil', 24],
+  '#105': ['Reglas por monto inusual', 20],
+  '#106': ['Bloqueo preventivo de tarjetas', 32, ['#105']],
+  '#107': ['Archivo de acreditación', 12],
+  '#108': ['Nueva versión del conmutador', 16],
+  '#109': ['Monitoreo del conmutador', 10],
+  '#110': ['Validación de mensajes de pago', 9],
+  '#111': ['Consulta de cupo de crédito', 16],
+  '#112': ['Notificaciones de la banca móvil', 24],
+  '#113': ['Comprobantes de acreditación', 24],
+};
 const CON_BRECHA = ['#103', '#104'];
 const PARCIAL = '#102';
 
-/** Commit, tarea, autor, revisor (QA cruzado) y si su fusión está aprobada. */
-const COMMITS: [string, string, string, string | null, boolean][] = [
-  ['c0de104', '#104', 'DEV-05', 'DEV-03', false],
-  ['c0de105', '#105', 'DEV-06', 'DEV-01', false],
-  ['c0de106', '#106', 'DEV-06', 'DEV-02', false],
-  ['c0de107', '#107', 'DEV-05', 'DEV-06', true],
-  ['c0de108', '#108', 'DEV-06', null, true],
-  ['c0de109', '#109', 'DEV-06', 'DEV-04', false],
+/** Commit, tarea, autor, revisor (QA cruzado) y estado de su solicitud de fusión. */
+type Fusion = 'abierta' | 'fusionada' | 'cerrada';
+const COMMITS: [string, string, string, string | null, Fusion][] = [
+  // Cerrada sin aprobar: ya no pesa en la carga de quien la revisó.
+  ['c0de104', '#104', 'DEV-05', 'DEV-03', 'cerrada'],
+  ['c0de105', '#105', 'DEV-06', 'DEV-01', 'abierta'],
+  ['c0de106', '#106', 'DEV-06', 'DEV-02', 'abierta'],
+  ['c0de107', '#107', 'DEV-05', 'DEV-06', 'fusionada'],
+  ['c0de108', '#108', 'DEV-06', null, 'fusionada'],
+  ['c0de109', '#109', 'DEV-06', 'DEV-04', 'abierta'],
 ];
 
 /**
- * Ticket sin tarea, responsable, crítico y horas estimadas a mano. Sin estimación valen 8 h (crítico) o 4 h. Con la
- * revisión activa de cada persona (2 h) suman sus 29, 30, 40 y 41 horas.
+ * Ticket sin tarea, asunto, responsable, crítico y horas estimadas a mano. Sin estimación valen 8 h (crítico) o 4 h.
+ * Con la tarea en curso de cada persona y su revisión pendiente (2 h) suman sus 29, 30, 40 y 41 horas.
  */
-const INCIDENTES: [string, string, string, boolean, number | null][] = [
-  ['9101', 'MOD-SWI', 'DEV-01', true, null],
-  ['9102', 'MOD-CAN', 'DEV-01', false, null],
-  ['9103', 'MOD-FIT', 'DEV-01', false, 15],
-  ['9104', 'MOD-CAN', 'DEV-02', false, null],
-  ['9105', 'MOD-SWI', 'DEV-02', false, 24],
-  ['9106', 'MOD-CRE', 'DEV-03', true, null],
-  ['9107', 'MOD-CRE', 'DEV-03', false, 30],
-  ['9108', 'MOD-FIT', 'DEV-04', true, null],
-  ['9109', 'MOD-SWI', 'DEV-04', false, 31],
+const INCIDENTES: [string, string, string, string, boolean, number | null][] = [
+  ['9101', 'MOD-SWI', 'Caída del servicio de pagos', 'DEV-01', true, null],
+  ['9102', 'MOD-CAN', 'La banca móvil no muestra saldos', 'DEV-01', false, null],
+  ['9103', 'MOD-FIT', 'Lentitud del conmutador', 'DEV-01', false, 6],
+  ['9104', 'MOD-CAN', 'Error al descargar comprobantes', 'DEV-02', false, null],
+  ['9105', 'MOD-SWI', 'Transferencias duplicadas', 'DEV-02', false, 8],
+  ['9106', 'MOD-CRE', 'No se desembolsan créditos', 'DEV-03', true, null],
+  ['9107', 'MOD-CRE', 'Tabla de amortización incorrecta', 'DEV-03', false, 8],
+  ['9108', 'MOD-FIT', 'Rechazo de tarjetas', 'DEV-04', true, null],
+  ['9109', 'MOD-SWI', 'Reporte de cierre incompleto', 'DEV-04', false, 7],
 ];
 
 const RAMA_SUELTA = 'hotfix/conciliacion-ficticia';
+const REPOSITORIO_SUELTO = 'canales/movil';
+const enlaceCommit = (repositorio: string, hash: string) =>
+  `https://gitlab.example/${repositorio}/-/commit/${hash}`;
 
 /** Los casos límite de FR-015. */
 export function casos(): Datos {
@@ -299,16 +353,27 @@ export function casos(): Datos {
     persona('DEV-06', 'Seis'),
   ];
   HISTORIAS.forEach(([codigoSpec, codigoPoa, codigoModulo, nombreProyecto], i) => {
-    datos.proyectos.push({ codigoPoa, codigoModulo, nombreProyecto, prioridadEstrategica: i + 1 });
+    datos.proyectos.push({
+      codigoPoa,
+      codigoModulo,
+      nombreProyecto,
+      prioridadEstrategica: i + 1,
+      enlaceOrigen: `https://redmine.example/projects/${codigoPoa.toLowerCase()}`,
+    });
+    const sinLineaBase = codigoSpec === SIN_LINEA_BASE;
     datos.historias.push({
       codigoSpec,
       codigoPoa,
       tipoRequerimiento: codigoSpec.startsWith('REQ') ? 'REQ_Requerimiento' : 'INI_TI_Iniciativa',
-      horasEstimadasBase: 80,
-      fechaCompromiso: en('12-31'),
+      horasEstimadasBase: sinLineaBase ? null : 80,
+      fechaCompromiso: sinLineaBase ? null : en('12-31'),
+      enlaceOrigen: `https://redmine.example/versions/${codigoSpec}`,
     });
   });
-  const moduloDe = (spec: string) => HISTORIAS.find(([codigo]) => codigo === spec)![2];
+  const historiaDe = (spec: string) => HISTORIAS.find(([codigo]) => codigo === spec)!;
+  const moduloDe = (spec: string) => historiaDe(spec)[2];
+  const repositorioDe = (codigoIssue: string) =>
+    historiaDe(TAREAS.find(([codigo]) => codigo === codigoIssue)![1])[4];
 
   for (const [codigoIssue, codigoSpec, dev, complejidad, reportado, verificado, visitas] of TAREAS) {
     const codigoExpediente = `EXP-${codigoIssue.slice(1)}`;
@@ -320,6 +385,11 @@ export function casos(): Datos {
       etapaActual: visitas[visitas.length - 1][0],
       porcentajeReportado: reportado,
       avanceRealVerificado: verificado,
+      asunto: DETALLE[codigoIssue][0],
+      horasEstimadas: DETALLE[codigoIssue][1],
+      fechaInicio: en(visitas[0][1]),
+      predecesoras: DETALLE[codigoIssue][2] ?? [],
+      enlaceOrigen: `https://redmine.example/issues/${codigoIssue.slice(1)}`,
     });
     datos.expedientes.push({
       llaveNaturalCompuesta: `tarea:${codigoIssue}`,
@@ -340,7 +410,9 @@ export function casos(): Datos {
     }
   }
 
-  for (const [hashCommit, codigoIssue, autor, revisor, aprobado] of COMMITS) {
+  for (const [hashCommit, codigoIssue, autor, revisor, fusion] of COMMITS) {
+    const aprobado = fusion === 'fusionada';
+    const repositorio = repositorioDe(codigoIssue);
     datos.actividades.push({
       hashCommit,
       codigoIssue,
@@ -350,6 +422,9 @@ export function casos(): Datos {
       tipoCommit: 'feat',
       mrAprobado: aprobado,
       pipelineCicdExitoso: aprobado,
+      repositorio,
+      revisionPendiente: fusion === 'abierta',
+      enlaceOrigen: enlaceCommit(repositorio, hashCommit),
     });
     datos.participantes.push({ hashCommit, codigoDesarrollador: autor, rol: 'autor' });
     if (revisor) datos.participantes.push({ hashCommit, codigoDesarrollador: revisor, rol: 'revisor' });
@@ -375,11 +450,14 @@ export function casos(): Datos {
     tipoCommit: 'fix',
     mrAprobado: false,
     pipelineCicdExitoso: false,
+    repositorio: REPOSITORIO_SUELTO,
+    revisionPendiente: false,
+    enlaceOrigen: enlaceCommit(REPOSITORIO_SUELTO, 'c0de201'),
   });
   datos.participantes.push({ hashCommit: 'c0de201', codigoDesarrollador: 'DEV-06', rol: 'autor' });
 
   // Soporte sin tarea (RF-022).
-  for (const [codigoGlpi, codigoModulo, dev, critico, horas] of INCIDENTES) {
+  for (const [codigoGlpi, codigoModulo, asunto, dev, critico, horas] of INCIDENTES) {
     const codigoExpediente = `EXP-GLPI-${codigoGlpi}`;
     sinTarea(`glpi:${codigoGlpi}`, codigoExpediente, codigoModulo);
     datos.incidentes.push({
@@ -388,6 +466,8 @@ export function casos(): Datos {
       codigoDesarrollador: dev,
       esCriticoCoreFinanciero: critico,
       horasEstimadasManual: horas,
+      asunto,
+      enlaceOrigen: `https://glpi.example/front/ticket.form.php?id=${codigoGlpi}`,
     });
   }
 
@@ -398,6 +478,7 @@ export function casos(): Datos {
       bugsCriticosAbiertos: 1,
       vulnerabilidadesAbiertas: 2,
       fechaInspeccion: en('12-11'),
+      enlaceOrigen: 'https://sonarqube.example/dashboard?id=AN-105',
     },
     {
       codigoAnalisis: 'AN-107',
@@ -405,6 +486,7 @@ export function casos(): Datos {
       bugsCriticosAbiertos: 0,
       vulnerabilidadesAbiertas: 0,
       fechaInspeccion: en('12-15'),
+      enlaceOrigen: 'https://sonarqube.example/dashboard?id=AN-107',
     },
   ];
   datos.retornos = [
@@ -450,13 +532,15 @@ export function casos(): Datos {
     estado: string,
     motivo: string,
     mensaje: string,
-    extra: Partial<Datos['alertas'][number]> & { codigoDesarrollador: string; claveAntispam: string },
+    extra: Partial<Datos['alertas'][number]> &
+      Pick<Datos['alertas'][number], 'codigoDesarrollador' | 'claveAntispam' | 'criticidad'>,
   ) => ({
     codigoAlerta,
     estado,
     motivo,
     mensajeEjecutivoClaro: mensaje,
     hito: null,
+    codigoModulo: null,
     gestionadaPor: null,
     gestionadaEn: null,
     emitidaEn: en('12-18'),
@@ -468,7 +552,7 @@ export function casos(): Datos {
       'Emitida',
       'SobrecargaMayor40h',
       'Persona Ficticia Cuatro registra 41 horas esta semana y supera las 40 disponibles.',
-      { codigoDesarrollador: 'DEV-04', claveAntispam: 'carga:DEV-04' },
+      { codigoDesarrollador: 'DEV-04', claveAntispam: 'carga:DEV-04', criticidad: 'Alta' },
     ),
     alerta(
       'ALT-002',
@@ -478,6 +562,8 @@ export function casos(): Datos {
       {
         codigoDesarrollador: 'DEV-06',
         claveAntispam: 'certificacion:#106',
+        criticidad: 'Critica',
+        codigoModulo: 'MOD-ANT',
         hito: certificacion('EXP-106', '12-10'),
         gestionadaPor: 'pmo.ficticia',
         gestionadaEn: fecha('2026-12-18', '10:00'),
@@ -491,6 +577,8 @@ export function casos(): Datos {
       {
         codigoDesarrollador: 'DEV-05',
         claveAntispam: 'retorno:#107',
+        criticidad: 'Media',
+        codigoModulo: 'MOD-NOM',
         hito: certificacion('EXP-107', '11-27'),
         emitidaEn: en('12-02'),
         gestionadaPor: 'jefatura.ficticia',
@@ -505,6 +593,8 @@ export function casos(): Datos {
       {
         codigoDesarrollador: 'DEV-06',
         claveAntispam: 'certificacion:#106',
+        criticidad: 'Critica',
+        codigoModulo: 'MOD-ANT',
         hito: certificacion('EXP-106', '12-10'),
         emitidaEn: fecha('2026-12-18', '11:00'),
       },
@@ -531,6 +621,20 @@ export function casos(): Datos {
     despacho('DES-004', 'ALT-003', 'CanalMensajeriaCorporativo'),
     despacho('DES-005', 'ALT-004', 'CanalMensajeriaCorporativo', 'Suprimida24h'),
   ];
+
+  // La última vez que SonarQube no respondió: sus datos son los del ciclo anterior (RNF-008).
+  const ciclo = fecha(FECHA_REFERENCIA, '12:00');
+  const anterior = fecha(FECHA_REFERENCIA, '11:55');
+  datos.sincronizaciones = ['Redmine', 'GLPI', 'GitLab', 'SonarQube'].map((fuente) => {
+    const conRespaldo = fuente === 'SonarQube';
+    return {
+      fuente,
+      ultimaConsolidacion: conRespaldo ? anterior : ciclo,
+      ultimoIntento: ciclo,
+      resultadoUltimoIntento: conRespaldo ? 'EsperaAgotada' : 'Exito',
+      usaRespaldo: conRespaldo,
+    };
+  });
   return datos;
 }
 

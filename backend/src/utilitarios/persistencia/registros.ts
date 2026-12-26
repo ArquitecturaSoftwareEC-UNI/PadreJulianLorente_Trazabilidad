@@ -22,25 +22,38 @@ export interface ProyectoRegistro extends Fechas {
   avancePlanificadoVsReal: number | null;
   fechaInicio: Date | null;
   fechaFin: Date | null;
+  /** Dirección del elemento en su plataforma de origen. */
+  enlaceOrigen: string | null;
 }
 
 export interface HistoriaRegistro extends Fechas {
   codigoSpec: string;
   codigoPoa: string;
   tipoRequerimiento: string;
-  horasEstimadasBase: number;
-  fechaCompromiso: Date;
+  horasEstimadasBase: number | null;
+  fechaCompromiso: Date | null;
   porcentajeCumplimiento: number | null;
+  /** Dirección del elemento en su plataforma de origen. */
+  enlaceOrigen: string | null;
 }
 
 export interface TareaRegistro extends Fechas {
   codigoIssue: string;
   codigoSpec: string | null;
   codigoDesarrolladorAsignado: string | null;
-  complejidad: string;
+  complejidad: string | null;
   etapaActual: string;
   porcentajeReportado: number;
   avanceRealVerificado: number | null;
+  /** Solo tras la compuerta de privacidad. */
+  asunto: string | null;
+  horasEstimadas: number | null;
+  fechaInicio: Date | null;
+  fechaFin: Date | null;
+  /** «#ID» de las tareas de las que depende. */
+  predecesoras: string[];
+  /** Dirección del elemento en su plataforma de origen. */
+  enlaceOrigen: string | null;
 }
 
 export interface DesarrolladorRegistro extends Fechas {
@@ -61,6 +74,11 @@ export interface ActividadRegistro extends Fechas {
   tipoCommit: string | null;
   mrAprobado: boolean;
   pipelineCicdExitoso: boolean;
+  repositorio: string | null;
+  /** La solicitud de fusión sigue pendiente de revisión (RF-003). */
+  revisionPendiente: boolean;
+  /** Dirección del commit en su plataforma de origen. */
+  enlaceOrigen: string | null;
 }
 
 export interface ParticipanteRegistro extends FechaCreacion {
@@ -78,6 +96,10 @@ export interface IncidenteRegistro extends Fechas {
   esCriticoCoreFinanciero: boolean;
   activo: boolean;
   horasEstimadasManual: number | null;
+  /** Solo tras la compuerta de privacidad. */
+  asunto: string | null;
+  /** Dirección del elemento en su plataforma de origen. */
+  enlaceOrigen: string | null;
 }
 
 export interface ReporteCalidadRegistro extends Fechas {
@@ -86,6 +108,8 @@ export interface ReporteCalidadRegistro extends Fechas {
   bugsCriticosAbiertos: number;
   vulnerabilidadesAbiertas: number;
   fechaInspeccion: Date;
+  /** Dirección del elemento en su plataforma de origen. */
+  enlaceOrigen: string | null;
 }
 
 export interface ExpedienteRegistro extends Fechas {
@@ -156,6 +180,9 @@ export interface AlertaRegistro extends Fechas {
   estado: string;
   emitidaEn: Date;
   claveAntispam: string;
+  /** «Critica», «Alta» o «Media»; vacía hasta que «031» la asigne. */
+  criticidad: string | null;
+  codigoModulo: string | null;
 }
 
 export interface DespachoRegistro extends FechaCreacion {
@@ -190,4 +217,13 @@ export interface ReporteTrimestralRegistro extends Fechas {
 export interface ReporteIndicadorRegistro extends FechaCreacion {
   codigoInforme: string;
   codigoIndicador: string;
+}
+
+/** Marca de la última sincronización de una fuente (D-09). */
+export interface SincronizacionFuenteRegistro extends Fechas {
+  fuente: string;
+  ultimaConsolidacion: Date | null;
+  ultimoIntento: Date;
+  resultadoUltimoIntento: string;
+  usaRespaldo: boolean;
 }

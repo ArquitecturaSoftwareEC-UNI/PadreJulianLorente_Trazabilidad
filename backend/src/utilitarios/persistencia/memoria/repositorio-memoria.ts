@@ -12,6 +12,7 @@ import {
   exigirRango,
   type Fila,
   llaveDe,
+  mismoValor,
   type NombreTabla,
   soloCampos,
   TABLAS,
@@ -30,9 +31,6 @@ function copiar<T>(valor: T): T {
   if (valor === null || typeof valor !== 'object') return valor;
   return Object.fromEntries(Object.entries(valor).map(([clave, v]) => [clave, copiar(v)])) as T;
 }
-
-const mismoValor = (a: unknown, b: unknown) =>
-  a instanceof Date && b instanceof Date ? a.getTime() === b.getTime() : a === b;
 
 const coincide = (fila: Fila, igual: Fila) =>
   Object.entries(igual).every(([campo, valor]) => valor === undefined || mismoValor(fila[campo], valor));

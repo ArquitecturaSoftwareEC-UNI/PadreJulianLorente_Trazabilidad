@@ -7,6 +7,7 @@ import {
   exigirRango,
   type Fila,
   llaveDe,
+  mismoValor,
   type NombreTabla,
   type Referencia,
   soloCampos,
@@ -36,7 +37,8 @@ function donde(nombre: NombreTabla, igual: Fila): Fila {
   for (const [campo, valor] of Object.entries(igual)) {
     if (valor === undefined) continue;
     const referencia = referenciaDe(nombre, campo);
-    if (!referencia) filtro[campo] = valor;
+    // Una columna de lista no admite la igualdad abreviada.
+    if (!referencia) filtro[campo] = Array.isArray(valor) ? { equals: valor } : valor;
     else if (valor === null) filtro[referencia.columna] = null;
     else {
       filtro[referencia.relacion] = {
@@ -68,9 +70,6 @@ function valorDe(nombre: NombreTabla, fila: Fila, campo: string): unknown {
   const referida = fila[referencia.relacion] as Fila | null;
   return referida ? valorDe(referencia.tabla, referida, referencia.campos[campo]) : null;
 }
-
-const mismoValor = (a: unknown, b: unknown) =>
-  a instanceof Date && b instanceof Date ? a.getTime() === b.getTime() : a === b;
 
 /** Las columnas a escribir: los campos propios y la llave interna de cada registro referido. */
 async function columnas(db: Cliente, nombre: NombreTabla, datos: Fila): Promise<Fila> {

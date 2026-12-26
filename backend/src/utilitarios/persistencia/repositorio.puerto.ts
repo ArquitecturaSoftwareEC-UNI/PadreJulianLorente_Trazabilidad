@@ -18,6 +18,7 @@ import type {
   ReporteIndicadorRegistro,
   ReporteTrimestralRegistro,
   RetornoRegistro,
+  SincronizacionFuenteRegistro,
   TareaRegistro,
   UsuarioRegistro,
 } from './registros';
@@ -98,6 +99,8 @@ export interface Repositorios {
     ReporteIndicadorRegistro,
     Pick<ReporteIndicadorRegistro, 'codigoInforme' | 'codigoIndicador'>
   >;
+  /** Clave: «fuente». */
+  sincronizaciones: Repositorio<SincronizacionFuenteRegistro, string>;
 }
 
 export interface IRepositorioConsolidado {

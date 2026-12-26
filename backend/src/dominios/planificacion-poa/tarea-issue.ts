@@ -4,9 +4,16 @@ import { ErrorOperacionNoImplementada } from '../../utilitarios/validaciones/ope
 
 export interface DatosTareaIssue {
   codigoIssue: string;
-  complejidad: NivelComplejidad;
+  complejidad?: NivelComplejidad;
   etapaActual: EtapaOficial;
   porcentajeReportado: number;
+  // Línea base y asunto (D-09). El origen puede no traerlos: ausentes se quedan ausentes.
+  asunto?: string;
+  horasEstimadas?: number;
+  fechaInicio?: Date;
+  fechaFin?: Date;
+  /** «#ID» de las tareas de las que depende. */
+  predecesoras?: string[];
   evidencias?: EvidenciaCodigo[];
   incidentes?: IncidenteReferenciado[];
 }
@@ -22,7 +29,7 @@ export class TareaIssue {
     return this.datos.codigoIssue;
   }
 
-  get complejidad(): NivelComplejidad {
+  get complejidad(): NivelComplejidad | undefined {
     return this.datos.complejidad;
   }
 
@@ -32,6 +39,26 @@ export class TareaIssue {
 
   get porcentajeReportado(): number {
     return this.datos.porcentajeReportado;
+  }
+
+  get asunto(): string | undefined {
+    return this.datos.asunto;
+  }
+
+  get horasEstimadas(): number | undefined {
+    return this.datos.horasEstimadas;
+  }
+
+  get fechaInicio(): Date | undefined {
+    return this.datos.fechaInicio;
+  }
+
+  get fechaFin(): Date | undefined {
+    return this.datos.fechaFin;
+  }
+
+  get predecesoras(): string[] {
+    return this.datos.predecesoras ?? [];
   }
 
   get avanceRealVerificado(): number | undefined {

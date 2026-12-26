@@ -37,6 +37,8 @@ Reglas:
 - `?` = el origen puede no traerlo; se entrega `null`, nunca un valor de relleno.
 - `enlaceOrigen?` = dirección de la herramienta para abrir el elemento: solo `https` o `http`, sin usuario ni clave. Una
   dirección que no cumpla se entrega como `null` (no invalida el lote).
+- `0` horas en `historias.horasEstimadas` o `incidentes.horasEstimadasManual` se entrega como `null`: el almacenamiento
+  solo admite valores mayores que cero. En una tarea, `0` es un dato y se conserva.
 - Usuarios: la cuenta institucional, igual en las 3 herramientas.
 
 ## `LoteRedmine`

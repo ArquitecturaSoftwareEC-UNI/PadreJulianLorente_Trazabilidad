@@ -1,4 +1,4 @@
-// Descripción de las 20 tablas que comparten la implementación real y la de memoria.
+// Descripción de las 21 tablas que comparten la implementación real y la de memoria.
 import type * as R from './registros';
 import type { Rango, Repositorios } from './repositorio.puerto';
 
@@ -85,6 +85,7 @@ export const TABLAS: Record<NombreTabla, Tabla> = {
       avancePlanificadoVsReal: true,
       fechaInicio: true,
       fechaFin: true,
+      enlaceOrigen: true,
     }),
     llave: ['codigoPoa'],
     referencias: [aModulo],
@@ -98,6 +99,7 @@ export const TABLAS: Record<NombreTabla, Tabla> = {
       horasEstimadasBase: true,
       fechaCompromiso: true,
       porcentajeCumplimiento: true,
+      enlaceOrigen: true,
     }),
     llave: ['codigoSpec'],
     referencias: [referencia('proyectos', 'proyecto', 'proyectoPoaId', { codigoPoa: 'codigoPoa' })],
@@ -112,6 +114,12 @@ export const TABLAS: Record<NombreTabla, Tabla> = {
       etapaActual: true,
       porcentajeReportado: true,
       avanceRealVerificado: true,
+      asunto: true,
+      horasEstimadas: true,
+      fechaInicio: true,
+      fechaFin: true,
+      predecesoras: true,
+      enlaceOrigen: true,
     }),
     llave: ['codigoIssue'],
     referencias: [
@@ -143,6 +151,9 @@ export const TABLAS: Record<NombreTabla, Tabla> = {
       tipoCommit: true,
       mrAprobado: true,
       pipelineCicdExitoso: true,
+      repositorio: true,
+      revisionPendiente: true,
+      enlaceOrigen: true,
     }),
     llave: ['hashCommit'],
     referencias: [aTarea, aExpediente],
@@ -164,6 +175,8 @@ export const TABLAS: Record<NombreTabla, Tabla> = {
       esCriticoCoreFinanciero: true,
       activo: true,
       horasEstimadasManual: true,
+      asunto: true,
+      enlaceOrigen: true,
     }),
     llave: ['codigoGlpi'],
     referencias: [aTarea, aExpediente, aDesarrollador],
@@ -176,6 +189,7 @@ export const TABLAS: Record<NombreTabla, Tabla> = {
       bugsCriticosAbiertos: true,
       vulnerabilidadesAbiertas: true,
       fechaInspeccion: true,
+      enlaceOrigen: true,
     }),
     llave: ['codigoAnalisis'],
     referencias: [aActividad],
@@ -284,9 +298,12 @@ export const TABLAS: Record<NombreTabla, Tabla> = {
       estado: true,
       emitidaEn: true,
       claveAntispam: true,
+      criticidad: true,
+      codigoModulo: true,
     }),
     llave: ['codigoAlerta'],
     referencias: [
+      aModulo,
       aHito,
       aDesarrollador,
       referencia('usuarios', 'gestionadaPor', 'gestionadaPorId', { gestionadaPor: 'usuarioInstitucional' }),
@@ -345,6 +362,17 @@ export const TABLAS: Record<NombreTabla, Tabla> = {
     ],
     actualizable: false,
   }),
+  sincronizaciones: tabla({
+    modelo: 'sincronizacionFuente',
+    campos: campos<R.SincronizacionFuenteRegistro>({
+      fuente: true,
+      ultimaConsolidacion: true,
+      ultimoIntento: true,
+      resultadoUltimoIntento: true,
+      usaRespaldo: true,
+    }),
+    llave: ['fuente'],
+  }),
 };
 
 /** Solo los campos declarados: un registro leído trae además sus fechas. */
@@ -358,6 +386,15 @@ export function llaveDe(nombre: NombreTabla, clave: unknown): Fila {
   const { llave } = TABLAS[nombre];
   if (typeof clave === 'string') return { [llave[0]]: clave };
   return Object.fromEntries(llave.map((campo) => [campo, (clave as Fila)[campo] ?? null]));
+}
+
+/** Igualdad de dos valores de un campo: las fechas y las listas, por contenido. */
+export function mismoValor(a: unknown, b: unknown): boolean {
+  if (a instanceof Date && b instanceof Date) return a.getTime() === b.getTime();
+  if (Array.isArray(a) && Array.isArray(b)) {
+    return a.length === b.length && a.every((valor, i) => mismoValor(valor, b[i]));
+  }
+  return a === b;
 }
 
 export function exigirRango(rango: Rango | undefined): void {
