@@ -19,8 +19,9 @@ npm run e2e --workspace frontend         # 3 tamaños
 npm run entorno:probar                   # imagen compilada y Nginx (requiere Docker: en la VM, por SSH)
 ```
 
-**Esperado**: todo en verde, con una salvedad: contra `npm run dev`, el caso de `004` «el ingreso responde desde la
-dirección de la web» no pasa, porque exige el reenvío de Nginx. Se comprueba con `npm run entorno:probar`.
+**Esperado**: todo en verde, con una salvedad: contra `npm run dev` no pasan los casos de `004` que cuentan los
+controles de la página (el modo desarrollo de Next agrega los suyos) ni «el ingreso responde desde la dirección de la
+web», que exige el reenvío de Nginx. Se comprueban con `npm run entorno:probar`.
 
 ## Recorrido manual (`npm run dev`)
 
