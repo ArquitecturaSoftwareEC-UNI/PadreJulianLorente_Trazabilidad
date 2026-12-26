@@ -75,7 +75,18 @@
     "avanceVerificado": 75,
     "falta": ["solicitud-aprobada", "validaciones-exitosas"]
   },
-  "divergencia": null,
+  "divergencia": {
+    "asignado": {
+      "codigo": "DEV-05",
+      "nombre": "Persona Ficticia Cinco"
+    },
+    "autores": [
+      {
+        "codigo": "DEV-01",
+        "nombre": "Persona Ficticia Uno"
+      }
+    ]
+  },
   "historial": [
     {
       "etapa": "2_Desarrollo",

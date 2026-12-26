@@ -127,3 +127,9 @@ Rutas desde la raíz del repositorio. `[P]` = puede hacerse en paralelo. Cada fa
 | FR-015 | T019, T020, T025 | FR-031 | T028 |
 | FR-016 | T020–T024, T027 | SC-001..005 | T010, T019, T027, T007, T039 |
 | | | SC-006 | T029 |
+
+## Phase 8: Convergence
+
+- [X] T041 Impedir que el mensaje y la traza del error de un manejador de alertas se guarden en Valkey, con prueba de integración, en `backend/src/utilitarios/notificaciones/eventos/bus-valkey.ts` per FR-012 (partial)
+- [X] T042 Añadir una divergencia entre autor y asignado a `backend/openapi/ejemplos/auditarExpediente.brecha.json` per SC-003, CU-06 3a (partial)
+- [X] T043 Exponer `content-disposition` a la web de otro origen en `backend/scripts/api-ejemplo.mjs`, con su prueba, per FR-016, contracts/api-web.md «Reporte» (partial)

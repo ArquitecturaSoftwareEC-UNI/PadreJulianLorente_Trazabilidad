@@ -48,6 +48,8 @@ it.each(CASOS)('$nombre responde su ejemplo', async ({ operacion, variante, esta
     const { nombre, tipo, contenido } = esperado as { nombre: string; tipo: string; contenido: string };
     expect(respuesta.headers.get('content-type')).toBe(tipo);
     expect(respuesta.headers.get('content-disposition')).toBe(`attachment; filename="${nombre}"`);
+    // Sin esto, una web en otro puerto no puede leer el nombre.
+    expect(respuesta.headers.get('access-control-expose-headers')).toBe('content-disposition');
     expect(await respuesta.text()).toBe(contenido);
   } else {
     expect(await respuesta.json()).toEqual(esperado);

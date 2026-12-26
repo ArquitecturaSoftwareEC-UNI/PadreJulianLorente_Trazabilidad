@@ -153,7 +153,15 @@ export class BusValkey implements IBusEventosDominio, OnModuleDestroy {
       maxRetriesPerRequest: null,
     });
     const arrancar = () => {
-      const consumidor = new Worker<CicloConsolidadoEvento>('alertas', ({ data }) => manejador(data), {
+      // BullMQ guarda en Valkey el mensaje y la traza de lo que se lance: se cambia por un error sin datos (FR-012).
+      const atender = async ({ data }: { data: CicloConsolidadoEvento }) => {
+        try {
+          await manejador(data);
+        } catch {
+          throw new Error('Falló la atención del aviso');
+        }
+      };
+      const consumidor = new Worker<CicloConsolidadoEvento>('alertas', atender, {
         connection: conexion,
         prefix: this.prefijo,
       });

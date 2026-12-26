@@ -113,3 +113,19 @@ it('los ejemplos no exponen nombres internos', () => {
   for (const archivo of readdirSync(EJEMPLOS)) recorrer(leer(archivo), archivo);
   expect(internos).toEqual([]);
 });
+
+it('el ejemplo «brecha» de la auditoría muestra la brecha y la divergencia lado a lado (CU-06 «3a»)', () => {
+  const ruta = join(
+    __dirname,
+    '..',
+    '..',
+    '..',
+    '..',
+    'openapi',
+    'ejemplos',
+    'auditarExpediente.brecha.json',
+  );
+  const { brecha, divergencia } = JSON.parse(readFileSync(ruta, 'utf8')) as Record<string, unknown>;
+  expect(brecha).not.toBeNull();
+  expect(divergencia).not.toBeNull();
+});

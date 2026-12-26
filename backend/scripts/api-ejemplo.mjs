@@ -53,6 +53,7 @@ function atender(peticion, respuesta) {
     respuesta.writeHead(200, {
       'content-type': ejemplo.tipo,
       'content-disposition': `attachment; filename="${ejemplo.nombre}"`,
+      'access-control-expose-headers': 'content-disposition',
     });
     return respuesta.end(ejemplo.contenido);
   }

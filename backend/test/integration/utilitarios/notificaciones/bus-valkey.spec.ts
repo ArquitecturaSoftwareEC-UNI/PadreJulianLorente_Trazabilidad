@@ -31,6 +31,13 @@ function medio(url = variable('URL_COLAS')) {
   };
   return {
     instancia,
+    /** Lo que Valkey conserva de los avisos que agotaron sus intentos. */
+    fallidos: async () => {
+      const cola = new Queue('alertas', { connection: admin, prefix: prefijo });
+      const trabajos = await cola.getFailed();
+      await cola.close();
+      return trabajos.map(({ data, failedReason, stacktrace }) => ({ data, failedReason, stacktrace }));
+    },
     asentar: (deTablero: number) => hasta(async () => (await suscritos()) === deTablero),
     cortar: async () => {
       const antes = await suscritos();
@@ -126,3 +133,23 @@ it('arranca sin colas y funciona cuando aparecen, sin reiniciar', async () => {
   conexiones.forEach((conexion) => conexion.destroy());
   await new Promise((listo) => reenvio.close(listo));
 }, 30_000);
+
+let cerrarAlTerminar: (() => Promise<void>) | undefined;
+afterEach(async () => {
+  await cerrarAlTerminar?.();
+  cerrarAlTerminar = undefined;
+});
+
+it('de un aviso que falla, Valkey no conserva nada del error (FR-012)', async () => {
+  const banco = medio();
+  cerrarAlTerminar = banco.cerrar;
+  const TEXTO = 'asunto ficticio que no debe guardarse';
+  banco.instancia().suscribir('alertas', () => Promise.reject(new Error(TEXTO, { cause: TEXTO })));
+  await banco.instancia().publicar(aviso('c1'));
+
+  await hasta(async () => (await banco.fallidos()).length === 1);
+  const [guardado] = await banco.fallidos();
+  expect(guardado.data).toEqual(aviso('c1'));
+  expect(guardado.failedReason).toBe('Falló la atención del aviso');
+  expect(JSON.stringify(guardado)).not.toContain(TEXTO);
+});
