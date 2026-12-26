@@ -78,7 +78,7 @@ lo da el almacén de la historia 3 y se prueba en T017.
 
 - [X] T029 [P] Documentar en `README.md` la base web y `BANCO_UI`; en `AGENTS.md` §7.4, que la «UI base» es `frontend/src/ui/` y `frontend/e2e/base/`, los archivos reservados de `specs/005-ui-base/contracts/ui-base.md` y el único import entre áreas
 - [X] T030 Capturas de la vista, el menú, un panel y la ventana en 1920x1080, 768x1024 y 360x640 en `specs/005-ui-base/capturas/`, comparadas con el prototipo; corregir diferencias
-- [ ] T031 Ejecutar `quickstart.md`, `npm run verificar`, `npm run e2e --workspace frontend`, `npm run pruebas:integracion` y `npm run entorno:probar` (comprueba los binarios de Linux de Tailwind), y que `frontend/out/banco-ui.html` no existe tras `npm run compilar`
+- [X] T031 Ejecutar `quickstart.md`, `npm run verificar`, `npm run e2e --workspace frontend`, `npm run pruebas:integracion` y `npm run entorno:probar` (comprueba los binarios de Linux de Tailwind), y que `frontend/out/banco-ui.html` no existe tras `npm run compilar`
 - [ ] T032 Revisión cruzada sobre el PR (`AGENTS.md` §7.7) y, al integrar, etiqueta `base-v1` por el Líder
 
 ## Dependencies & Execution Order
@@ -99,5 +99,5 @@ pueden empezar. Un commit por fase.
 
 ## Phase 8: Convergence
 
-- [ ] T033 Cabecera de `PanelLateral` (`antetitulo?`, `subtitulo?`) y de `Ventana` (`subtitulo?`) como en el prototipo, en `frontend/src/ui/panel.tsx`, con prueba y contrato per FR-003 (partial)
-- [ ] T034 `Desplegable` con `alineado?` a la izquierda o a la derecha en `frontend/src/ui/desplegable.tsx`, con prueba y contrato per FR-003 (partial)
+- [X] T033 Cabecera de `PanelLateral` (`antetitulo?`, `subtitulo?`) y de `Ventana` (`subtitulo?`) como en el prototipo, en `frontend/src/ui/panel.tsx`, con prueba y contrato per FR-003 (partial)
+- [X] T034 `Desplegable` con `alineado?` a la izquierda o a la derecha en `frontend/src/ui/desplegable.tsx`, con prueba y contrato per FR-003 (partial)
