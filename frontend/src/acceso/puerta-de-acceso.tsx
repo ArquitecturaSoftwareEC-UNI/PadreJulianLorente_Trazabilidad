@@ -35,7 +35,11 @@ export function PuertaDeAcceso({ children }: { children: ReactNode }) {
     };
   }, [comprobar]);
 
-  useEffect(() => (activa ? vigilarActividad(setSesion) : undefined), [activa]);
+  // Renueva solo lo que sigue abierto: una respuesta atrasada no devuelve una sesión ya perdida.
+  useEffect(
+    () => (activa ? vigilarActividad((nueva) => setSesion((previa) => previa && nueva)) : undefined),
+    [activa],
+  );
 
   useEffect(
     () => (activa ? vigilarOtrasPestanas(() => setSesion(null), comprobar) : undefined),

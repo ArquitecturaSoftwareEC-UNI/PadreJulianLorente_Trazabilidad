@@ -135,3 +135,31 @@ test('al volver a ver la pestaña comprueba la sesión', async ({ page }) => {
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
   await sinSesion(page);
 });
+
+// El aviso de actividad se respondió bien, pero su contenido llega cuando la sesión ya se perdió (specs/005, FR-009).
+test('una respuesta atrasada del aviso de actividad no devuelve la sesión', async ({ page }) => {
+  await page.addInitScript(() => {
+    const original = window.fetch;
+    window.fetch = async (...argumentos) => {
+      const respuesta = await original(...argumentos);
+      if (String(argumentos[0]).endsWith('/api/sesion/actividad')) {
+        const leer = respuesta.json.bind(respuesta);
+        respuesta.json = async () => {
+          await new Promise<void>((listo) => Object.assign(window, { soltar: listo }));
+          return leer();
+        };
+      }
+      return respuesta;
+    };
+  });
+  const api = await entrar(page);
+  await page.keyboard.press('Tab');
+  await page.waitForFunction(() => 'soltar' in window);
+
+  api.rutas['GET /api/sesion'] = SIN_SESION;
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await sinSesion(page);
+  await page.evaluate(() => (window as unknown as { soltar: () => void }).soltar());
+  await page.waitForTimeout(300);
+  await sinSesion(page);
+});
