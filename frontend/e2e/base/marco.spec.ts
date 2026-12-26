@@ -132,3 +132,22 @@ test('no hay desplazamiento, controles de demostración, códigos ni recursos aj
   expect(visible).not.toMatch(/\b(CU|RF|RNF|HU|EP|D)-?\d|\b(401|403|503)\b|demostración|Cambiar a/);
   expect(ajenas).toEqual([]);
 });
+
+// Con una parte en cada sitio (FR-003): las de la vista real y las de prueba del banco.
+for (const ruta of ['/', '/banco-ui/marco']) {
+  test(`con todas las partes colocadas, «${ruta}» no se desplaza a lo ancho`, async ({ page }) => {
+    await simularApi(page);
+    await page.goto(ruta);
+    await expect(botonSesion(page)).toBeInViewport();
+    expect(await sobranteHorizontal(page)).toBeLessThanOrEqual(0);
+    const filtrar = page.getByRole('button', { name: 'Filtrar', exact: true });
+    if (await filtrar.count()) {
+      await filtrar.click();
+      expect(await sobranteHorizontal(page)).toBeLessThanOrEqual(0);
+    }
+    for (const nombre of [base.equipo, esMovil(page) ? base.modulosCorto : base.modulos]) {
+      await pestania(page, nombre).click();
+      expect(await sobranteHorizontal(page)).toBeLessThanOrEqual(0);
+    }
+  });
+}

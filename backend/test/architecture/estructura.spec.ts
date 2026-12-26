@@ -199,3 +199,51 @@ describe('banco de pruebas de la web', () => {
     expect(readFileSync(join(BACKEND, '..', 'docker-compose.yml'), 'utf8')).not.toContain('BANCO_UI');
   });
 });
+
+// specs/005, contracts/ui-base.md: los sitios que los lotes reemplazan, con su nombre y su firma.
+describe('partes reservadas de la web', () => {
+  const SRC = join(FRONTEND, 'src');
+  const leer = (archivo: string) =>
+    existsSync(join(SRC, archivo)) ? readFileSync(join(SRC, archivo), 'utf8') : '';
+
+  it.each([
+    ['tablero/proveedor-tablero.tsx', 'ProveedorTablero'],
+    ['tablero/indicador-sincronizacion.tsx', 'IndicadorSincronizacion'],
+    ['tablero/aviso-sincronizacion.tsx', 'AvisoSincronizacion'],
+    ['tablero/referencia-global.tsx', 'ReferenciaGlobal'],
+    ['tablero/vista-resumen.tsx', 'VistaResumen'],
+    ['tablero/vista-equipo.tsx', 'VistaEquipo'],
+    ['tablero/vista-modulos.tsx', 'VistaModulos'],
+    ['filtros/busqueda.tsx', 'Busqueda'],
+    ['filtros/boton-filtros.tsx', 'BotonFiltros'],
+    ['filtros/etiquetas-activas.tsx', 'EtiquetasActivas'],
+    ['filtros/use-tablero-filtrado.ts', 'useTableroFiltrado'],
+    ['alertas-reportes/alertas.tsx', 'BotonAlertas'],
+    ['alertas-reportes/alertas.tsx', 'PanelAlertas'],
+    ['alertas-reportes/reporte.tsx', 'BotonExportar'],
+    ['alertas-reportes/reporte.tsx', 'ModalReporte'],
+    ['auditoria/panel-auditoria.tsx', 'PanelAuditoria'],
+  ])('%s exporta %s', (archivo, nombre) => {
+    expect(leer(archivo)).toMatch(new RegExp(`export function ${nombre}\\b`));
+  });
+
+  const enOrden = (texto: string, ...partes: string[]) => {
+    const posiciones = partes.map((parte) => texto.indexOf(parte));
+    expect(posiciones).not.toContain(-1);
+    expect(posiciones).toEqual([...posiciones].sort((a, b) => a - b));
+  };
+
+  it('la página monta la vista dentro de la puerta de acceso', () => {
+    enOrden(leer('app/page.tsx'), '<PuertaDeAcceso', '<VistaUnica', '</PuertaDeAcceso>');
+  });
+
+  it('los almacenes de la base envuelven al tablero', () => {
+    enOrden(
+      leer('app/vista-unica.tsx'),
+      '<ProveedorBase',
+      '<ProveedorTablero',
+      '</ProveedorTablero>',
+      '</ProveedorBase>',
+    );
+  });
+});
