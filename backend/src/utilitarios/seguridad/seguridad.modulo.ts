@@ -3,12 +3,16 @@ import type { ConfiguracionEntorno } from '../../plataformas/proveedores-externo
 import { CONFIGURACION } from '../../plataformas/proveedores-externos/proveedores-externos.modulo';
 import { ConexionesValkey } from '../../plataformas/valkey-redis/conexiones';
 import { ModuloValkeyRedis } from '../../plataformas/valkey-redis/valkey-redis.modulo';
+import { IServicioPrivacidad } from './privacidad.puerto';
+import { ServicioPrivacidad } from './privacidad.servicio';
 import { IAlmacenSesiones } from './sesion/almacen.puerto';
 import { AlmacenSesionesValkey } from './sesion/almacen.valkey';
 
 @Module({
   imports: [ModuloValkeyRedis],
   providers: [
+    // Una función pura y sin estado: la usan la API y el worker.
+    { provide: IServicioPrivacidad, useFactory: () => new ServicioPrivacidad() },
     {
       provide: IAlmacenSesiones,
       inject: [CONFIGURACION, ConexionesValkey],
@@ -19,6 +23,6 @@ import { AlmacenSesionesValkey } from './sesion/almacen.valkey';
         }),
     },
   ],
-  exports: [IAlmacenSesiones],
+  exports: [IAlmacenSesiones, IServicioPrivacidad],
 })
 export class ModuloSeguridad {}

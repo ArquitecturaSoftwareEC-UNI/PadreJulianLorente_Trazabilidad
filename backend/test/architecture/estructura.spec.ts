@@ -73,6 +73,20 @@ describe('estructura del repositorio', () => {
     expect(usan).toEqual([]);
   });
 
+  it('el módulo de seguridad enlaza la compuerta de privacidad real y la exporta', () => {
+    const base = join(BACKEND, 'src', 'utilitarios', 'seguridad');
+    const { ModuloSeguridad } = jest.requireActual(join(base, 'seguridad.modulo'));
+    const { IServicioPrivacidad } = jest.requireActual(join(base, 'privacidad.puerto'));
+    const { ServicioPrivacidad } = jest.requireActual(join(base, 'privacidad.servicio'));
+    const proveedores = Reflect.getMetadata('providers', ModuloSeguridad) as {
+      provide?: unknown;
+      useFactory?: () => unknown;
+    }[];
+    const compuerta = proveedores.find((proveedor) => proveedor.provide === IServicioPrivacidad);
+    expect(compuerta?.useFactory?.()).toBeInstanceOf(ServicioPrivacidad);
+    expect(Reflect.getMetadata('exports', ModuloSeguridad)).toContain(IServicioPrivacidad);
+  });
+
   it.each(AREAS_WEB)('el área web %s tiene su archivo de textos en el catálogo', (area) => {
     expect(existsSync(join(FRONTEND, 'src', area, 'textos.ts'))).toBe(true);
     const catalogo = readFileSync(join(FRONTEND, 'src', 'textos', 'catalogo.ts'), 'utf8');

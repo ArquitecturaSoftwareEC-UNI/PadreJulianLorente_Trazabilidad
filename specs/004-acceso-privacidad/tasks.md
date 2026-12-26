@@ -48,10 +48,10 @@ personales de prueba se arman al ejecutar: el repositorio no contiene ninguno.
 **Goal**: implementación real de `IServicioPrivacidad`. No depende de las fases 2 ni 3.
 **Independent Test**: depurar el corpus ficticio y provocar un fallo interno.
 
-- [ ] T019 [P] [US2] Pruebas de `contracts/privacidad.md` en `…/pruebas-seguridad/privacidad.spec.ts`: tabla de casos, 7 y 8 dígitos justos, separadores (hasta 3), escrituras y caracteres invisibles, referencias intactas, `REQ-` e `INI.TI-` con más de 7 dígitos ocultos, huellas de 40 y 64 caracteres intactas, determinismo, idempotencia, entrada que no es texto, fallo provocado sin textos, nada en los registros y tiempo de 5.000 textos informado
-- [ ] T020 [P] [US2] Prueba de que los 4 lotes del escenario `datosPersonales` quedan sin datos personales en todos sus textos libres, en `…/pruebas-seguridad/privacidad-simuladores.spec.ts`
-- [ ] T021 [US2] Detección y sustitución (R-09) en `…/seguridad/privacidad.reglas.ts`
-- [ ] T022 [US2] Servicio con verificación de la salida en `…/seguridad/privacidad.servicio.ts`, provisto y exportado por `…/seguridad/seguridad.modulo.ts`; en `backend/test/architecture/estructura.spec.ts`, comprobar que el módulo enlaza el real
+- [X] T019 [P] [US2] Pruebas de `contracts/privacidad.md` en `…/pruebas-seguridad/privacidad.spec.ts`: tabla de casos, 7 y 8 dígitos justos, separadores (hasta 3), escrituras y caracteres invisibles, referencias intactas, `REQ-` e `INI.TI-` con más de 7 dígitos ocultos, huellas de 40 y 64 caracteres intactas, determinismo, idempotencia, entrada que no es texto, fallo provocado sin textos, nada en los registros y tiempo de 5.000 textos informado
+- [X] T020 [P] [US2] Prueba de que los 4 lotes del escenario `datosPersonales` quedan sin datos personales en todos sus textos libres, en `…/pruebas-seguridad/privacidad-simuladores.spec.ts`
+- [X] T021 [US2] Detección y sustitución (R-09) en `…/seguridad/privacidad.reglas.ts`
+- [X] T022 [US2] Servicio con verificación de la salida en `…/seguridad/privacidad.servicio.ts`, provisto y exportado por `…/seguridad/seguridad.modulo.ts`; en `backend/test/architecture/estructura.spec.ts`, comprobar que el módulo enlaza el real
 
 **Checkpoint**: `012` ya puede consolidar.
 
