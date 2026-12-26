@@ -11,6 +11,7 @@ import { CONFIGURACION } from '../../../plataformas/proveedores-externos/proveed
 import { IRepositorioConsolidado } from '../../persistencia/repositorio.puerto';
 import { huella, IAlmacenSesiones, VIDA_INGRESO_MS } from '../sesion/almacen.puerto';
 import { cabeceraDeCookie, leerCookie } from '../sesion/cookies';
+import { Publico } from '../sesion/decoradores';
 import { ErrorIngresoRechazado, ProveedorIdentidad } from './proveedor-identidad';
 import { type Identidad, identidadDe } from './rol';
 
@@ -19,6 +20,7 @@ type Resultado = 'no-autorizado' | 'rechazado' | 'no-disponible';
 
 const nuevoValor = (): string => randomBytes(32).toString('base64url');
 
+@Publico()
 @Controller('api/acceso')
 export class AccesoControlador {
   private readonly registro = new Logger('Acceso');

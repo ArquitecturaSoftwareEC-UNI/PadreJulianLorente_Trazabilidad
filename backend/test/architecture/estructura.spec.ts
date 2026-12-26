@@ -113,3 +113,24 @@ describe('reenvío de «/api/» en la web', () => {
     expect(bloque('/api/acceso/')).toContain('error_log /dev/null;');
   });
 });
+
+// specs/004, FR-008: toda ruta exige sesión; dejar una abierta es una decisión del Líder.
+describe('rutas públicas', () => {
+  const fuentes = join(BACKEND, 'src');
+  const marcas = (readdirSync(fuentes, { recursive: true }) as string[])
+    .filter((archivo) => archivo.endsWith('.ts') && !archivo.endsWith('decoradores.ts'))
+    .flatMap((archivo) => {
+      const texto = readFileSync(join(fuentes, archivo), 'utf8');
+      // Lo que sigue a cada marca: la siguiente línea que no es otro decorador.
+      return [
+        ...texto.matchAll(/@Publico\(\)\s+(?:@\w+\([^\n]*\)\s+)*(?:export class )?(?:async )?(\w+)/g),
+      ].map(([, nombre]) => `${archivo.replaceAll('\\', '/')}:${nombre}`);
+    });
+
+  it('solo son el estado del proceso, el ingreso y el cierre', () => {
+    expect(marcas.sort()).toEqual([
+      'estado.controlador.ts:EstadoControlador',
+      'utilitarios/seguridad/acceso/acceso.controlador.ts:AccesoControlador',
+    ]);
+  });
+});

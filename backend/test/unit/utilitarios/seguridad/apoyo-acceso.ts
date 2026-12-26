@@ -8,6 +8,7 @@ import { RepositorioConsolidadoMemoria } from '../../../../src/utilitarios/persi
 import { IRepositorioConsolidado } from '../../../../src/utilitarios/persistencia/repositorio.puerto';
 import { AccesoControlador } from '../../../../src/utilitarios/seguridad/acceso/acceso.controlador';
 import { ProveedorIdentidad } from '../../../../src/utilitarios/seguridad/acceso/proveedor-identidad';
+import { PROTECCION } from '../../../../src/utilitarios/seguridad/seguridad.modulo';
 import { AlmacenSesionesMemoria } from '../../../../src/utilitarios/seguridad/sesion/almacen.memoria';
 import { IAlmacenSesiones } from '../../../../src/utilitarios/seguridad/sesion/almacen.puerto';
 import { puertoLibre } from '../../puertos';
@@ -69,6 +70,8 @@ export async function crearAplicacion(
       { provide: CONFIGURACION, useValue: configuracion },
       { provide: IAlmacenSesiones, useValue: almacen },
       { provide: IRepositorioConsolidado, useValue: repositorio },
+      // La misma protección global que registra «ModuloSeguridad».
+      ...PROTECCION,
       ...proveedores,
     ],
   })

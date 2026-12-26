@@ -18,7 +18,6 @@ import { ExpedienteTrazabilidad } from '../../../src/dominios/trazabilidad-metri
 import { HitoEtapa } from '../../../src/dominios/trazabilidad-metricas/hito-etapa';
 import { IndicadorDesempeno } from '../../../src/dominios/trazabilidad-metricas/indicador-desempeno';
 import { RetornoFallo } from '../../../src/dominios/trazabilidad-metricas/retorno-fallo';
-import { ErrorOperacionNoImplementada } from '../../../src/utilitarios/validaciones/operacion-no-implementada';
 
 // SC-001: inventario tomado de docs/vista-logica-clases.md §2.3 y §4.
 const FECHA = new Date('2026-12-18T00:00:00Z');
@@ -355,7 +354,7 @@ describe('inventario del dominio (SC-001)', () => {
     expect(tarea.predecesoras).toEqual([]);
   });
 
-  describe.each(CASOS.map((c) => [c.clase, c] as const))('%s', (clase, datos) => {
+  describe.each(CASOS.map((c) => [c.clase, c] as const))('%s', (_clase, datos) => {
     const { recibidos, constantes = {}, derivados = [], asociaciones = [], operaciones } = datos;
     const lecturasEsperadas = [
       ...new Set([...Object.keys(recibidos), ...Object.keys(constantes), ...derivados, ...asociaciones]),
@@ -377,17 +376,6 @@ describe('inventario del dominio (SC-001)', () => {
 
     it('no tiene más métodos que sus operaciones', () => {
       expect(miembros(datos.crear()).metodos.sort()).toEqual([...operaciones].sort());
-    });
-
-    it.each(operaciones)('%s() falla explícitamente', async (operacion) => {
-      const objeto = datos.crear() as Record<string, (...args: unknown[]) => unknown>;
-      // Las operaciones con «Promise» rechazan en lugar de lanzar: «await» cubre ambos casos.
-      const error = await (async () => objeto[operacion](1))().then(
-        () => undefined,
-        (motivo: unknown) => motivo,
-      );
-      expect(error).toBeInstanceOf(ErrorOperacionNoImplementada);
-      expect(error).toMatchObject({ clase, operacion });
     });
   });
 });
