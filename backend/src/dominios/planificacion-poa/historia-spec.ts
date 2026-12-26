@@ -5,8 +5,9 @@ import { ErrorOperacionNoImplementada } from '../../utilitarios/validaciones/ope
 export interface DatosHistoriaSpec {
   codigoSpec: string;
   tipoRequerimiento: TipoEspecificacion;
-  horasEstimadasBase: number;
-  fechaCompromiso: Date;
+  /** El origen puede no traer las horas ni la fecha compromiso (D-09). */
+  horasEstimadasBase?: number;
+  fechaCompromiso?: Date;
   tareas?: TareaIssue[];
 }
 
@@ -25,11 +26,11 @@ export class HistoriaSpec {
     return this.datos.tipoRequerimiento;
   }
 
-  get horasEstimadasBase(): number {
+  get horasEstimadasBase(): number | undefined {
     return this.datos.horasEstimadasBase;
   }
 
-  get fechaCompromiso(): Date {
+  get fechaCompromiso(): Date | undefined {
     return this.datos.fechaCompromiso;
   }
 

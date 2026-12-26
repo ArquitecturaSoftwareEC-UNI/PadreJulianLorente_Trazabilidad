@@ -1,0 +1,704 @@
+{
+  "estado": "disponible",
+  "generadoEn": "2026-12-18T17:00:00.000Z",
+  "fuentes": [
+    {
+      "fuente": "Redmine",
+      "ultimaConsolidacion": "2026-12-18T17:00:00.000Z",
+      "conRespaldo": false
+    },
+    {
+      "fuente": "GLPI",
+      "ultimaConsolidacion": "2026-12-18T17:00:00.000Z",
+      "conRespaldo": false
+    },
+    {
+      "fuente": "GitLab",
+      "ultimaConsolidacion": "2026-12-18T17:00:00.000Z",
+      "conRespaldo": false
+    },
+    {
+      "fuente": "SonarQube",
+      "ultimaConsolidacion": "2026-12-18T16:55:00.000Z",
+      "conRespaldo": true
+    }
+  ],
+  "resumen": {
+    "capacidad": {
+      "horas": 198,
+      "horasBase": 240,
+      "porcentaje": 82.5,
+      "sobre40h": 2
+    },
+    "avance": {
+      "verificado": 52,
+      "reportado": 57,
+      "entregasAjustadas": 2
+    },
+    "eficienciaPromedio": 97,
+    "bloqueos": 3,
+    "sinVinculo": 10
+  },
+  "embudo": [
+    {
+      "etapa": "1_Analisis",
+      "total": 1,
+      "porcentaje": 8,
+      "maxDiasHabiles": 2,
+      "plazoSuperado": false,
+      "concentracion": false,
+      "expedienteDestacado": "EXP-101"
+    },
+    {
+      "etapa": "2_Desarrollo",
+      "total": 8,
+      "porcentaje": 62,
+      "maxDiasHabiles": 8,
+      "plazoSuperado": false,
+      "concentracion": true,
+      "expedienteDestacado": "EXP-104"
+    },
+    {
+      "etapa": "3_Certificacion",
+      "total": 2,
+      "porcentaje": 15,
+      "maxDiasHabiles": 6,
+      "plazoSuperado": true,
+      "concentracion": false,
+      "expedienteDestacado": "EXP-106"
+    },
+    {
+      "etapa": "4_Despliegue",
+      "total": 1,
+      "porcentaje": 8,
+      "maxDiasHabiles": 3,
+      "plazoSuperado": true,
+      "concentracion": false,
+      "expedienteDestacado": "EXP-107"
+    },
+    {
+      "etapa": "5_Estabilizacion",
+      "total": 1,
+      "porcentaje": 8,
+      "maxDiasHabiles": 5,
+      "plazoSuperado": false,
+      "concentracion": false,
+      "expedienteDestacado": "EXP-108"
+    }
+  ],
+  "atencion": [
+    {
+      "codigo": "certificacion-detenida:EXP-106",
+      "tipo": "certificacion-detenida",
+      "criticidad": "Critica",
+      "codigoExpediente": "EXP-106",
+      "codigoIssue": "#106",
+      "codigoDesarrollador": "DEV-06",
+      "modulo": "Antifraude",
+      "cifras": {
+        "diasHabiles": 6,
+        "horas": null,
+        "porcentaje": null
+      }
+    },
+    {
+      "codigo": "sobrecarga:DEV-05",
+      "tipo": "sobrecarga",
+      "criticidad": "Alta",
+      "codigoExpediente": "EXP-104",
+      "codigoIssue": "#104",
+      "codigoDesarrollador": "DEV-05",
+      "modulo": null,
+      "cifras": {
+        "diasHabiles": null,
+        "horas": 48,
+        "porcentaje": 120
+      }
+    },
+    {
+      "codigo": "sobrecarga:DEV-04",
+      "tipo": "sobrecarga",
+      "criticidad": "Alta",
+      "codigoExpediente": "EXP-GLPI-9108",
+      "codigoIssue": null,
+      "codigoDesarrollador": "DEV-04",
+      "modulo": null,
+      "cifras": {
+        "diasHabiles": null,
+        "horas": 41,
+        "porcentaje": 102.5
+      }
+    },
+    {
+      "codigo": "despliegue-retenido:EXP-107",
+      "tipo": "despliegue-retenido",
+      "criticidad": "Media",
+      "codigoExpediente": "EXP-107",
+      "codigoIssue": "#107",
+      "codigoDesarrollador": "DEV-05",
+      "modulo": "Nomina",
+      "cifras": {
+        "diasHabiles": 3,
+        "horas": null,
+        "porcentaje": null
+      }
+    },
+    {
+      "codigo": "brecha-evidencia:EXP-103",
+      "tipo": "brecha-evidencia",
+      "criticidad": "Media",
+      "codigoExpediente": "EXP-103",
+      "codigoIssue": "#103",
+      "codigoDesarrollador": "DEV-06",
+      "modulo": "Credito",
+      "cifras": {
+        "diasHabiles": null,
+        "horas": null,
+        "porcentaje": 26
+      }
+    }
+  ],
+  "desarrolladores": [
+    {
+      "codigo": "DEV-01",
+      "nombre": "Persona Ficticia Uno",
+      "horas": {
+        "proyectos": 9,
+        "soporte": 18,
+        "qa": 2,
+        "total": 29
+      },
+      "porcentaje": 72.5,
+      "semaforo": "Verde_Disponible",
+      "puntos": 21,
+      "tareas": 1,
+      "tareasSinEstimacion": 0,
+      "tareasSinComplejidad": 0,
+      "incidentes": 3,
+      "revisionesQa": 1,
+      "eficiencia": null,
+      "marcas": {
+        "brecha": false,
+        "sinVinculo": true,
+        "divergencia": false
+      }
+    },
+    {
+      "codigo": "DEV-02",
+      "nombre": "Persona Ficticia Dos",
+      "horas": {
+        "proyectos": 16,
+        "soporte": 12,
+        "qa": 2,
+        "total": 30
+      },
+      "porcentaje": 75.0,
+      "semaforo": "Amarillo_CargaOptima",
+      "puntos": 12,
+      "tareas": 1,
+      "tareasSinEstimacion": 0,
+      "tareasSinComplejidad": 0,
+      "incidentes": 2,
+      "revisionesQa": 1,
+      "eficiencia": null,
+      "marcas": {
+        "brecha": false,
+        "sinVinculo": true,
+        "divergencia": false
+      }
+    },
+    {
+      "codigo": "DEV-03",
+      "nombre": "Persona Ficticia Tres",
+      "horas": {
+        "proyectos": 24,
+        "soporte": 16,
+        "qa": 0,
+        "total": 40
+      },
+      "porcentaje": 100.0,
+      "semaforo": "Amarillo_CargaOptima",
+      "puntos": 13,
+      "tareas": 1,
+      "tareasSinEstimacion": 0,
+      "tareasSinComplejidad": 0,
+      "incidentes": 2,
+      "revisionesQa": 0,
+      "eficiencia": null,
+      "marcas": {
+        "brecha": false,
+        "sinVinculo": true,
+        "divergencia": false
+      }
+    },
+    {
+      "codigo": "DEV-04",
+      "nombre": "Persona Ficticia Cuatro",
+      "horas": {
+        "proyectos": 24,
+        "soporte": 15,
+        "qa": 2,
+        "total": 41
+      },
+      "porcentaje": 102.5,
+      "semaforo": "Rojo_Sobreasignado",
+      "puntos": 12,
+      "tareas": 1,
+      "tareasSinEstimacion": 0,
+      "tareasSinComplejidad": 0,
+      "incidentes": 2,
+      "revisionesQa": 1,
+      "eficiencia": null,
+      "marcas": {
+        "brecha": false,
+        "sinVinculo": true,
+        "divergencia": false
+      }
+    },
+    {
+      "codigo": "DEV-05",
+      "nombre": "Persona Ficticia Cinco",
+      "horas": {
+        "proyectos": 48,
+        "soporte": 0,
+        "qa": 0,
+        "total": 48
+      },
+      "porcentaje": 120.0,
+      "semaforo": "Rojo_Sobreasignado",
+      "puntos": 22,
+      "tareas": 5,
+      "tareasSinEstimacion": 0,
+      "tareasSinComplejidad": 1,
+      "incidentes": 0,
+      "revisionesQa": 0,
+      "eficiencia": {
+        "puntaje": 97,
+        "avance": 100,
+        "calidad": 90
+      },
+      "marcas": {
+        "brecha": true,
+        "sinVinculo": false,
+        "divergencia": true
+      }
+    },
+    {
+      "codigo": "DEV-06",
+      "nombre": "Persona Ficticia Seis",
+      "horas": {
+        "proyectos": 10,
+        "soporte": 0,
+        "qa": 0,
+        "total": 10
+      },
+      "porcentaje": 25.0,
+      "semaforo": "Verde_Disponible",
+      "puntos": 38,
+      "tareas": 4,
+      "tareasSinEstimacion": 1,
+      "tareasSinComplejidad": 0,
+      "incidentes": 0,
+      "revisionesQa": 0,
+      "eficiencia": null,
+      "marcas": {
+        "brecha": true,
+        "sinVinculo": true,
+        "divergencia": false
+      }
+    }
+  ],
+  "modulos": [
+    {
+      "modulo": "FitSwitch",
+      "horas": 46,
+      "expedientes": 6,
+      "incidentes": 2,
+      "hallazgosCalidad": 0,
+      "estado": "bloqueo",
+      "expedienteDestacado": "EXP-GLPI-9108"
+    },
+    {
+      "modulo": "SWI",
+      "horas": 66,
+      "expedientes": 7,
+      "incidentes": 3,
+      "hallazgosCalidad": 0,
+      "estado": "bloqueo",
+      "expedienteDestacado": "EXP-GLPI-9101"
+    },
+    {
+      "modulo": "CanalesElectronicos",
+      "horas": 56,
+      "expedientes": 6,
+      "incidentes": 2,
+      "hallazgosCalidad": 0,
+      "estado": "atencion",
+      "expedienteDestacado": "EXP-104"
+    },
+    {
+      "modulo": "Credito",
+      "horas": 56,
+      "expedientes": 4,
+      "incidentes": 2,
+      "hallazgosCalidad": 0,
+      "estado": "bloqueo",
+      "expedienteDestacado": "EXP-GLPI-9106"
+    },
+    {
+      "modulo": "Antifraude",
+      "horas": 0,
+      "expedientes": 2,
+      "incidentes": 0,
+      "hallazgosCalidad": 3,
+      "estado": "bloqueo",
+      "expedienteDestacado": "EXP-106"
+    },
+    {
+      "modulo": "Nomina",
+      "horas": 24,
+      "expedientes": 2,
+      "incidentes": 0,
+      "hallazgosCalidad": 0,
+      "estado": "bloqueo",
+      "expedienteDestacado": "EXP-107"
+    }
+  ],
+  "proyectos": [
+    {
+      "codigoPoa": "POA-2026-01",
+      "nombre": "Interoperabilidad de pagos",
+      "modulo": "SWI",
+      "prioridad": 1,
+      "avanceVerificado": 18,
+      "avancePlanificado": null,
+      "avanceReportado": 18,
+      "tareas": [
+        {
+          "codigoExpediente": "EXP-101",
+          "codigoSpec": "REQ-101",
+          "tipo": "REQ_Requerimiento",
+          "codigoIssue": "#101",
+          "asunto": "Catálogo de instituciones",
+          "desarrollador": "DEV-05",
+          "etapa": "1_Analisis",
+          "diasHabiles": 2,
+          "horas": 8,
+          "situacion": "en-plazo"
+        },
+        {
+          "codigoExpediente": "EXP-102",
+          "codigoSpec": "REQ-101",
+          "tipo": "REQ_Requerimiento",
+          "codigoIssue": "#102",
+          "asunto": "Conciliación de transferencias",
+          "desarrollador": "DEV-05",
+          "etapa": "2_Desarrollo",
+          "diasHabiles": 7,
+          "horas": 16,
+          "situacion": "en-plazo"
+        },
+        {
+          "codigoExpediente": "EXP-110",
+          "codigoSpec": "REQ-101",
+          "tipo": "REQ_Requerimiento",
+          "codigoIssue": "#110",
+          "asunto": "Validación de mensajes de pago",
+          "desarrollador": "DEV-01",
+          "etapa": "2_Desarrollo",
+          "diasHabiles": 4,
+          "horas": 9,
+          "situacion": "en-plazo"
+        }
+      ]
+    },
+    {
+      "codigoPoa": "POA-2026-02",
+      "nombre": "Originación de crédito en línea",
+      "modulo": "Credito",
+      "prioridad": 2,
+      "avanceVerificado": 10,
+      "avancePlanificado": null,
+      "avanceReportado": 23,
+      "tareas": [
+        {
+          "codigoExpediente": "EXP-103",
+          "codigoSpec": "REQ-102",
+          "tipo": "REQ_Requerimiento",
+          "codigoIssue": "#103",
+          "asunto": "Simulador de cuotas",
+          "desarrollador": "DEV-06",
+          "etapa": "2_Desarrollo",
+          "diasHabiles": 6,
+          "horas": null,
+          "situacion": "brecha-evidencia"
+        },
+        {
+          "codigoExpediente": "EXP-111",
+          "codigoSpec": "REQ-102",
+          "tipo": "REQ_Requerimiento",
+          "codigoIssue": "#111",
+          "asunto": "Consulta de cupo de crédito",
+          "desarrollador": "DEV-02",
+          "etapa": "2_Desarrollo",
+          "diasHabiles": 4,
+          "horas": 16,
+          "situacion": "en-plazo"
+        }
+      ]
+    },
+    {
+      "codigoPoa": "PETI-2026-03",
+      "nombre": "Renovación de la banca móvil",
+      "modulo": "CanalesElectronicos",
+      "prioridad": 3,
+      "avanceVerificado": 48,
+      "avancePlanificado": null,
+      "avanceReportado": 60,
+      "tareas": [
+        {
+          "codigoExpediente": "EXP-104",
+          "codigoSpec": "INI.TI-201",
+          "tipo": "INI_TI_Iniciativa",
+          "codigoIssue": "#104",
+          "asunto": "Inicio de sesión de la banca móvil",
+          "desarrollador": "DEV-05",
+          "etapa": "2_Desarrollo",
+          "diasHabiles": 8,
+          "horas": 24,
+          "situacion": "brecha-evidencia"
+        },
+        {
+          "codigoExpediente": "EXP-112",
+          "codigoSpec": "INI.TI-201",
+          "tipo": "INI_TI_Iniciativa",
+          "codigoIssue": "#112",
+          "asunto": "Notificaciones de la banca móvil",
+          "desarrollador": "DEV-03",
+          "etapa": "2_Desarrollo",
+          "diasHabiles": 4,
+          "horas": 24,
+          "situacion": "en-plazo"
+        }
+      ]
+    },
+    {
+      "codigoPoa": "POA-2026-04",
+      "nombre": "Reglas de detección de fraude",
+      "modulo": "Antifraude",
+      "prioridad": 4,
+      "avanceVerificado": 85,
+      "avancePlanificado": null,
+      "avanceReportado": 85,
+      "tareas": [
+        {
+          "codigoExpediente": "EXP-105",
+          "codigoSpec": "REQ-103",
+          "tipo": "REQ_Requerimiento",
+          "codigoIssue": "#105",
+          "asunto": "Reglas por monto inusual",
+          "desarrollador": "DEV-06",
+          "etapa": "3_Certificacion",
+          "diasHabiles": 5,
+          "horas": 20,
+          "situacion": "hallazgo-calidad"
+        },
+        {
+          "codigoExpediente": "EXP-106",
+          "codigoSpec": "REQ-103",
+          "tipo": "REQ_Requerimiento",
+          "codigoIssue": "#106",
+          "asunto": "Bloqueo preventivo de tarjetas",
+          "desarrollador": "DEV-06",
+          "etapa": "3_Certificacion",
+          "diasHabiles": 6,
+          "horas": 32,
+          "situacion": "detenida-certificacion"
+        }
+      ]
+    },
+    {
+      "codigoPoa": "POA-2026-05",
+      "nombre": "Acreditación de nómina",
+      "modulo": "Nomina",
+      "prioridad": 5,
+      "avanceVerificado": 60,
+      "avancePlanificado": null,
+      "avanceReportado": 60,
+      "tareas": [
+        {
+          "codigoExpediente": "EXP-107",
+          "codigoSpec": "REQ-104",
+          "tipo": "REQ_Requerimiento",
+          "codigoIssue": "#107",
+          "asunto": "Archivo de acreditación",
+          "desarrollador": "DEV-05",
+          "etapa": "4_Despliegue",
+          "diasHabiles": 3,
+          "horas": 12,
+          "situacion": "retenida-despliegue"
+        },
+        {
+          "codigoExpediente": "EXP-113",
+          "codigoSpec": "REQ-104",
+          "tipo": "REQ_Requerimiento",
+          "codigoIssue": "#113",
+          "asunto": "Comprobantes de acreditación",
+          "desarrollador": "DEV-04",
+          "etapa": "2_Desarrollo",
+          "diasHabiles": 4,
+          "horas": 24,
+          "situacion": "en-plazo"
+        }
+      ]
+    },
+    {
+      "codigoPoa": "PETI-2026-06",
+      "nombre": "Actualización del conmutador",
+      "modulo": "FitSwitch",
+      "prioridad": 6,
+      "avanceVerificado": 75,
+      "avancePlanificado": null,
+      "avanceReportado": 75,
+      "tareas": [
+        {
+          "codigoExpediente": "EXP-108",
+          "codigoSpec": "INI.TI-202",
+          "tipo": "INI_TI_Iniciativa",
+          "codigoIssue": "#108",
+          "asunto": "Nueva versión del conmutador",
+          "desarrollador": "DEV-05",
+          "etapa": "5_Estabilizacion",
+          "diasHabiles": 5,
+          "horas": 16,
+          "situacion": "autor-distinto"
+        },
+        {
+          "codigoExpediente": "EXP-109",
+          "codigoSpec": "INI.TI-202",
+          "tipo": "INI_TI_Iniciativa",
+          "codigoIssue": "#109",
+          "asunto": "Monitoreo del conmutador",
+          "desarrollador": "DEV-06",
+          "etapa": "2_Desarrollo",
+          "diasHabiles": 4,
+          "horas": 10,
+          "situacion": "en-plazo"
+        }
+      ]
+    }
+  ],
+  "sinVinculo": [
+    {
+      "codigoExpediente": "EXP-RAMA-1",
+      "tipo": "codigo",
+      "codigoGlpi": null,
+      "rama": "hotfix/conciliacion-ficticia",
+      "repositorio": "canales/movil",
+      "asunto": null,
+      "desarrollador": "DEV-06",
+      "modulo": "CanalesElectronicos",
+      "horas": null
+    },
+    {
+      "codigoExpediente": "EXP-GLPI-9101",
+      "tipo": "soporte",
+      "codigoGlpi": "9101",
+      "rama": null,
+      "repositorio": null,
+      "asunto": "Caída del servicio de pagos",
+      "desarrollador": "DEV-01",
+      "modulo": "SWI",
+      "horas": 8
+    },
+    {
+      "codigoExpediente": "EXP-GLPI-9102",
+      "tipo": "soporte",
+      "codigoGlpi": "9102",
+      "rama": null,
+      "repositorio": null,
+      "asunto": "La banca móvil no muestra saldos",
+      "desarrollador": "DEV-01",
+      "modulo": "CanalesElectronicos",
+      "horas": 4
+    },
+    {
+      "codigoExpediente": "EXP-GLPI-9103",
+      "tipo": "soporte",
+      "codigoGlpi": "9103",
+      "rama": null,
+      "repositorio": null,
+      "asunto": "Lentitud del conmutador",
+      "desarrollador": "DEV-01",
+      "modulo": "FitSwitch",
+      "horas": 6
+    },
+    {
+      "codigoExpediente": "EXP-GLPI-9104",
+      "tipo": "soporte",
+      "codigoGlpi": "9104",
+      "rama": null,
+      "repositorio": null,
+      "asunto": "Error al descargar comprobantes",
+      "desarrollador": "DEV-02",
+      "modulo": "CanalesElectronicos",
+      "horas": 4
+    },
+    {
+      "codigoExpediente": "EXP-GLPI-9105",
+      "tipo": "soporte",
+      "codigoGlpi": "9105",
+      "rama": null,
+      "repositorio": null,
+      "asunto": "Transferencias duplicadas",
+      "desarrollador": "DEV-02",
+      "modulo": "SWI",
+      "horas": 8
+    },
+    {
+      "codigoExpediente": "EXP-GLPI-9106",
+      "tipo": "soporte",
+      "codigoGlpi": "9106",
+      "rama": null,
+      "repositorio": null,
+      "asunto": "No se desembolsan créditos",
+      "desarrollador": "DEV-03",
+      "modulo": "Credito",
+      "horas": 8
+    },
+    {
+      "codigoExpediente": "EXP-GLPI-9107",
+      "tipo": "soporte",
+      "codigoGlpi": "9107",
+      "rama": null,
+      "repositorio": null,
+      "asunto": "Tabla de amortización incorrecta",
+      "desarrollador": "DEV-03",
+      "modulo": "Credito",
+      "horas": 8
+    },
+    {
+      "codigoExpediente": "EXP-GLPI-9108",
+      "tipo": "soporte",
+      "codigoGlpi": "9108",
+      "rama": null,
+      "repositorio": null,
+      "asunto": "Rechazo de tarjetas",
+      "desarrollador": "DEV-04",
+      "modulo": "FitSwitch",
+      "horas": 8
+    },
+    {
+      "codigoExpediente": "EXP-GLPI-9109",
+      "tipo": "soporte",
+      "codigoGlpi": "9109",
+      "rama": null,
+      "repositorio": null,
+      "asunto": "Reporte de cierre incompleto",
+      "desarrollador": "DEV-04",
+      "modulo": "SWI",
+      "horas": 7
+    }
+  ],
+  "alertasPendientes": 2
+}

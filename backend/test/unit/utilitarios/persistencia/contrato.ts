@@ -30,6 +30,7 @@ function lote(n: string) {
       avancePlanificadoVsReal: null,
       fechaInicio: FECHA,
       fechaFin: null,
+      enlaceOrigen: 'https://origen.example/ficticio',
     },
     historias: {
       codigoSpec: `REQ-${n}`,
@@ -38,6 +39,7 @@ function lote(n: string) {
       horasEstimadasBase: 16.5,
       fechaCompromiso: FECHA,
       porcentajeCumplimiento: null,
+      enlaceOrigen: 'https://origen.example/ficticio',
     },
     desarrolladores: {
       codigoDesarrollador: `DEV-${n}`,
@@ -54,6 +56,12 @@ function lote(n: string) {
       etapaActual: '2_Desarrollo',
       porcentajeReportado: 40,
       avanceRealVerificado: null,
+      asunto: 'Trabajo ficticio',
+      horasEstimadas: 12.5,
+      fechaInicio: FECHA,
+      fechaFin: null,
+      predecesoras: ['#previa-1', '#previa-2'],
+      enlaceOrigen: 'https://origen.example/ficticio',
     },
     expedientes: {
       llaveNaturalCompuesta: `tarea:#${n}`,
@@ -74,6 +82,9 @@ function lote(n: string) {
       tipoCommit: 'feat',
       mrAprobado: false,
       pipelineCicdExitoso: false,
+      repositorio: 'core/ficticio',
+      revisionPendiente: true,
+      enlaceOrigen: 'https://origen.example/ficticio',
     },
     participantes: { hashCommit: `commit-${n}`, codigoDesarrollador: `DEV-${n}`, rol: 'autor' },
     incidentes: {
@@ -84,6 +95,8 @@ function lote(n: string) {
       esCriticoCoreFinanciero: true,
       activo: true,
       horasEstimadasManual: 6,
+      asunto: 'Falla ficticia',
+      enlaceOrigen: 'https://origen.example/ficticio',
     },
     reportesCalidad: {
       codigoAnalisis: `AN-${n}`,
@@ -91,6 +104,7 @@ function lote(n: string) {
       bugsCriticosAbiertos: 0,
       vulnerabilidadesAbiertas: 1,
       fechaInspeccion: FECHA,
+      enlaceOrigen: 'https://origen.example/ficticio',
     },
     hitos: {
       codigoExpediente: `EXP-${n}`,
@@ -134,6 +148,8 @@ function lote(n: string) {
       estado: 'Emitida',
       emitidaEn: FECHA,
       claveAntispam: `antispam-${n}`,
+      criticidad: 'Alta',
+      codigoModulo: 'MOD-SWI',
     },
     despachos: {
       codigoDespacho: `DES-${n}`,
@@ -252,7 +268,7 @@ export function probarContrato(nombre: string, preparar: () => Promise<AlmacenDe
     };
 
     describe('1. guardar el mismo registro tres veces deja uno', () => {
-      it('en las 20 tablas, leído tal como se guardó (incluidas las columnas †)', async () => {
+      it('en las 20 tablas del lote, leído tal como se guardó (incluidas las columnas †)', async () => {
         const datos = lote(nuevo());
         for (let vez = 0; vez < 3; vez++) await guardarLote(r, datos);
         for (const [tabla] of TABLAS) {
@@ -265,7 +281,8 @@ export function probarContrato(nombre: string, preparar: () => Promise<AlmacenDe
       });
 
       it('repetir sin cambios no mueve la fecha de actualización; un cambio sí', async () => {
-        const datos = lote(nuevo());
+        const n = nuevo();
+        const datos = lote(n);
         await guardarLote(r, datos);
         const fechas = async () => {
           const lista: unknown[] = [];
@@ -278,7 +295,8 @@ export function probarContrato(nombre: string, preparar: () => Promise<AlmacenDe
           expect([tabla, antes[i] instanceof Date]).toEqual([tabla, !sinFecha]);
         });
         await new Promise((fin) => setTimeout(fin, 20));
-        await guardarLote(r, datos);
+        // Otros objetos con los mismos valores: las listas se comparan por contenido.
+        await guardarLote(r, lote(n));
         expect(await fechas()).toEqual(antes);
 
         await r.tareas.guardar({ ...datos.tareas, porcentajeReportado: 55, codigoSpec: null });
@@ -391,6 +409,8 @@ export function probarContrato(nombre: string, preparar: () => Promise<AlmacenDe
         ['rol de participante', 'participantes', { rol: 'x' }],
         ['incidente con tarea y expediente', 'incidentes', { codigoExpediente: 'EXP-ancla' }],
         ['horas manuales en cero', 'incidentes', { horasEstimadasManual: 0 }],
+        ['horas de tarea negativas', 'tareas', { horasEstimadas: -1 }],
+        ['criticidad', 'alertas', { criticidad: 'x' }],
         ['bugs negativos', 'reportesCalidad', { bugsCriticosAbiertos: -1 }],
         ['vulnerabilidades negativas', 'reportesCalidad', { vulnerabilidadesAbiertas: -1 }],
         ['etapa del hito', 'hitos', { etapaOficial: 'x' }],
@@ -446,6 +466,7 @@ export function probarContrato(nombre: string, preparar: () => Promise<AlmacenDe
         ['hitos', { codigoExpediente: 'EXP-fantasma' }],
         ['retornos', { fechaHoraIngresoHito: fecha('2000-01-01T00:00:00Z') }],
         ['alertas', { etapaHito: null }],
+        ['alertas', { codigoModulo: 'MOD-fantasma' }],
         ['reportesIndicadores', { codigoIndicador: 'IND-fantasma' }],
       ] as [Tabla, object][])('%s: se rechaza sin mostrar el valor', async (tabla, cambio) => {
         const datos = lote(nuevo());
@@ -453,6 +474,103 @@ export function probarContrato(nombre: string, preparar: () => Promise<AlmacenDe
         const intento = escribir(r, tabla, { ...datos[tabla], ...cambio });
         await expect(intento).rejects.toBeInstanceOf(ErrorReferenciaInexistente);
         await intento.catch((error: Error) => expect(error.message).not.toMatch(/fantasma|2000/));
+      });
+    });
+
+    describe('línea base y lo que el origen no trae (D-09)', () => {
+      it('lo opcional admite vacío y 0 horas es un dato, no una ausencia', async () => {
+        const datos = lote(nuevo());
+        await guardarLote(r, datos);
+        const historia = { ...datos.historias, horasEstimadasBase: null, fechaCompromiso: null };
+        const tarea = {
+          ...datos.tareas,
+          asunto: null,
+          complejidad: null,
+          horasEstimadas: 0,
+          fechaInicio: null,
+          predecesoras: [],
+          enlaceOrigen: null,
+        };
+        const alerta = { ...datos.alertas, criticidad: null, codigoModulo: null };
+        await r.historias.guardar(historia);
+        await r.tareas.guardar(tarea);
+        await r.alertas.guardar(alerta);
+        await expect(r.historias.buscar(historia.codigoSpec)).resolves.toMatchObject(historia);
+        await expect(r.tareas.buscar(tarea.codigoIssue)).resolves.toMatchObject(tarea);
+        await expect(r.alertas.buscar(alerta.codigoAlerta)).resolves.toMatchObject(alerta);
+      });
+
+      it('las predecesoras guardadas no cambian si se altera la lista entregada o la leída', async () => {
+        const datos = lote(nuevo());
+        const entregadas = ['#a', '#b'];
+        await guardarLote(r, datos);
+        await r.tareas.guardar({ ...datos.tareas, predecesoras: entregadas });
+        entregadas.push('#c');
+        const leida = await r.tareas.buscar(datos.tareas.codigoIssue);
+        leida!.predecesoras.push('#d');
+        await expect(r.tareas.buscar(datos.tareas.codigoIssue)).resolves.toMatchObject({
+          predecesoras: ['#a', '#b'],
+        });
+      });
+
+      it('cambiar solo el orden de las predecesoras es un cambio, y se puede buscar por ellas', async () => {
+        const n = nuevo();
+        const datos = lote(n);
+        const lista = [`#${n}-a`, `#${n}-b`];
+        await guardarLote(r, datos);
+        await r.tareas.guardar({ ...datos.tareas, predecesoras: lista });
+        await r.tareas.guardar({ ...datos.tareas, predecesoras: [...lista].reverse() });
+        await expect(r.tareas.listar({ igual: { predecesoras: lista } })).resolves.toEqual([]);
+        await expect(
+          r.tareas.listar({ igual: { predecesoras: [...lista].reverse() } }),
+        ).resolves.toMatchObject([{ codigoIssue: datos.tareas.codigoIssue }]);
+      });
+    });
+
+    describe('sincronización por fuente (RNF-008)', () => {
+      const registro = {
+        fuente: 'GitLab',
+        ultimaConsolidacion: null,
+        ultimoIntento: FECHA,
+        resultadoUltimoIntento: 'EsperaAgotada',
+        usaRespaldo: true,
+      };
+
+      it('hay una fila por fuente: guardar lo mismo no la mueve y un cambio la actualiza', async () => {
+        await r.sincronizaciones.guardar(registro);
+        const [antes] = await r.sincronizaciones.listar({ igual: { fuente: 'GitLab' } });
+        expect(antes).toMatchObject(registro);
+        await new Promise((fin) => setTimeout(fin, 20));
+        await r.sincronizaciones.guardar({ ...registro });
+        await expect(r.sincronizaciones.buscar('GitLab')).resolves.toEqual(antes);
+
+        const exito = {
+          ...registro,
+          ultimaConsolidacion: FECHA,
+          resultadoUltimoIntento: 'Exito',
+          usaRespaldo: false,
+        };
+        await r.sincronizaciones.guardar(exito);
+        await expect(r.sincronizaciones.listar()).resolves.toMatchObject([exito]);
+      });
+
+      it.each([{ fuente: 'Jira' }, { fuente: 'GLPI', resultadoUltimoIntento: 'Otro' }])(
+        'rechaza %o',
+        async (cambio) => {
+          await expect(r.sincronizaciones.guardar({ ...registro, ...cambio })).rejects.toBeInstanceOf(
+            ErrorConflictoConsolidacion,
+          );
+        },
+      );
+
+      it('entra en el «todo o nada» del lote', async () => {
+        await expect(
+          almacen.enTransaccion(async (tx) => {
+            await tx.sincronizaciones.guardar({ ...registro, fuente: 'SonarQube' });
+            throw new Error('fallo ficticio');
+          }),
+        ).rejects.toThrow('fallo ficticio');
+        await expect(r.sincronizaciones.buscar('SonarQube')).resolves.toBeNull();
       });
     });
 

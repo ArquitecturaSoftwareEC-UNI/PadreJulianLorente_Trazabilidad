@@ -1,0 +1,19 @@
+{
+  "codigo": "ALT-001",
+  "motivo": "SobrecargaMayor40h",
+  "criticidad": "Alta",
+  "modulo": null,
+  "mensaje": "Persona Ficticia Cuatro registra 41 horas esta semana y supera las 40 disponibles.",
+  "emitidaEn": "2026-12-18T14:00:00.000Z",
+  "estado": "Atendida",
+  "entregas": [
+    {
+      "canal": "CanalMensajeriaCorporativo",
+      "resultado": "Enviada",
+      "fecha": "2026-12-18T14:00:00.000Z"
+    }
+  ],
+  "gestionadaPor": "jefatura.ficticia",
+  "gestionadaEn": "2026-12-18T16:00:00.000Z",
+  "codigoExpediente": null
+}

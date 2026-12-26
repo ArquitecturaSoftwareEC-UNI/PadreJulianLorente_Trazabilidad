@@ -52,6 +52,12 @@ const DE_ENUMERACION: [string, string[]][] = [
     ['Enviada', 'ConmutadaACorreo', 'Suprimida24h', 'EntregaFallida'],
   ],
   ['usuario_gestion_rol_autorizado', ['Jefe de Desarrollo', 'PMO']],
+  ['alerta_operativa_criticidad', ['Critica', 'Alta', 'Media']],
+  ['sincronizacion_fuente_fuente', ['Redmine', 'GLPI', 'GitLab', 'SonarQube']],
+  [
+    'sincronizacion_fuente_resultado_ultimo_intento',
+    ['Exito', 'EsperaAgotada', 'Indisponible', 'CredencialRechazada', 'RespuestaInvalida'],
+  ],
 ];
 
 let base: BaseDePruebas;
@@ -89,6 +95,20 @@ describe('rangos', () => {
     await expect(
       base.db.incidenteSoporte.create({ data: datosIncidente({ horasEstimadasManual: 0 }) }),
     ).rejects.toThrow(rechazadoPor('incidente_soporte_horas_estimadas_manual'));
+  });
+
+  it('lo que el origen no trae queda vacío; las horas de una tarea admiten 0, no negativas (D-09)', async () => {
+    const { db } = base;
+    const sinDatos = await tarea(db, { complejidad: null, horasEstimadas: 0 });
+    expect(sinDatos).toMatchObject({ complejidad: null, predecesoras: [], fechaInicio: null });
+    await expect(db.tareaIssue.create({ data: datosTarea({ horasEstimadas: -1 }) })).rejects.toThrow(
+      rechazadoPor('tarea_issue_horas_estimadas'),
+    );
+    const spec = await historia(db);
+    await db.historiaSpec.update({
+      where: { id: spec.id },
+      data: { horasEstimadasBase: null, fechaCompromiso: null },
+    });
   });
 
   it.each([-1, 101])('un porcentaje de %d se rechaza', async (valor) => {

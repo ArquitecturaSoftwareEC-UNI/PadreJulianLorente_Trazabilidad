@@ -64,6 +64,7 @@ const TABLAS = [
   'usuario_gestion',
   'reporte_trimestral',
   'reporte_indicador',
+  'sincronizacion_fuente',
 ];
 const HISTORIAL = [
   'indicador_desempeno',
@@ -152,6 +153,9 @@ describe('historial de solo inserción', () => {
       const alerta = await tx.alertaOperativa.create({ data: datosAlerta() });
       await tx.despachoNotificacion.create({ data: datosDespacho(alerta.id) });
       await tx.indicadorDesempeno.findMany();
+      const fuente = { fuente: 'Redmine', ultimoIntento: new Date(), usaRespaldo: false };
+      await tx.sincronizacionFuente.create({ data: { ...fuente, resultadoUltimoIntento: 'Exito' } });
+      await tx.sincronizacionFuente.update({ where: { fuente: 'Redmine' }, data: { usaRespaldo: true } });
     });
   });
 

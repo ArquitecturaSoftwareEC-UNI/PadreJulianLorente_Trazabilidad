@@ -1,0 +1,16 @@
+{
+  "codigoInforme": "INF-2026-T3",
+  "periodo": "2026-T3",
+  "totales": {
+    "proyectosPoa": 0,
+    "requerimientos": 0,
+    "iniciativas": 0,
+    "incidentes": 0
+  },
+  "cumplimiento": null,
+  "certificaciones": {
+    "aTiempo": 0,
+    "atrasadas": 0
+  },
+  "porModulo": []
+}

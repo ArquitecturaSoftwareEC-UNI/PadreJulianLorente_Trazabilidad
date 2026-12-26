@@ -209,6 +209,7 @@ Si dos fuentes se contradicen, detente y consulta al Líder. No elijas por tu cu
 - **Lote 3:** el resto de `backend/src/dominios/alertas-gobierno-pmo/`, `backend/src/utilitarios/{notificaciones,reportes}/`, `frontend/src/{tablero,alertas-reportes}/`.
 - **Cada lote** también es dueño de sus carpetas `specs/NNN-*` y de sus propias pruebas.
 - **Zona congelada (solo el Líder, con PR `base/*`):** esquema y migraciones, contratos OpenAPI y eventos, `UsuarioGestion`, `backend/src/utilitarios/{persistencia,seguridad}/`, `backend/src/plataformas/`, módulo raíz, dependencias y lockfile, UI base, CI, constitución, `AGENTS.md` y `CLAUDE.md`.
+- **Contratos compartidos (también zona congelada, con sus pruebas):** `backend/src/utilitarios/contratos/`, `backend/openapi/`, `backend/scripts/` y `frontend/src/{contratos,textos}/`. Aunque estén dentro de una carpeta de lote: `utilitarios/integracion-externa/contratos/`, `utilitarios/notificaciones/eventos/`, `utilitarios/notificaciones/pasarela.puerto.ts`, `utilitarios/reportes/generador.puerto.ts` y `utilitarios/reportes/archivo.ts`. Los simuladores y sustitutos sí son del lote.
 - Si tu spec necesita un cambio en la zona congelada o en otro lote, pídelo a su dueño. No lo edites.
 - Las pruebas repiten la ruta del código: `backend/test/unit/dominios/…`, `backend/test/unit/utilitarios/…` y `frontend/e2e/<área>/`. Así el dueño de una carpeta también lo es de sus pruebas.
 - Todo archivo de `UsuarioGestion` empieza por `usuario-gestion`, porque es zona congelada dentro de una carpeta del Lote 3.

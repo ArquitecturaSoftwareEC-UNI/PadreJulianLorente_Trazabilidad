@@ -53,6 +53,13 @@
   ],
   "congelado": [
     "backend/src/dominios/alertas-gobierno-pmo/usuario-gestion",
-    "backend/test/unit/dominios/alertas-gobierno-pmo/usuario-gestion"
+    "backend/test/unit/dominios/alertas-gobierno-pmo/usuario-gestion",
+    "backend/src/utilitarios/integracion-externa/contratos/",
+    "backend/test/unit/utilitarios/integracion-externa/contratos/",
+    "backend/src/utilitarios/notificaciones/eventos/",
+    "backend/test/unit/utilitarios/notificaciones/eventos/",
+    "backend/src/utilitarios/notificaciones/pasarela.puerto",
+    "backend/src/utilitarios/reportes/generador.puerto",
+    "backend/src/utilitarios/reportes/archivo"
   ]
 }

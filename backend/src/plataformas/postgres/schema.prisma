@@ -22,6 +22,7 @@ model ModuloFinanciero {
 
   proyectos   ProyectoPOA[]
   expedientes ExpedienteTrazabilidad[]
+  alertas     AlertaOperativa[]
 
   @@map("modulo_financiero")
 }
@@ -35,6 +36,7 @@ model ProyectoPOA {
   avancePlanificadoVsReal Decimal?  @map("avance_planificado_vs_real") @db.Decimal
   fechaInicio             DateTime? @map("fecha_inicio") @db.Timestamptz(3)
   fechaFin                DateTime? @map("fecha_fin") @db.Timestamptz(3)
+  enlaceOrigen            String?   @map("enlace_origen")
   creadoEn                DateTime  @default(now()) @map("creado_en") @db.Timestamptz(3)
   actualizadoEn           DateTime  @updatedAt @map("actualizado_en") @db.Timestamptz(3)
 
@@ -46,15 +48,16 @@ model ProyectoPOA {
 }
 
 model HistoriaSpec {
-  id                     String   @id @default(uuid(7)) @db.Uuid
-  proyectoPoaId          String   @map("proyecto_poa_id") @db.Uuid
-  codigoSpec             String   @unique @map("codigo_spec")
-  tipoRequerimiento      String   @map("tipo_requerimiento")
-  horasEstimadasBase     Decimal  @map("horas_estimadas_base") @db.Decimal
-  fechaCompromiso        DateTime @map("fecha_compromiso") @db.Timestamptz(3)
-  porcentajeCumplimiento Decimal? @map("porcentaje_cumplimiento") @db.Decimal
-  creadoEn               DateTime @default(now()) @map("creado_en") @db.Timestamptz(3)
-  actualizadoEn          DateTime @updatedAt @map("actualizado_en") @db.Timestamptz(3)
+  id                     String    @id @default(uuid(7)) @db.Uuid
+  proyectoPoaId          String    @map("proyecto_poa_id") @db.Uuid
+  codigoSpec             String    @unique @map("codigo_spec")
+  tipoRequerimiento      String    @map("tipo_requerimiento")
+  horasEstimadasBase     Decimal?  @map("horas_estimadas_base") @db.Decimal
+  fechaCompromiso        DateTime? @map("fecha_compromiso") @db.Timestamptz(3)
+  porcentajeCumplimiento Decimal?  @map("porcentaje_cumplimiento") @db.Decimal
+  enlaceOrigen           String?   @map("enlace_origen")
+  creadoEn               DateTime  @default(now()) @map("creado_en") @db.Timestamptz(3)
+  actualizadoEn          DateTime  @updatedAt @map("actualizado_en") @db.Timestamptz(3)
 
   proyecto ProyectoPOA  @relation(fields: [proyectoPoaId], references: [id], onDelete: Cascade)
   tareas   TareaIssue[]
@@ -64,16 +67,22 @@ model HistoriaSpec {
 }
 
 model TareaIssue {
-  id                      String   @id @default(uuid(7)) @db.Uuid
-  historiaSpecId          String?  @map("historia_spec_id") @db.Uuid
-  desarrolladorAsignadoId String?  @map("desarrollador_asignado_id") @db.Uuid
-  codigoIssue             String   @unique @map("codigo_issue")
-  complejidad             String
-  etapaActual             String   @map("etapa_actual")
-  porcentajeReportado     Decimal  @map("porcentaje_reportado") @db.Decimal
-  avanceRealVerificado    Decimal? @map("avance_real_verificado") @db.Decimal
-  creadoEn                DateTime @default(now()) @map("creado_en") @db.Timestamptz(3)
-  actualizadoEn           DateTime @updatedAt @map("actualizado_en") @db.Timestamptz(3)
+  id                      String    @id @default(uuid(7)) @db.Uuid
+  historiaSpecId          String?   @map("historia_spec_id") @db.Uuid
+  desarrolladorAsignadoId String?   @map("desarrollador_asignado_id") @db.Uuid
+  codigoIssue             String    @unique @map("codigo_issue")
+  complejidad             String?
+  etapaActual             String    @map("etapa_actual")
+  porcentajeReportado     Decimal   @map("porcentaje_reportado") @db.Decimal
+  avanceRealVerificado    Decimal?  @map("avance_real_verificado") @db.Decimal
+  asunto                  String?   @map("asunto")
+  horasEstimadas          Decimal?  @map("horas_estimadas") @db.Decimal
+  fechaInicio             DateTime? @map("fecha_inicio") @db.Timestamptz(3)
+  fechaFin                DateTime? @map("fecha_fin") @db.Timestamptz(3)
+  predecesoras            String[]  @default([])
+  enlaceOrigen            String?   @map("enlace_origen")
+  creadoEn                DateTime  @default(now()) @map("creado_en") @db.Timestamptz(3)
+  actualizadoEn           DateTime  @updatedAt @map("actualizado_en") @db.Timestamptz(3)
 
   historia              HistoriaSpec?           @relation(fields: [historiaSpecId], references: [id], onDelete: SetNull)
   desarrolladorAsignado Desarrollador?          @relation(fields: [desarrolladorAsignadoId], references: [id], onDelete: NoAction)
@@ -117,6 +126,9 @@ model ActividadCodigo {
   tipoCommit          String?  @map("tipo_commit")
   mrAprobado          Boolean  @map("mr_aprobado")
   pipelineCicdExitoso Boolean  @map("pipeline_cicd_exitoso")
+  repositorio         String?  @map("repositorio")
+  revisionPendiente   Boolean  @default(false) @map("revision_pendiente")
+  enlaceOrigen        String?  @map("enlace_origen")
   creadoEn            DateTime @default(now()) @map("creado_en") @db.Timestamptz(3)
   actualizadoEn       DateTime @updatedAt @map("actualizado_en") @db.Timestamptz(3)
 
@@ -154,6 +166,8 @@ model IncidenteSoporte {
   esCriticoCoreFinanciero Boolean  @map("es_critico_core_financiero")
   activo                  Boolean
   horasEstimadasManual    Decimal? @map("horas_estimadas_manual") @db.Decimal
+  asunto                  String?  @map("asunto")
+  enlaceOrigen            String?  @map("enlace_origen")
   creadoEn                DateTime @default(now()) @map("creado_en") @db.Timestamptz(3)
   actualizadoEn           DateTime @updatedAt @map("actualizado_en") @db.Timestamptz(3)
 
@@ -174,6 +188,7 @@ model ReporteCalidad {
   bugsCriticosAbiertos     Int      @map("bugs_criticos_abiertos")
   vulnerabilidadesAbiertas Int      @map("vulnerabilidades_abiertas")
   fechaInspeccion          DateTime @map("fecha_inspeccion") @db.Timestamptz(3)
+  enlaceOrigen             String?  @map("enlace_origen")
   creadoEn                 DateTime @default(now()) @map("creado_en") @db.Timestamptz(3)
   actualizadoEn            DateTime @updatedAt @map("actualizado_en") @db.Timestamptz(3)
 
@@ -318,15 +333,19 @@ model AlertaOperativa {
   estado                String
   emitidaEn             DateTime  @map("emitida_en") @db.Timestamptz(3)
   claveAntispam         String    @map("clave_antispam")
+  criticidad            String?   @map("criticidad")
+  moduloFinancieroId    String?   @map("modulo_financiero_id") @db.Uuid
   creadoEn              DateTime  @default(now()) @map("creado_en") @db.Timestamptz(3)
   actualizadoEn         DateTime  @updatedAt @map("actualizado_en") @db.Timestamptz(3)
 
+  modulo        ModuloFinanciero?      @relation(fields: [moduloFinancieroId], references: [id], onDelete: NoAction)
   hito          HitoEtapa?             @relation(fields: [hitoEtapaId], references: [id], onDelete: SetNull)
   desarrollador Desarrollador?         @relation(fields: [desarrolladorId], references: [id], onDelete: NoAction)
   gestionadaPor UsuarioGestion?        @relation(fields: [gestionadaPorId], references: [id], onDelete: NoAction)
   despachos     DespachoNotificacion[]
 
   @@index([hitoEtapaId])
+  @@index([moduloFinancieroId])
   @@index([desarrolladorId])
   @@index([gestionadaPorId])
   @@index([claveAntispam, emitidaEn(sort: Desc)])
@@ -399,4 +418,20 @@ model ReporteIndicador {
   @@unique([reporteId, indicadorId])
   @@index([indicadorId])
   @@map("reporte_indicador")
+}
+
+// --- Operación de la ingesta ---
+
+// Tabla técnica (D-09): marca de la última sincronización de cada fuente.
+model SincronizacionFuente {
+  id                     String    @id @default(uuid(7)) @db.Uuid
+  fuente                 String    @unique
+  ultimaConsolidacion    DateTime? @map("ultima_consolidacion") @db.Timestamptz(3)
+  ultimoIntento          DateTime  @map("ultimo_intento") @db.Timestamptz(3)
+  resultadoUltimoIntento String    @map("resultado_ultimo_intento")
+  usaRespaldo            Boolean   @map("usa_respaldo")
+  creadoEn               DateTime  @default(now()) @map("creado_en") @db.Timestamptz(3)
+  actualizadoEn          DateTime  @updatedAt @map("actualizado_en") @db.Timestamptz(3)
+
+  @@map("sincronizacion_fuente")
 }

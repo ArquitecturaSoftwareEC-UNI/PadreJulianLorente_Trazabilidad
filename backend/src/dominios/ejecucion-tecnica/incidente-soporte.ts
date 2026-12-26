@@ -5,6 +5,8 @@ import { ErrorOperacionNoImplementada } from '../../utilitarios/validaciones/ope
 export interface DatosIncidenteSoporte {
   codigoGLPI: string;
   esCriticoCoreFinanciero: boolean;
+  /** Ya enmascarado (D-09). */
+  asunto?: string;
   tarea?: TareaIssue;
 }
 
@@ -23,6 +25,10 @@ export class IncidenteSoporte implements IncidenteReferenciado {
 
   get esCriticoCoreFinanciero(): boolean {
     return this.datos.esCriticoCoreFinanciero;
+  }
+
+  get asunto(): string | undefined {
+    return this.datos.asunto;
   }
 
   get horasCargaEstandar(): number | undefined {

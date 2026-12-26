@@ -25,6 +25,7 @@ export const REGLAS: Partial<Record<NombreTabla, Regla[]>> = {
     porcentaje('porcentajeCumplimiento'),
   ],
   tareas: [
+    noNegativo('horasEstimadas'),
     enLista('complejidad', ['Baja_2pts', 'Media_5pts', 'Alta_13pts']),
     enLista('etapaActual', ETAPAS),
     porcentaje('porcentajeReportado'),
@@ -84,6 +85,17 @@ export const REGLAS: Partial<Record<NombreTabla, Regla[]>> = {
     ]),
     enLista('estado', ['Emitida', 'EnSeguimiento', 'Atendida', 'Suprimida24h']),
     ['gestionadaEn', (f) => (f.gestionadaPor === null) === (f.gestionadaEn === null)],
+    enLista('criticidad', ['Critica', 'Alta', 'Media']),
+  ],
+  sincronizaciones: [
+    enLista('fuente', ['Redmine', 'GLPI', 'GitLab', 'SonarQube']),
+    enLista('resultadoUltimoIntento', [
+      'Exito',
+      'EsperaAgotada',
+      'Indisponible',
+      'CredencialRechazada',
+      'RespuestaInvalida',
+    ]),
   ],
   despachos: [
     enLista('canal', ['CanalMensajeriaCorporativo', 'ServicioCorreoCorporativo']),

@@ -1,0 +1,164 @@
+{
+  "expediente": {
+    "codigo": "EXP-107",
+    "modulo": "Nomina",
+    "etapa": "4_Despliegue",
+    "diasHabiles": 3,
+    "estadoSincronizacion": "ConsolidadoCompleto"
+  },
+  "responsable": {
+    "codigo": "DEV-05",
+    "nombre": "Persona Ficticia Cinco"
+  },
+  "cadena": {
+    "proyecto": {
+      "codigoPoa": "POA-2026-05",
+      "nombre": "Acreditación de nómina",
+      "prioridad": 5
+    },
+    "especificacion": {
+      "codigoSpec": "REQ-104",
+      "tipo": "REQ_Requerimiento",
+      "horasEstimadas": 80,
+      "fechaCompromiso": "2026-12-31T14:00:00.000Z"
+    },
+    "tarea": {
+      "codigoIssue": "#107",
+      "asunto": "Archivo de acreditación",
+      "complejidad": "Baja_2pts",
+      "puntos": 2,
+      "horasEstimadas": 12,
+      "fechaInicio": "2026-11-16T14:00:00.000Z",
+      "fechaFin": null,
+      "predecesoras": [],
+      "porcentajeReportado": 100,
+      "avanceVerificado": 100
+    },
+    "incidentes": [],
+    "codigo": {
+      "repositorios": ["core/nomina"],
+      "ramas": ["feature/107"],
+      "solicitudes": [
+        {
+          "codigo": "MR-107",
+          "aprobada": true,
+          "revisionPendiente": false
+        }
+      ],
+      "commits": {
+        "feat": 1,
+        "fix": 0,
+        "test": 0,
+        "refactor": 0,
+        "sinTipo": 0
+      },
+      "revisoresQa": [
+        {
+          "codigo": "DEV-06",
+          "nombre": "Persona Ficticia Seis"
+        }
+      ]
+    },
+    "calidad": {
+      "bugsCriticos": 0,
+      "vulnerabilidades": 0,
+      "fechaInspeccion": "2026-12-15T14:00:00.000Z"
+    }
+  },
+  "eslabonesFaltantes": ["incidente"],
+  "brecha": null,
+  "divergencia": null,
+  "historial": [
+    {
+      "etapa": "1_Analisis",
+      "ingreso": "2026-11-16T14:00:00.000Z",
+      "salida": "2026-11-18T14:00:00.000Z",
+      "diasHabiles": 2,
+      "retorno": null,
+      "cuelloDeBotella": false
+    },
+    {
+      "etapa": "2_Desarrollo",
+      "ingreso": "2026-11-18T14:00:00.000Z",
+      "salida": "2026-11-27T14:00:00.000Z",
+      "diasHabiles": 7,
+      "retorno": null,
+      "cuelloDeBotella": false
+    },
+    {
+      "etapa": "3_Certificacion",
+      "ingreso": "2026-11-27T14:00:00.000Z",
+      "salida": "2026-12-02T14:00:00.000Z",
+      "diasHabiles": 3,
+      "retorno": {
+        "etapaOrigen": "3_Certificacion",
+        "motivo": "Falló una prueba de certificación",
+        "fecha": "2026-12-02T13:30:00.000Z"
+      },
+      "cuelloDeBotella": false
+    },
+    {
+      "etapa": "2_Desarrollo",
+      "ingreso": "2026-12-02T14:00:00.000Z",
+      "salida": "2026-12-09T14:00:00.000Z",
+      "diasHabiles": 5,
+      "retorno": null,
+      "cuelloDeBotella": false
+    },
+    {
+      "etapa": "3_Certificacion",
+      "ingreso": "2026-12-09T14:00:00.000Z",
+      "salida": "2026-12-15T14:00:00.000Z",
+      "diasHabiles": 4,
+      "retorno": null,
+      "cuelloDeBotella": false
+    },
+    {
+      "etapa": "4_Despliegue",
+      "ingreso": "2026-12-15T14:00:00.000Z",
+      "salida": null,
+      "diasHabiles": 3,
+      "retorno": null,
+      "cuelloDeBotella": true
+    }
+  ],
+  "eficiencia": {
+    "puntaje": 97,
+    "versionFormula": "D-01",
+    "huella": "huella-ficticia-107",
+    "entradas": {
+      "avanceRealVerificado": 100,
+      "avancePlanificadoALaFecha": 100,
+      "retornos": 1,
+      "bugsCriticos": 0,
+      "vulnerabilidades": 0
+    },
+    "componentes": {
+      "avance": 100,
+      "calidad": 90
+    }
+  },
+  "puntosBloqueo": [
+    {
+      "tipo": "retenida-despliegue",
+      "criticidad": "Media"
+    }
+  ],
+  "enlaces": [
+    {
+      "herramienta": "Redmine",
+      "referencia": "#107",
+      "url": "https://redmine.example/issues/107"
+    },
+    {
+      "herramienta": "GitLab",
+      "referencia": "c0de107",
+      "url": "https://gitlab.example/core/nomina/-/commit/c0de107"
+    },
+    {
+      "herramienta": "SonarQube",
+      "referencia": "AN-107",
+      "url": "https://sonarqube.example/dashboard?id=AN-107"
+    }
+  ]
+}

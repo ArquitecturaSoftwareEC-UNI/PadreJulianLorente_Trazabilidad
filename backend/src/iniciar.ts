@@ -52,7 +52,7 @@ export async function iniciar(
   variables: Readonly<Record<string, string | undefined>> = process.env,
 ): Promise<INestApplication> {
   const configuracion = exigirConfiguracion(variables, proceso);
-  const aplicacion = await NestFactory.create<NestExpressApplication>(ModuloRaiz);
+  const aplicacion = await NestFactory.create<NestExpressApplication>(ModuloRaiz.registrar(configuracion));
   aplicacion.disable('x-powered-by');
   detenerOrdenadamente(aplicacion);
   await aplicacion.listen(puerto(configuracion));

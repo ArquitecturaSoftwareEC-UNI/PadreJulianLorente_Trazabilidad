@@ -10,6 +10,10 @@ export interface DatosActividadCodigo {
   tipoCommit?: TipoCommit;
   mrAprobado: boolean;
   pipelineCICDExitoso: boolean;
+  // D-09.
+  repositorio?: string;
+  /** La solicitud de fusión sigue pendiente de revisión; cuenta como carga de QA (RF-003). */
+  revisionPendiente?: boolean;
   tarea?: TareaIssue;
   reportesCalidad?: ReporteCalidad[];
 }
@@ -36,6 +40,14 @@ export class ActividadCodigo implements EvidenciaCodigo {
 
   get pipelineCICDExitoso(): boolean {
     return this.datos.pipelineCICDExitoso;
+  }
+
+  get repositorio(): string | undefined {
+    return this.datos.repositorio;
+  }
+
+  get revisionPendiente(): boolean | undefined {
+    return this.datos.revisionPendiente;
   }
 
   get tarea(): TareaIssue | undefined {

@@ -1,0 +1,34 @@
+{
+  "desarrolladores": [
+    {
+      "codigo": "DEV-01",
+      "nombre": "Persona Ficticia Uno"
+    },
+    {
+      "codigo": "DEV-02",
+      "nombre": "Persona Ficticia Dos"
+    },
+    {
+      "codigo": "DEV-03",
+      "nombre": "Persona Ficticia Tres"
+    },
+    {
+      "codigo": "DEV-04",
+      "nombre": "Persona Ficticia Cuatro"
+    },
+    {
+      "codigo": "DEV-05",
+      "nombre": "Persona Ficticia Cinco"
+    },
+    {
+      "codigo": "DEV-06",
+      "nombre": "Persona Ficticia Seis"
+    }
+  ],
+  "modulos": ["FitSwitch", "SWI", "CanalesElectronicos", "Credito", "Antifraude", "Nomina"],
+  "etapas": ["1_Analisis", "2_Desarrollo", "3_Certificacion", "4_Despliegue", "5_Estabilizacion"],
+  "periodo": {
+    "desde": "2026-11-16",
+    "hasta": "2026-12-18"
+  }
+}

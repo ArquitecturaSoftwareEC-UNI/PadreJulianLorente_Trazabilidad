@@ -17,6 +17,26 @@ const DE_LOS_PROCESOS = [
   'LIMITE_ESPERA_EXTERNA_MS',
   'REINTENTOS_EXTERNOS',
 ];
+// specs/003-contratos-puertos: fuentes, canales de alerta y dirección de la API para la web.
+const DE_LAS_FUENTES = [
+  'FUENTES',
+  'SIMULADOR_ESCENARIOS',
+  'URL_REDMINE',
+  'URL_GLPI',
+  'URL_GITLAB',
+  'URL_SONARQUBE',
+  'CLAVE_REDMINE',
+  'CLAVE_GLPI',
+  'CLAVE_APLICACION_GLPI',
+  'CLAVE_GITLAB',
+  'CLAVE_SONARQUBE',
+  'URL_CANAL_MENSAJERIA',
+  'CLAVE_CANAL_MENSAJERIA',
+  'URL_CORREO',
+  'REMITENTE_CORREO',
+  'DESTINATARIOS_ALERTAS',
+  'NEXT_PUBLIC_URL_API',
+];
 const DE_LOS_CONTENEDORES = [
   'DIRECCION_PUBLICACION',
   'HOST_SERVICIOS',
@@ -34,8 +54,14 @@ describe('.env.example', () => {
 
   it('contiene exactamente las variables de data-model.md', () => {
     expect(Object.keys(variables).sort()).toEqual(
-      [...DE_LOS_PROCESOS, ...DE_LOS_CONTENEDORES, ...DE_LA_BASE_DE_DATOS].sort(),
+      [...DE_LOS_PROCESOS, ...DE_LAS_FUENTES, ...DE_LOS_CONTENEDORES, ...DE_LA_BASE_DE_DATOS].sort(),
     );
+  });
+
+  it('no trae ninguna clave de las herramientas externas', () => {
+    for (const nombre of DE_LAS_FUENTES.filter((variable) => variable.startsWith('CLAVE_'))) {
+      expect(variables[nombre]).toBe('');
+    }
   });
 
   it('define todo lo que pide docker-compose.yml', () => {

@@ -73,7 +73,7 @@ describe('casos de FR-015', () => {
     await expect(conteos()).resolves.toEqual(primera);
   });
 
-  it('los 6 módulos, las 5 etapas y las 3 complejidades', async () => {
+  it('los 6 módulos, las 5 etapas y las 3 complejidades, con una tarea sin ella', async () => {
     const { db } = base;
     expect((await db.moduloFinanciero.findMany()).map((m) => m.nombreCore).sort()).toEqual([
       'Antifraude',
@@ -85,7 +85,9 @@ describe('casos de FR-015', () => {
     ]);
     const tareas = await db.tareaIssue.findMany();
     expect(new Set(tareas.map((t) => t.etapaActual)).size).toBe(5);
-    expect(new Set(tareas.map((t) => t.complejidad)).size).toBe(3);
+    expect(new Set(tareas.map((t) => t.complejidad))).toEqual(
+      new Set(['Baja_2pts', 'Media_5pts', 'Alta_13pts', null]),
+    );
   });
 
   it.each([
@@ -99,13 +101,18 @@ describe('casos de FR-015', () => {
       include: { tareas: true, incidentes: true, actividades: { include: { actividad: true } } },
     });
     expect(persona.semaforo).toBe(semaforo);
-    // Sin tareas en Análisis o Desarrollo: la suma sale solo de reglas cerradas (RF-003).
-    expect(persona.tareas.filter((t) => ['1_Analisis', '2_Desarrollo'].includes(t.etapaActual))).toEqual([]);
+    // RF-002 y RF-003: tareas en Análisis o Desarrollo, soporte activo y revisiones pendientes (D-09).
+    const enCurso = persona.tareas
+      .filter((t) => ['1_Analisis', '2_Desarrollo'].includes(t.etapaActual))
+      .map((t) => Number(t.horasEstimadas));
+    expect(enCurso.length).toBeGreaterThan(0);
     const soporte = persona.incidentes
       .filter((i) => i.activo)
       .map((i) => Number(i.horasEstimadasManual ?? (i.esCriticoCoreFinanciero ? 8 : 4)));
-    const revisiones = persona.actividades.filter((p) => p.rol === 'revisor' && !p.actividad.mrAprobado);
-    expect(soporte.reduce((suma, h) => suma + h, 0) + 2 * revisiones.length).toBe(horas);
+    const revisiones = persona.actividades.filter(
+      (p) => p.rol === 'revisor' && p.actividad.revisionPendiente,
+    );
+    expect([...enCurso, ...soporte].reduce((suma, h) => suma + h, 0) + 2 * revisiones.length).toBe(horas);
   });
 
   it('avances de 25 % y 26 % sin evidencia: solo el de 26 % tiene brecha', async () => {
@@ -174,6 +181,62 @@ describe('casos de FR-015', () => {
     for (const hito of abiertos) {
       expect(diasHabiles(hito.fechaHoraIngreso)).toBe(Number(hito.diasHabilesPermanencia));
     }
+  });
+
+  it('los datos que el origen puede no traer: sin horas, sin fecha y una solicitud cerrada', async () => {
+    const { db } = base;
+    const activas = await db.tareaIssue.findMany({
+      where: { etapaActual: { in: ['1_Analisis', '2_Desarrollo'] }, horasEstimadas: null },
+    });
+    expect(activas.length).toBeGreaterThan(0);
+    await expect(
+      db.historiaSpec.count({ where: { horasEstimadasBase: null, fechaCompromiso: null } }),
+    ).resolves.toBeGreaterThan(0);
+    await expect(
+      db.tareaIssue.count({ where: { predecesoras: { isEmpty: false } } }),
+    ).resolves.toBeGreaterThan(0);
+    await expect(
+      db.actividadCodigo.count({
+        where: { codigoMergeRequest: { not: null }, mrAprobado: false, revisionPendiente: false },
+      }),
+    ).resolves.toBeGreaterThan(0);
+  });
+
+  it('asuntos, repositorios y enlaces ficticios', async () => {
+    const { db } = base;
+    const casos = { codigoIssue: { not: { startsWith: '#V' } } };
+    const filas = [
+      ...(await db.proyectoPOA.findMany({ where: { codigoPoa: { not: { contains: 'VOL' } } } })),
+      ...(await db.historiaSpec.findMany({ where: { codigoSpec: { not: { contains: 'VOL' } } } })),
+      ...(await db.tareaIssue.findMany({ where: casos })),
+      ...(await db.incidenteSoporte.findMany()),
+      ...(await db.actividadCodigo.findMany()),
+      ...(await db.reporteCalidad.findMany()),
+    ];
+    for (const fila of filas) expect(fila.enlaceOrigen).toMatch(/^https:\/\/[a-z]+\.example\//);
+    const textos = [
+      ...(await db.tareaIssue.findMany({ where: casos })).map((t) => t.asunto),
+      ...(await db.incidenteSoporte.findMany()).map((i) => i.asunto),
+      ...(await db.actividadCodigo.findMany()).map((a) => a.repositorio),
+    ];
+    expect(textos).not.toContain(null);
+  });
+
+  it('las 4 fuentes con su sincronización, una de ellas con respaldo', async () => {
+    const filas = await base.db.sincronizacionFuente.findMany();
+    expect(filas.map((f) => f.fuente).sort()).toEqual(['GLPI', 'GitLab', 'Redmine', 'SonarQube']);
+    const conRespaldo = filas.filter((f) => f.usaRespaldo);
+    expect(conRespaldo).toHaveLength(1);
+    expect(conRespaldo[0].resultadoUltimoIntento).not.toBe('Exito');
+    expect(conRespaldo[0].ultimaConsolidacion!.getTime()).toBeLessThan(
+      conRespaldo[0].ultimoIntento.getTime(),
+    );
+  });
+
+  it('las alertas traen criticidad y alguna, módulo', async () => {
+    const todas = await base.db.alertaOperativa.findMany();
+    expect(new Set(todas.map((a) => a.criticidad))).toEqual(new Set(['Critica', 'Alta', 'Media']));
+    expect(todas.filter((a) => a.moduloFinancieroId !== null).length).toBeGreaterThan(0);
   });
 
   it('alertas en sus 4 estados', async () => {

@@ -47,6 +47,26 @@ npm run bd:sembrar      # datos ficticios; repetible
 
 La semilla solo se carga con `ENTORNO` en `local` o `pruebas`.
 
+## Trabajar sin fuentes, sin API y sin colas
+
+Cada lote avanza con sustitutos, definidos en [`specs/003-contratos-puertos/contracts/`](specs/003-contratos-puertos/contracts/).
+
+| Necesita | Use |
+|---|---|
+| La API para la web | `npm run api:ejemplo`: las 10 operaciones con datos ficticios, sin base ni sesión, en `PUERTO_API`. Ponga `NEXT_PUBLIC_URL_API=http://localhost:3000`. `?variante=<nombre>` elige otro caso (`sinSincronizacion`, `sesion-requerida`…); los nombres están en `backend/openapi/openapi.json` (`x-variantes`) |
+| Redmine, GLPI, GitLab y SonarQube | `FUENTES=simuladas` (defecto). `SIMULADOR_ESCENARIOS=GitLab=esperaAgotada;GLPI=datosPersonales` provoca casos: `normal`, `vacio`, `esperaAgotada`, `indisponible`, `credencialRechazada`, `respuestaInvalida`, `datosPersonales` |
+| El aviso de una consolidación | `BusEnMemoria` (`utilitarios/notificaciones/eventos/`) |
+| Canales, documentos y privacidad | `PasarelaSimulada`, `GeneradorSimulado` y `PrivacidadSimulada`, solo en pruebas. Sin la privacidad real de `004`, ningún proceso puede consolidar |
+
+**Si ya tenía un `.env`**, copie de `.env.example` las variables nuevas: `FUENTES`, `SIMULADOR_ESCENARIOS`, las de las
+fuentes reales (`URL_*`, `CLAVE_*`, obligatorias con `FUENTES=reales`), las de los canales de alerta (las exige `031`) y
+`NEXT_PUBLIC_URL_API`.
+
+**Si cambia un contrato** (`backend/src/utilitarios/contratos/`, zona congelada): actualice sus ejemplos en
+`backend/openapi/ejemplos/`, ejecute `npm run openapi:generar --workspace backend` y suba `openapi.json`. Las pruebas
+fallan si no coinciden. En la web, importe los tipos con `import type` desde `src/contratos/`, arme las direcciones con
+`urlApi` y muestre cada código con su texto de `src/textos/dominio.ts`.
+
 ## Comandos
 
 | Comando | Qué hace |

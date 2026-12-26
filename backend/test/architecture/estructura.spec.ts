@@ -1,5 +1,5 @@
 import 'reflect-metadata';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 // FR-001: árbol de docs/vista-desarrollo-componentes.md §6.1.
@@ -60,6 +60,17 @@ describe('estructura del repositorio', () => {
     );
     const { ModuloAlertasYGobiernoPMO } = jest.requireActual(join(base, 'alertas-gobierno-pmo.modulo'));
     expect(importados(ModuloAlertasYGobiernoPMO)).toContain(ModuloFiltradoTablero);
+  });
+
+  // El sustituto da por bueno cualquier texto: enlazado, se guardarían datos sin enmascarar.
+  it('ningún archivo de la aplicación usa el sustituto de privacidad', () => {
+    const fuentes = join(BACKEND, 'src');
+    const usan = (readdirSync(fuentes, { recursive: true }) as string[])
+      .filter((archivo) => archivo.endsWith('.ts') && !archivo.endsWith('privacidad.simulada.ts'))
+      .filter((archivo) =>
+        /privacidad\.simulada|PrivacidadSimulada/.test(readFileSync(join(fuentes, archivo), 'utf8')),
+      );
+    expect(usan).toEqual([]);
   });
 
   it.each(AREAS_WEB)('el área web %s tiene su archivo de textos en el catálogo', (area) => {
