@@ -133,7 +133,12 @@ test('avisa la actividad como máximo una vez por minuto, incluida la última', 
   await page.keyboard.press('Tab');
   await expect.poll(avisos).toBe(1);
   await page.keyboard.press('Tab');
+  // «wheel» no espera a que la página lo reciba: sin esto podría llegar ya en la ventana siguiente.
+  const recibida = await page.evaluateHandle(() => ({
+    rueda: new Promise<void>((listo) => window.addEventListener('wheel', () => listo(), { once: true })),
+  }));
   await page.mouse.wheel(0, 100);
+  await recibida.evaluate(({ rueda }) => rueda);
   await page.clock.runFor(59_000);
   expect(avisos()).toBe(1);
   await page.clock.runFor(2_000);
