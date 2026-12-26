@@ -85,8 +85,8 @@ personales de prueba se arman al ejecutar: el repositorio no contiene ninguno.
 
 ## Phase 7: Polish
 
-- [ ] T037 [P] Prueba en `…/pruebas-seguridad/sin-datos-en-registros.spec.ts`: ingreso, rechazo, cierre e intento con sesión no válida **quedan registrados**, y ni los registros ni los avisos contienen cuenta, nombre, cookie, código ni parámetros (`FR-024`)
-- [ ] T038 [P] Documentar en `README.md` las variables nuevas, el proveedor simulado y el uso de la sesión; en `AGENTS.md`: §7.3, que `012` pasa además `referenciaGlpi` y textos de estado por la compuerta, descarta los enlaces alterados y programa la depuración; §7.4, que `frontend/src/acceso/` es zona congelada y que `UsuarioGestion` se implementa con sus puertos
+- [X] T037 [P] Prueba en `…/pruebas-seguridad/sin-datos-en-registros.spec.ts`: ingreso, rechazo, cierre e intento con sesión no válida **quedan registrados**, y ni los registros ni los avisos contienen cuenta, nombre, cookie, código ni parámetros (`FR-024`)
+- [X] T038 [P] Documentar en `README.md` las variables nuevas, el proveedor simulado y el uso de la sesión; en `AGENTS.md`: §7.3, que `012` pasa además `referenciaGlpi` y textos de estado por la compuerta, descarta los enlaces alterados y programa la depuración; §7.4, que `frontend/src/acceso/` es zona congelada y que `UsuarioGestion` se implementa con sus puertos
 - [ ] T039 Ejecutar `quickstart.md`, `npm run verificar`, `npm run pruebas:integracion` y `npm run entorno:probar`
 - [ ] T040 Revisión cruzada de Luis sobre el PR (`AGENTS.md` §7.7)
 

@@ -200,6 +200,7 @@ Si dos fuentes se contradicen, detente y consulta al Líder. No elijas por tu cu
 | | `033-reporte-trimestral` | `CU-08` | `040` | `001`, `002`, `012`, `013` | ficha §4.1 |
 
 - **Las filas están en orden de ejecución.** El Lote 1 hace `010`, `011` y `013` **antes** que `012`, para no quedar bloqueado por `020`–`022` de Alex.
+- **Privacidad en `012`:** pasa por la compuerta de `004` todo texto libre, incluidos `referenciaGlpi` y los textos de estado; descarta los enlaces que la compuerta altere y programa la depuración del histórico.
 - **Dependencias entre lotes:** `012` necesita `020`, `021` y `022`; `023` necesita el ensamblador de métricas de `030`; `031` se prueba con eventos simulados hasta que cierre `012`. Todo lo demás avanza con los mocks y la semilla de `base-v1`.
 - **Reparto vigente:** `CU-05` es de Alex. Reemplaza en ese punto a `docs/vista-desarrollo-componentes.md` §6.2.
 
@@ -209,6 +210,7 @@ Si dos fuentes se contradicen, detente y consulta al Líder. No elijas por tu cu
 - **Lote 3:** el resto de `backend/src/dominios/alertas-gobierno-pmo/`, `backend/src/utilitarios/{notificaciones,reportes}/`, `frontend/src/{tablero,alertas-reportes}/`.
 - **Cada lote** también es dueño de sus carpetas `specs/NNN-*` y de sus propias pruebas.
 - **Zona congelada (solo el Líder, con PR `base/*`):** esquema y migraciones, contratos OpenAPI y eventos, `UsuarioGestion`, `backend/src/utilitarios/{persistencia,seguridad}/`, `backend/src/plataformas/`, módulo raíz, dependencias y lockfile, UI base, CI, constitución, `AGENTS.md` y `CLAUDE.md`.
+- `frontend/src/acceso/` también es zona congelada. `UsuarioGestion` ya está implementado: `030` (con `023`) y `032` le entregan sus puertos (`IConsultaTableroUsuario`, `IGestionAlertasUsuario`) desde sus carpetas, sin editarlo.
 - **Contratos compartidos (también zona congelada, con sus pruebas):** `backend/src/utilitarios/contratos/`, `backend/openapi/`, `backend/scripts/` y `frontend/src/{contratos,textos}/`. Aunque estén dentro de una carpeta de lote: `utilitarios/integracion-externa/contratos/`, `utilitarios/notificaciones/eventos/`, `utilitarios/notificaciones/pasarela.puerto.ts`, `utilitarios/reportes/generador.puerto.ts` y `utilitarios/reportes/archivo.ts`. Los simuladores y sustitutos sí son del lote.
 - Si tu spec necesita un cambio en la zona congelada o en otro lote, pídelo a su dueño. No lo edites.
 - Las pruebas repiten la ruta del código: `backend/test/unit/dominios/…`, `backend/test/unit/utilitarios/…` y `frontend/e2e/<área>/`. Así el dueño de una carpeta también lo es de sus pruebas.
