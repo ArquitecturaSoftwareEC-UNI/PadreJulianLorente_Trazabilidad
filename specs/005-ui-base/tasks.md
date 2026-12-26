@@ -44,9 +44,9 @@ del contenido de los archivos reservados (FR-021). No se toca `docs/`, `prototip
 **Independent Test**: abrirlas y cerrarlas en el banco en los 3 tamaños. Que solo quede un panel a la vez (escenario 2)
 lo da el almacén de la historia 3 y se prueba en T017.
 
-- [ ] T014 [US2] Pruebas en `…/e2e/piezas.spec.ts`: `PanelLateral` (anchos 650/580/completo y 560/500/completo) y `Ventana` se cierran con Esc, fondo y botón; el foco vuelve al origen y no sale; aviso único que se reemplaza y desaparece a los 4,2 s, visible también con un panel abierto
-- [ ] T015 [US2] `PanelLateral` y `Ventana` sobre `<dialog>`, con `alCerrar` y cerrando el diálogo al desmontar, en `…/web/ui/panel.tsx` (research R-06), con las medidas de `drawer-audit`, `drawer-alerts` y `modal-report`
-- [ ] T016 [US2] Aviso breve en `…/web/ui/aviso.tsx` y ejemplos en `…/web/app/banco-ui/piezas.tsx`
+- [X] T014 [US2] Pruebas en `…/e2e/piezas.spec.ts`: `PanelLateral` (anchos 650/580/completo y 560/500/completo) y `Ventana` se cierran con Esc, fondo y botón; el foco vuelve al origen y no sale; aviso único que se reemplaza y desaparece a los 4,2 s, visible también con un panel abierto
+- [X] T015 [US2] `PanelLateral` y `Ventana` sobre `<dialog>`, con `alCerrar` y cerrando el diálogo al desmontar, en `…/web/ui/panel.tsx` (research R-06), con las medidas de `drawer-audit`, `drawer-alerts` y `modal-report`
+- [X] T016 [US2] Aviso breve en `…/web/ui/aviso.tsx` y ejemplos en `…/web/app/banco-ui/piezas.tsx`
 
 ## Phase 5: User Story 3 - Cada lote conecta su parte sin tocar la base (P1)
 

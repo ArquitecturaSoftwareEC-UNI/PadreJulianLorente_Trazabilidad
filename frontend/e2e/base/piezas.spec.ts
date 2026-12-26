@@ -65,3 +65,95 @@ test('los datos se escriben de una sola forma y lo ausente, «sin dato»', async
     await expect(page.locator(`[data-formato="${nombre}"]`)).toHaveText(texto);
   }
 });
+
+// Historia 2: panel lateral, ventana y aviso breve.
+const PANELES = [
+  { nombre: 'panel de auditoría', abrir: 'Abrir panel de auditoría', anchos: [650, 580] },
+  { nombre: 'panel de alertas', abrir: 'Abrir panel de alertas', anchos: [560, 500] },
+  { nombre: 'ventana', abrir: 'Abrir ventana', anchos: null },
+];
+const dialogo = (page: Page) => page.getByRole('dialog');
+const avisoBreve = (page: Page) => page.locator('[data-aviso-breve]:visible');
+
+for (const { nombre, abrir, anchos } of PANELES) {
+  test.describe(nombre, () => {
+    test.beforeEach(async ({ page }) => {
+      await abrirBanco(page);
+      await page.getByRole('button', { name: abrir }).click();
+      await expect(dialogo(page)).toBeVisible();
+    });
+
+    const cerrado = async (page: Page) => {
+      await expect(dialogo(page)).toHaveCount(0);
+      await expect(page.getByRole('button', { name: abrir })).toBeFocused();
+    };
+
+    test('tiene nombre y cabe en la pantalla', async ({ page }) => {
+      await expect(dialogo(page)).toHaveAccessibleName(`Muestra de ${nombre}`);
+      const { width: pantalla, height: alto } = page.viewportSize()!;
+      const caja = (await dialogo(page).boundingBox())!;
+      expect(caja.x).toBeGreaterThanOrEqual(0);
+      expect(caja.x + caja.width).toBeLessThanOrEqual(pantalla);
+      if (!anchos) {
+        expect(caja.width).toBeLessThanOrEqual(768);
+        return;
+      }
+      const esperado = pantalla >= 1024 ? anchos[0] : pantalla >= 640 ? anchos[1] : pantalla;
+      expect(caja.width).toBe(esperado);
+      expect(caja.x + caja.width).toBe(pantalla);
+      expect(caja.height).toBe(alto);
+    });
+
+    test('se cierra con Esc y el foco vuelve al origen', async ({ page }) => {
+      await page.keyboard.press('Escape');
+      await cerrado(page);
+    });
+
+    test('se cierra con el botón', async ({ page }) => {
+      await dialogo(page).getByRole('button', { name: base.cerrar }).click();
+      await cerrado(page);
+    });
+
+    test('se cierra al pulsar el fondo, no al pulsar dentro', async ({ page }) => {
+      await dialogo(page).getByText('Contenido de muestra').click();
+      await expect(dialogo(page)).toBeVisible();
+      const caja = (await dialogo(page).boundingBox())!;
+      // En móvil el panel ocupa toda la pantalla: no hay fondo que pulsar.
+      if (caja.x <= 1) return;
+      await page.mouse.click(2, 2);
+      await cerrado(page);
+    });
+
+    test('el foco no sale con el teclado', async ({ page }) => {
+      for (let i = 0; i < 12; i++) {
+        await page.keyboard.press(i % 2 ? 'Tab' : 'Shift+Tab');
+        const fuera = await page.evaluate(() => {
+          const activo = document.activeElement;
+          return activo !== null && activo !== document.body && !activo.closest('dialog');
+        });
+        expect(fuera).toBe(false);
+      }
+    });
+
+    test('el aviso se ve con él abierto', async ({ page }) => {
+      await dialogo(page).getByRole('button', { name: 'Avisar desde aquí' }).click();
+      await expect(avisoBreve(page)).toHaveText('Aviso desde un panel');
+      await expect(avisoBreve(page)).toBeInViewport();
+    });
+  });
+}
+
+test('el aviso breve es uno solo, se reemplaza y desaparece a los 4,2 s', async ({ page }) => {
+  await page.clock.install();
+  await abrirBanco(page);
+  await page.getByRole('button', { name: 'Mostrar aviso' }).click();
+  await expect(avisoBreve(page)).toHaveText('Primer aviso');
+  await page.clock.runFor(3000);
+  await page.getByRole('button', { name: 'Mostrar otro aviso' }).click();
+  await expect(avisoBreve(page)).toHaveCount(1);
+  await expect(avisoBreve(page)).toHaveText('Segundo aviso');
+  await page.clock.runFor(4100);
+  await expect(avisoBreve(page)).toHaveText('Segundo aviso');
+  await page.clock.runFor(200);
+  await expect(avisoBreve(page)).toHaveCount(0);
+});
